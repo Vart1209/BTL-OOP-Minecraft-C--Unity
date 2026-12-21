@@ -40,6 +40,71 @@ namespace Minecraft.Application.Survival
             return Exchange(recipe, inventory, true);
         }
 
+        /// <summary>
+        /// Tìm công thức theo hình dạng khớp với lưới 2×2 hoặc 3×3 hiện tại.
+        /// </summary>
+        public ShapedRecipe FindShapedMatch(CraftingGrid grid, RecipeBook recipeBook)
+        {
+            if (grid == null || recipeBook == null)
+            {
+                return null;
+            }
+
+            return recipeBook.FindMatchingShaped(grid);
+        }
+
+        /// <summary>
+        /// Chế tạo từ lưới 2×2 hoặc 3×3 một cách nguyên tử (kiểm tra đủ chỗ trong túi đồ trước khi trừ nguyên liệu trên lưới).
+        /// </summary>
+        public bool TryCraftShaped(CraftingGrid grid, RecipeBook recipeBook, Inventory inventory, out Item craftedItem)
+        {
+            craftedItem = null;
+            if (grid == null || recipeBook == null || inventory == null)
+            {
+                return false;
+            }
+
+            ShapedRecipe match = recipeBook.FindMatchingShaped(grid);
+            if (match == null || !_itemRegistry.TryGet(match.OutputItemId, out Item output))
+            {
+                return false;
+            }
+
+            if (!CanFitInInventory(inventory, output, match.OutputCount))
+            {
+                return false;
+            }
+
+            grid.ConsumeOnePerOccupiedCell();
+            inventory.AddItem(output, match.OutputCount);
+            craftedItem = output;
+            return true;
+        }
+
+        private static bool CanFitInInventory(Inventory inventory, Item item, int count)
+        {
+            int capacity = 0;
+            for (int i = 0; i < inventory.TotalSlots; i++)
+            {
+                ItemStack slot = inventory.GetSlot(i);
+                if (slot.IsEmpty)
+                {
+                    capacity += item.MaxStackSize;
+                }
+                else if (slot.Definition.Id == item.Id && slot.Count < item.MaxStackSize)
+                {
+                    capacity += item.MaxStackSize - slot.Count;
+                }
+
+                if (capacity >= count)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private bool Exchange(Recipe recipe, Inventory inventory, bool commit)
         {
             if (recipe == null || inventory == null ||

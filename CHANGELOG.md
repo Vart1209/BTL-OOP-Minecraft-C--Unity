@@ -5,6 +5,28 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.4.0] - 2026-12-22 01:42 (+07:00) — Bổ sung Lưới chế tạo 2×2 trong Túi đồ & Bàn chế tạo 3×3 (Shaped Recipes) chuẩn Minecraft 1.12
+- **Loại cập nhật:** Minor
+- **Phân hệ:** Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/CraftingGrid.cs` — Lưới chế tạo vuông (`2×2` hoặc `3×3`) thuần C#, hỗ trợ đặt từ túi đồ (trái cả stack / phải 1 món), trả từng ô hoặc hoàn trả toàn bộ khi đóng UI, trừ 1 nguyên liệu mỗi ô khi chế tạo và phát sự kiện `GridChanged`.
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/ShapedRecipe.cs` — Công thức chế tạo theo hình dạng tự động cắt biên rỗng (trimmed bounding box), cho phép xếp lệch vị trí giống Minecraft Java 1.12.
+  - `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs` — Kiểm thử lưới 2×2 (Planks, Sticks lệch cột, CraftingTable), 3×3 (IronPickaxe, WoodenSword lệch cột), từ chối chế tạo nguyên tử khi túi đầy, hoàn trả đồ và chặn công thức 3×3 trên lưới 2×2.
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/RecipeBook.cs` — Bổ sung `ShapedRecipes`, `AddShapedRecipe`, `FindMatchingShaped` và đăng ký **14 công thức Shaped** (7 công thức vừa 2×2 & 7 công thức bắt buộc Bàn chế tạo 3×3).
+  - `Game/Assets/_Project/Scripts/Application/Survival/CraftingService.cs` — Bổ sung `FindShapedMatch` và `TryCraftShaped` (kiểm tra sức chứa túi đồ nguyên tử trước khi tiêu nguyên liệu trên lưới).
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Tích hợp **lưới 2×2 ngay cạnh túi đồ (`[E]`/`[Tab]`)**, tab **`Bàn 3×3`** (và mở trực tiếp khi chuột phải vào khối `CraftingTable`), giữ nguyên 36 ô túi đồ & tab `Công thức [C]`; tự hoàn trả đồ trên lưới về túi khi đóng/đổi tab.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **96/96 Passed, 0 Failed (174 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Single Responsibility Principle (SRP) & Encapsulation:** `CraftingGrid` đóng gói `_cells` và vòng đời nguyên liệu; `ShapedRecipe` đóng gói thuật toán so khớp biên rỗng độc lập khỏi `CraftingService`; Presentation chỉ hiển thị và chuyển thao tác chuột.
+  - **Open/Closed Principle (OCP):** Giữ nguyên `Recipe` danh sách cũ (`13` công thức) đồng thời mở rộng thêm `ShapedRecipe` (`14` công thức hình dạng) mà không phá vỡ bất kỳ test cũ nào (`96/96 PASS`).
+
+---
+
 ## [v1.3.2] - 2026-12-22 01:33 (+07:00) — Vá kín vòng lặp Survival: Lưu/Tải độ bền công cụ, `MaterialItem`, `IronIngot`/`IronPickaxe`, trừ độ bền khi đánh Mob, `Cow` rơi thịt 3D & chuột phải mở Bàn chế tạo
 - **Loại cập nhật:** Patch
 - **Phân hệ:** World (A) & Survival (B) & Presentation (Shared)

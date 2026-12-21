@@ -30,8 +30,10 @@ namespace Minecraft.Presentation.UI
         private int _currentHunger;
         private int _maxHunger = 20;
 
-        private enum Page { Closed, Bag, Recipes, Creative }
+        private enum Page { Closed, Bag, CraftingTable, Recipes, Creative }
         private Page _page;
+        private readonly CraftingGrid _bagGrid = new CraftingGrid(2);
+        private readonly CraftingGrid _tableGrid = new CraftingGrid(3);
         private int _selected = -1, _pressed = -1;
         private ItemStack _selectedStack;
         private bool _dragging;
@@ -40,7 +42,8 @@ namespace Minecraft.Presentation.UI
         private float _scale, _left, _top;
         private GUIStyle _text;
         private readonly InventoryIcons _icons = new InventoryIcons();
-        private const int W = 728, H = 518;
+        private const int W = 728, WWide = 978, H = 518;
+        private int CurrentW => (_page == Page.Bag || _page == Page.CraftingTable) ? WWide : W;
         private static readonly Color Ink = new Color32(17, 29, 42, 255);
         private static readonly Color Slate = new Color32(35, 52, 69, 255);
         private static readonly Color Mint = new Color32(110, 230, 185, 255);
@@ -119,11 +122,20 @@ namespace Minecraft.Presentation.UI
             _dragging = false;
         }
 
-        /// <summary>Mở trực tiếp màn hình chế tạo (ví dụ khi chuột phải vào Bàn chế tạo).</summary>
-        public void OpenCrafting() => Show(Page.Recipes);
+        /// <summary>Mở trực tiếp màn hình Bàn chế tạo 3×3 (khi chuột phải vào khối CraftingTable).</summary>
+        public void OpenCrafting() => Show(Page.CraftingTable);
+
+        private void ReturnActiveGrids()
+        {
+            if (_player == null) return;
+            _bagGrid.ReturnAllToInventory(_player.Inventory);
+            _tableGrid.ReturnAllToInventory(_player.Inventory);
+        }
 
         private void Show(Page page)
         {
+            if (_page == Page.Bag && page != Page.Bag) _bagGrid.ReturnAllToInventory(_player?.Inventory);
+            if (_page == Page.CraftingTable && page != Page.CraftingTable) _tableGrid.ReturnAllToInventory(_player?.Inventory);
             ClearSelection();
             _notice = "";
             _listPage = 0;
@@ -133,6 +145,7 @@ namespace Minecraft.Presentation.UI
 
         private void OnDisable()
         {
+            ReturnActiveGrids();
             if (_page != Page.Closed) Show(Page.Closed);
         }
 
@@ -208,23 +221,30 @@ namespace Minecraft.Presentation.UI
             }
 
             if (!InCreative && _page == Page.Creative) Show(Page.Bag);
-            _scale = Mathf.Min(1.4f, Mathf.Min(Screen.width / (W + 20f), Screen.height / (H + 20f)));
-            _left = (Screen.width - W * _scale) * .5f;
+            int winW = CurrentW;
+            _scale = Mathf.Min(1.4f, Mathf.Min(Screen.width / (winW + 20f), Screen.height / (H + 20f)));
+            _left = (Screen.width - winW * _scale) * .5f;
             _top = (Screen.height - H * _scale) * .5f;
             Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.02f, 0.05f, 0.1f, .62f));
-            Fill(Box(0, 0, W, H), Ink);
-            Fill(Box(0, 0, W, 4), Mint);
-            if (Button(Box(24, 20, 148, 36), "Túi đồ   [E]", _page == Page.Bag)) Show(Page.Bag);
-            if (Button(Box(180, 20, 148, 36), "Chế tạo   [C]", _page == Page.Recipes)) Show(Page.Recipes);
-            if (InCreative && Button(Box(336, 20, 142, 36), "Kho sáng tạo", _page == Page.Creative))
+            Fill(Box(0, 0, winW, H), Ink);
+            Fill(Box(0, 0, winW, 4), Mint);
+            if (Button(Box(24, 20, 132, 36), "Túi đồ 2×2 [E]", _page == Page.Bag)) Show(Page.Bag);
+            if (Button(Box(164, 20, 104, 36), "Bàn 3×3", _page == Page.CraftingTable)) Show(Page.CraftingTable);
+            if (Button(Box(276, 20, 126, 36), "Công thức [C]", _page == Page.Recipes)) Show(Page.Recipes);
+            if (InCreative && Button(Box(410, 20, 118, 36), "Kho sáng tạo", _page == Page.Creative))
                 Show(Page.Creative);
-            Label(Box(486, 20, 114, 36), _player.CurrentGameMode.ModeName, Mint, 15, TextAnchor.MiddleRight);
-            if (Button(Box(616, 20, 88, 36), "Đóng"))
+            Label(Box(winW - 198, 20, 94, 36), _player.CurrentGameMode.ModeName, Mint, 15, TextAnchor.MiddleRight);
+            if (Button(Box(winW - 96, 20, 72, 36), "Đóng"))
             {
                 Show(Page.Closed);
                 return;
             }
-            if (_page == Page.Bag) DrawBag();
+            if (_page == Page.Bag || _page == Page.CraftingTable)
+            {
+                CraftingGrid activeGrid = _page == Page.Bag ? _bagGrid : _tableGrid;
+                DrawBag();
+                DrawCraftingPanel(activeGrid);
+            }
             else DrawCatalog();
         }
 
@@ -314,6 +334,109 @@ namespace Minecraft.Presentation.UI
             HandleBagInput(hovered);
         }
 
+        private void DrawGridSlot(ItemStack s, int x, int y, bool hover, bool highlightOutput = false)
+        {
+            Color edge = highlightOutput ? Mint : hover ? Color.white : new Color32(54, 74, 92, 255);
+            Fill(Box(x, y, 70, 66), edge);
+            Fill(Box(x + 2, y + 2, 66, 62), s.IsEmpty ? new Color32(25, 40, 55, 255) : Slate);
+            if (s.IsEmpty) return;
+            if (Event.current.type == EventType.Repaint)
+                GUI.DrawTexture(Box(x + 15, y + 8, 40, 40), _icons.For(s.Definition));
+            if (s.Definition.MaxStackSize > 1)
+                Label(Box(x + 5, y + 43, 58, 19), s.Count.ToString(), Color.white, 16, TextAnchor.MiddleRight, true);
+        }
+
+        private void DrawCraftingPanel(CraftingGrid grid)
+        {
+            var e = Event.current;
+            var inv = _player.Inventory;
+            Fill(Box(712, 68, 2, 428), Slate);
+
+            bool is3x3 = grid.Size == 3;
+            Label(Box(726, 67, 224, 26), is3x3 ? "BÀN CHẾ TẠO 3×3" : "CHẾ TẠO 2×2 (TÚI ĐỒ)",
+                Mint, 14, TextAnchor.MiddleCenter, true);
+
+            int startX = is3x3 ? 726 : 762;
+            int startY = is3x3 ? 100 : 104;
+
+            for (int r = 0; r < grid.Size; r++)
+            {
+                for (int c = 0; c < grid.Size; c++)
+                {
+                    int idx = r * grid.Size + c;
+                    int x = startX + c * 76;
+                    int y = startY + r * 72;
+                    Rect rect = Box(x, y, 70, 66);
+                    bool over = rect.Contains(e.mousePosition);
+                    DrawGridSlot(grid.GetCell(idx), x, y, over);
+
+                    if (over && e.type == EventType.MouseDown && (e.button == 0 || e.button == 1))
+                    {
+                        if (_selected >= 0 && !inv.GetSlot(_selected).IsEmpty)
+                        {
+                            bool ok = grid.TryPlaceFromInventory(inv, _selected, idx, e.button == 1);
+                            _notice = ok ? "" : "Không thể đặt vào ô lưới này.";
+                            if (inv.GetSlot(_selected).IsEmpty) ClearSelection();
+                        }
+                        else if (!grid.GetCell(idx).IsEmpty)
+                        {
+                            bool ok = grid.TryReturnCellToInventory(idx, inv);
+                            _notice = ok ? "" : "Túi đồ đầy, chưa trả được đồ.";
+                        }
+                        e.Use();
+                    }
+                }
+            }
+
+            // Ô kết quả thành phẩm
+            ShapedRecipe match = _craftingService.FindShapedMatch(grid, _recipeBook);
+            ItemStack preview = ItemStack.Empty;
+            if (match != null && _itemRegistry != null && _itemRegistry.TryGet(match.OutputItemId, out Item outItem))
+            {
+                preview = new ItemStack(outItem, match.OutputCount);
+            }
+
+            int outX = is3x3 ? 768 : 800;
+            int outY = is3x3 ? 326 : 278;
+            if (is3x3)
+            {
+                Label(Box(728, 342, 34, 34), "→", Gold, 22, TextAnchor.MiddleCenter, true);
+            }
+            else
+            {
+                Label(Box(762, 248, 146, 24), "↓", Gold, 22, TextAnchor.MiddleCenter, true);
+            }
+
+            Rect outRect = Box(outX, outY, 70, 66);
+            bool overOut = outRect.Contains(e.mousePosition);
+            DrawGridSlot(preview, outX, outY, overOut, !preview.IsEmpty);
+            if (!preview.IsEmpty && overOut && e.type == EventType.MouseDown && e.button == 0)
+            {
+                if (_craftingService.TryCraftShaped(grid, _recipeBook, inv, out Item crafted))
+                {
+                    _notice = $"Đã chế tạo: {crafted.Name} ×{match.OutputCount}";
+                }
+                else
+                {
+                    _notice = "Túi đồ đầy, không thể chế tạo!";
+                }
+                e.Use();
+            }
+
+            // Nút hoàn trả toàn bộ đồ trên lưới về túi
+            Rect retRect = is3x3 ? Box(850, 342, 98, 34) : Box(754, 358, 162, 34);
+            if (Button(retRect, is3x3 ? "Trả đồ" : "Trả đồ về túi"))
+            {
+                grid.ReturnAllToInventory(inv);
+                _notice = "Đã trả nguyên liệu về túi.";
+            }
+
+            string hint = !preview.IsEmpty
+                ? $"Bấm ô xanh để nhận {preview.Definition.Name}"
+                : "Chọn đồ trong túi → bấm ô lưới";
+            Label(Box(726, 404, 224, 24), hint, Muted, 13, TextAnchor.MiddleCenter);
+        }
+
         private void Transfer(int to, bool one)
         {
             if (to == _selected || to < 0) { ClearSelection(); return; }
@@ -336,7 +459,12 @@ namespace Minecraft.Presentation.UI
             {
                 _notice = "";
                 var inv = _player.Inventory;
-                if (over < 0) ClearSelection();
+                if (over < 0)
+                {
+                    // Chỉ bỏ chọn khi bấm hẳn ra ngoài vùng lưới chế tạo (x < 712)
+                    if (e.mousePosition.x < _left + 712f * _scale) ClearSelection();
+                    else return;
+                }
                 else if (e.shift && e.button == 0)
                 {
                     ClearSelection();

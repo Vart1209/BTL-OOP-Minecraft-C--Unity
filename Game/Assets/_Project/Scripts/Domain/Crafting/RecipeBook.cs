@@ -17,9 +17,13 @@ namespace Minecraft.Domain.Crafting
     public sealed class RecipeBook
     {
         private readonly List<Recipe> _recipes = new List<Recipe>();
+        private readonly List<ShapedRecipe> _shapedRecipes = new List<ShapedRecipe>();
 
         /// <summary>Danh sách chỉ đọc các công thức hiện có trong sách.</summary>
         public IReadOnlyList<Recipe> Recipes => _recipes;
+
+        /// <summary>Danh sách chỉ đọc các công thức theo hình dạng (2×2 / 3×3).</summary>
+        public IReadOnlyList<ShapedRecipe> ShapedRecipes => _shapedRecipes;
 
         /// <summary>
         /// Thêm một công thức chế tạo mới vào sách.
@@ -32,6 +36,40 @@ namespace Minecraft.Domain.Crafting
             }
 
             _recipes.Add(recipe);
+        }
+
+        /// <summary>
+        /// Thêm một công thức theo hình dạng (2×2 hoặc 3×3) vào sách.
+        /// </summary>
+        public void AddShapedRecipe(ShapedRecipe recipe)
+        {
+            if (recipe == null)
+            {
+                throw new ArgumentNullException(nameof(recipe));
+            }
+
+            _shapedRecipes.Add(recipe);
+        }
+
+        /// <summary>
+        /// Tìm công thức theo hình dạng đầu tiên khớp với lưới chế tạo.
+        /// </summary>
+        public ShapedRecipe FindMatchingShaped(CraftingGrid grid)
+        {
+            if (grid == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _shapedRecipes.Count; i++)
+            {
+                if (_shapedRecipes[i].Matches(grid))
+                {
+                    return _shapedRecipes[i];
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -180,6 +218,100 @@ namespace Minecraft.Domain.Crafting
                 outputItemId: ItemId.IronPickaxe,
                 outputCount: 1
             ));
+
+            // --- Công thức theo hình dạng (Shaped Recipes) cho lưới 2×2 (Túi đồ) & 3×3 (Bàn chế tạo) ---
+            ItemId _ = ItemId.None;
+
+            // Vừa lưới 2×2 (và 3×3)
+            book.AddShapedRecipe(new ShapedRecipe("shaped_planks", 1, 1, new[]
+            {
+                ItemId.Wood
+            }, ItemId.Planks, 4));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_sticks", 1, 2, new[]
+            {
+                ItemId.Planks,
+                ItemId.Planks
+            }, ItemId.Stick, 4));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_crafting_table", 2, 2, new[]
+            {
+                ItemId.Planks, ItemId.Planks,
+                ItemId.Planks, ItemId.Planks
+            }, ItemId.CraftingTable, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_glass", 1, 2, new[]
+            {
+                ItemId.Sand,
+                ItemId.Sand
+            }, ItemId.Glass, 2));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_ingot", 2, 1, new[]
+            {
+                ItemId.IronOre, ItemId.CoalOre
+            }, ItemId.IronIngot, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_bricks", 2, 2, new[]
+            {
+                ItemId.Dirt, ItemId.Dirt,
+                ItemId.Cobblestone, ItemId.Cobblestone
+            }, ItemId.Bricks, 4));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_glowstone", 2, 2, new[]
+            {
+                ItemId.Cobblestone, ItemId.Cobblestone,
+                ItemId.CoalOre, _
+            }, ItemId.Glowstone, 2));
+
+            // Bắt buộc lưới 3×3 (Bàn chế tạo)
+            book.AddShapedRecipe(new ShapedRecipe("shaped_wooden_pickaxe", 3, 3, new[]
+            {
+                ItemId.Planks, ItemId.Planks, ItemId.Planks,
+                _, ItemId.Stick, _,
+                _, ItemId.Stick, _
+            }, ItemId.WoodenPickaxe, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_stone_pickaxe", 3, 3, new[]
+            {
+                ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Cobblestone,
+                _, ItemId.Stick, _,
+                _, ItemId.Stick, _
+            }, ItemId.StonePickaxe, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_pickaxe", 3, 3, new[]
+            {
+                ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot,
+                _, ItemId.Stick, _,
+                _, ItemId.Stick, _
+            }, ItemId.IronPickaxe, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_pickaxe", 3, 3, new[]
+            {
+                ItemId.DiamondOre, ItemId.DiamondOre, ItemId.DiamondOre,
+                _, ItemId.Stick, _,
+                _, ItemId.Stick, _
+            }, ItemId.DiamondPickaxe, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_wooden_sword", 1, 3, new[]
+            {
+                ItemId.Planks,
+                ItemId.Planks,
+                ItemId.Stick
+            }, ItemId.WoodenSword, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_wooden_axe", 2, 3, new[]
+            {
+                ItemId.Planks, ItemId.Planks,
+                ItemId.Planks, ItemId.Stick,
+                _, ItemId.Stick
+            }, ItemId.WoodenAxe, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_bookshelf", 3, 3, new[]
+            {
+                ItemId.Planks, ItemId.Planks, ItemId.Planks,
+                ItemId.Wood, ItemId.Wood, ItemId.Wood,
+                ItemId.Planks, ItemId.Planks, ItemId.Planks
+            }, ItemId.Bookshelf, 2));
 
             return book;
         }
