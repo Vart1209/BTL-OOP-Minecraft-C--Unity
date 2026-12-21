@@ -60,12 +60,30 @@ namespace Minecraft.Presentation.UI
 
         private static readonly ItemId[] PaletteItems =
         {
+            // Khối xây dựng & quặng
             ItemId.Grass, ItemId.Dirt, ItemId.Stone, ItemId.Cobblestone,
             ItemId.Wood, ItemId.Planks, ItemId.Leaves, ItemId.Sand,
             ItemId.Bricks, ItemId.Glass, ItemId.Bookshelf, ItemId.Glowstone,
             ItemId.CoalOre, ItemId.IronOre, ItemId.GoldOre, ItemId.DiamondOre,
-            ItemId.Snow, ItemId.CraftingTable, ItemId.IronIngot, ItemId.IronPickaxe,
-            ItemId.DiamondPickaxe, ItemId.Apple
+            ItemId.Snow, ItemId.CraftingTable,
+            // Nguyên liệu & khoáng sản
+            ItemId.Stick, ItemId.Coal, ItemId.Charcoal, ItemId.IronIngot,
+            ItemId.GoldIngot, ItemId.Diamond, ItemId.Emerald, ItemId.Redstone,
+            ItemId.GlowstoneDust, ItemId.Flint, ItemId.Leather, ItemId.Feather,
+            ItemId.String, ItemId.Bone, ItemId.Gunpowder, ItemId.Bucket,
+            ItemId.WaterBucket, ItemId.LavaBucket, ItemId.Arrow,
+            // Vũ khí & công cụ (5 cấp chất liệu + Cung)
+            ItemId.WoodenSword, ItemId.WoodenPickaxe, ItemId.WoodenAxe, ItemId.WoodenShovel,
+            ItemId.StoneSword, ItemId.StonePickaxe, ItemId.StoneAxe, ItemId.StoneShovel,
+            ItemId.IronSword, ItemId.IronPickaxe, ItemId.IronAxe, ItemId.IronShovel,
+            ItemId.GoldenSword, ItemId.GoldenPickaxe, ItemId.GoldenAxe, ItemId.GoldenShovel,
+            ItemId.DiamondSword, ItemId.DiamondPickaxe, ItemId.DiamondAxe, ItemId.DiamondShovel,
+            ItemId.Bow,
+            // Thức ăn
+            ItemId.Apple, ItemId.GoldenApple, ItemId.Bread, ItemId.Carrot,
+            ItemId.BakedPotato, ItemId.RawBeef, ItemId.CookedBeef,
+            ItemId.RawPorkchop, ItemId.CookedPorkchop,
+            ItemId.RawChicken, ItemId.CookedChicken, ItemId.MelonSlice, ItemId.Cookie
         };
 
         /// <summary>

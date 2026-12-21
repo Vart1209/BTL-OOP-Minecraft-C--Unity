@@ -64,6 +64,42 @@ namespace Minecraft.Domain.Contracts
         /// <summary>Cúp sắt (Tier Iron, độ bền 250) cho phép khai thác Vàng và Kim cương.</summary>
         IronPickaxe = 107,
 
+        // --- Nguyên liệu mở rộng (108..124) ---
+        Coal = 108,
+        Charcoal = 109,
+        GoldIngot = 110,
+        Diamond = 111,
+        Emerald = 112,
+        Redstone = 113,
+        GlowstoneDust = 114,
+        Flint = 115,
+        Leather = 116,
+        Feather = 117,
+        String = 118,
+        Bone = 119,
+        Gunpowder = 120,
+        Bucket = 121,
+        WaterBucket = 122,
+        LavaBucket = 123,
+        Arrow = 124,
+
+        // --- Bộ công cụ & vũ khí đầy đủ Gỗ / Đá / Sắt / Vàng / Kim cương / Cung (125..139) ---
+        WoodenShovel = 125,
+        StoneSword = 126,
+        StoneAxe = 127,
+        StoneShovel = 128,
+        IronSword = 129,
+        IronAxe = 130,
+        IronShovel = 131,
+        GoldenSword = 132,
+        GoldenPickaxe = 133,
+        GoldenAxe = 134,
+        GoldenShovel = 135,
+        DiamondSword = 136,
+        DiamondAxe = 137,
+        DiamondShovel = 138,
+        Bow = 139,
+
         // --- Dải 200..299: Thức ăn (FoodItem) ---
         /// <summary>Táo rơi ra từ tán lá cây, ăn để hồi điểm đói.</summary>
         Apple = 200,
@@ -72,7 +108,19 @@ namespace Minecraft.Domain.Contracts
         RawBeef = 201,
 
         /// <summary>Thịt bò chín hồi nhiều điểm đói hơn thịt sống.</summary>
-        CookedBeef = 202
+        CookedBeef = 202,
+
+        // --- Thức ăn mở rộng (203..212) ---
+        GoldenApple = 203,
+        Bread = 204,
+        Carrot = 205,
+        BakedPotato = 206,
+        RawPorkchop = 207,
+        CookedPorkchop = 208,
+        RawChicken = 209,
+        CookedChicken = 210,
+        MelonSlice = 211,
+        Cookie = 212
     }
 }
 

@@ -108,19 +108,61 @@ namespace Minecraft.Domain.Items
             // 2. Đăng ký nguyên liệu và công cụ (dải ID 100..199)
             registry.Register(new MaterialItem(ItemId.Stick, "Stick", maxStackSize: 64));
             registry.Register(new MaterialItem(ItemId.IronIngot, "Iron Ingot", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Coal, "Coal", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Charcoal, "Charcoal", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.GoldIngot, "Gold Ingot", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Diamond, "Diamond", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Emerald, "Emerald", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Redstone, "Redstone Dust", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.GlowstoneDust, "Glowstone Dust", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Flint, "Flint", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Leather, "Leather", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Feather, "Feather", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.String, "String", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Bone, "Bone", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Gunpowder, "Gunpowder", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.Bucket, "Bucket", maxStackSize: 16));
+            registry.Register(new MaterialItem(ItemId.WaterBucket, "Water Bucket", maxStackSize: 1));
+            registry.Register(new MaterialItem(ItemId.LavaBucket, "Lava Bucket", maxStackSize: 1));
+            registry.Register(new MaterialItem(ItemId.Arrow, "Arrow", maxStackSize: 64));
 
-            // Công cụ chuyên dụng (MaxStackSize = 1)
+            // Công cụ & vũ khí chuyên dụng (MaxStackSize = 1)
             registry.Register(new ToolItem(ItemId.WoodenPickaxe, "Wooden Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 2.0f, attackDamage: 2, tier: ToolTier.Wood, maxDurability: 59));
             registry.Register(new ToolItem(ItemId.StonePickaxe, "Stone Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 4.0f, attackDamage: 3, tier: ToolTier.Stone, maxDurability: 131));
             registry.Register(new ToolItem(ItemId.WoodenSword, "Wooden Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 4, tier: ToolTier.Wood, maxDurability: 59));
             registry.Register(new ToolItem(ItemId.WoodenAxe, "Wooden Axe", ToolType.Axe, miningSpeedMultiplier: 2.0f, attackDamage: 3, tier: ToolTier.Wood, maxDurability: 59));
             registry.Register(new ToolItem(ItemId.DiamondPickaxe, "Diamond Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 8.0f, attackDamage: 5, tier: ToolTier.Diamond, maxDurability: 1561));
             registry.Register(new ToolItem(ItemId.IronPickaxe, "Iron Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 6.0f, attackDamage: 4, tier: ToolTier.Iron, maxDurability: 250));
+            registry.Register(new ToolItem(ItemId.WoodenShovel, "Wooden Shovel", ToolType.Shovel, miningSpeedMultiplier: 2.0f, attackDamage: 2, tier: ToolTier.Wood, maxDurability: 59));
+            registry.Register(new ToolItem(ItemId.StoneSword, "Stone Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 5, tier: ToolTier.Stone, maxDurability: 131));
+            registry.Register(new ToolItem(ItemId.StoneAxe, "Stone Axe", ToolType.Axe, miningSpeedMultiplier: 4.0f, attackDamage: 4, tier: ToolTier.Stone, maxDurability: 131));
+            registry.Register(new ToolItem(ItemId.StoneShovel, "Stone Shovel", ToolType.Shovel, miningSpeedMultiplier: 4.0f, attackDamage: 3, tier: ToolTier.Stone, maxDurability: 131));
+            registry.Register(new ToolItem(ItemId.IronSword, "Iron Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 6, tier: ToolTier.Iron, maxDurability: 250));
+            registry.Register(new ToolItem(ItemId.IronAxe, "Iron Axe", ToolType.Axe, miningSpeedMultiplier: 6.0f, attackDamage: 5, tier: ToolTier.Iron, maxDurability: 250));
+            registry.Register(new ToolItem(ItemId.IronShovel, "Iron Shovel", ToolType.Shovel, miningSpeedMultiplier: 6.0f, attackDamage: 4, tier: ToolTier.Iron, maxDurability: 250));
+            registry.Register(new ToolItem(ItemId.GoldenSword, "Golden Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 4, tier: ToolTier.Wood, maxDurability: 32));
+            registry.Register(new ToolItem(ItemId.GoldenPickaxe, "Golden Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 12.0f, attackDamage: 2, tier: ToolTier.Wood, maxDurability: 32));
+            registry.Register(new ToolItem(ItemId.GoldenAxe, "Golden Axe", ToolType.Axe, miningSpeedMultiplier: 12.0f, attackDamage: 3, tier: ToolTier.Wood, maxDurability: 32));
+            registry.Register(new ToolItem(ItemId.GoldenShovel, "Golden Shovel", ToolType.Shovel, miningSpeedMultiplier: 12.0f, attackDamage: 2, tier: ToolTier.Wood, maxDurability: 32));
+            registry.Register(new ToolItem(ItemId.DiamondSword, "Diamond Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 7, tier: ToolTier.Diamond, maxDurability: 1561));
+            registry.Register(new ToolItem(ItemId.DiamondAxe, "Diamond Axe", ToolType.Axe, miningSpeedMultiplier: 8.0f, attackDamage: 6, tier: ToolTier.Diamond, maxDurability: 1561));
+            registry.Register(new ToolItem(ItemId.DiamondShovel, "Diamond Shovel", ToolType.Shovel, miningSpeedMultiplier: 8.0f, attackDamage: 5, tier: ToolTier.Diamond, maxDurability: 1561));
+            registry.Register(new ToolItem(ItemId.Bow, "Bow", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 5, tier: ToolTier.Wood, maxDurability: 384));
 
             // 3. Đăng ký thức ăn (FoodItem: dải ID 200..299, MaxStackSize = 64)
             registry.Register(new FoodItem(ItemId.Apple, "Apple", hungerRestore: 4, healthRestore: 0));
             registry.Register(new FoodItem(ItemId.RawBeef, "Raw Beef", hungerRestore: 3, healthRestore: 0));
             registry.Register(new FoodItem(ItemId.CookedBeef, "Cooked Beef", hungerRestore: 8, healthRestore: 2));
+            registry.Register(new FoodItem(ItemId.GoldenApple, "Golden Apple", hungerRestore: 4, healthRestore: 8));
+            registry.Register(new FoodItem(ItemId.Bread, "Bread", hungerRestore: 5, healthRestore: 1));
+            registry.Register(new FoodItem(ItemId.Carrot, "Carrot", hungerRestore: 3, healthRestore: 0));
+            registry.Register(new FoodItem(ItemId.BakedPotato, "Baked Potato", hungerRestore: 5, healthRestore: 1));
+            registry.Register(new FoodItem(ItemId.RawPorkchop, "Raw Porkchop", hungerRestore: 3, healthRestore: 0));
+            registry.Register(new FoodItem(ItemId.CookedPorkchop, "Cooked Porkchop", hungerRestore: 8, healthRestore: 2));
+            registry.Register(new FoodItem(ItemId.RawChicken, "Raw Chicken", hungerRestore: 2, healthRestore: 0));
+            registry.Register(new FoodItem(ItemId.CookedChicken, "Cooked Chicken", hungerRestore: 6, healthRestore: 1));
+            registry.Register(new FoodItem(ItemId.MelonSlice, "Melon Slice", hungerRestore: 2, healthRestore: 0));
+            registry.Register(new FoodItem(ItemId.Cookie, "Cookie", hungerRestore: 2, healthRestore: 0));
 
             return registry;
         }

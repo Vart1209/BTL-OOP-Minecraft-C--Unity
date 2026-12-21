@@ -113,5 +113,63 @@ namespace Minecraft.Domain.Tests
             grid2.SetCell(3, new ItemStack(_items.Get(ItemId.Stick), 1));
             Assert.That(_crafting.FindShapedMatch(grid2, _recipes), Is.Null);
         }
+
+        [Test]
+        public void ItemRegistry_RegistersEveryNonNoneItemId()
+        {
+            int count = 0;
+            foreach (ItemId id in System.Enum.GetValues(typeof(ItemId)))
+            {
+                if (id == ItemId.None) continue;
+                Assert.That(_items.Contains(id), Is.True, $"Thiếu đăng ký ItemId.{id} trong ItemRegistry!");
+                count++;
+            }
+            Assert.That(count, Is.GreaterThanOrEqualTo(73));
+        }
+
+        [Test]
+        public void Grid3x3_CraftsDiamondSwordAndGoldenAppleAndBucket()
+        {
+            var inv = new Inventory();
+            var g3 = new CraftingGrid(3);
+
+            // 1. Diamond Sword (cột giữa)
+            g3.SetCell(1, new ItemStack(_items.Get(ItemId.Diamond), 1));
+            g3.SetCell(4, new ItemStack(_items.Get(ItemId.Diamond), 1));
+            g3.SetCell(7, new ItemStack(_items.Get(ItemId.Stick), 1));
+            Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item sword), Is.True);
+            Assert.That(sword.Id, Is.EqualTo(ItemId.DiamondSword));
+
+            // 2. Golden Apple (8 GoldIngot quanh 1 Apple)
+            for (int i = 0; i < 9; i++)
+                g3.SetCell(i, new ItemStack(_items.Get(i == 4 ? ItemId.Apple : ItemId.GoldIngot), 1));
+            Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item gapple), Is.True);
+            Assert.That(gapple.Id, Is.EqualTo(ItemId.GoldenApple));
+
+            // 3. Bucket (3 IronIngot hình chữ V)
+            g3.SetCell(0, new ItemStack(_items.Get(ItemId.IronIngot), 1));
+            g3.SetCell(2, new ItemStack(_items.Get(ItemId.IronIngot), 1));
+            g3.SetCell(4, new ItemStack(_items.Get(ItemId.IronIngot), 1));
+            Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item bucket), Is.True);
+            Assert.That(bucket.Id, Is.EqualTo(ItemId.Bucket));
+        }
+
+        [Test]
+        public void ExpandedFoods_GoldenAppleRestoresHighHealthAndHunger()
+        {
+            var survival = new SurvivalService();
+            var player = new Minecraft.Domain.Entities.Player(
+                System.Numerics.Vector3.Zero,
+                new Minecraft.Domain.GameModes.SurvivalMode(),
+                maxHealth: 20, maxHunger: 20);
+            player.Health.TakeDamage(10, player.CurrentGameMode); // 10/20
+            player.Hunger.Reduce(6); // 14/20
+            player.Inventory.AddItem(_items.Get(ItemId.GoldenApple), 1);
+            player.Inventory.SelectHotbarSlot(0);
+
+            Assert.That(survival.TryEatSelectedFood(player), Is.True);
+            Assert.That(player.Health.Current, Is.EqualTo(18));
+            Assert.That(player.Hunger.Current, Is.EqualTo(18));
+        }
     }
 }

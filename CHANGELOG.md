@@ -5,6 +5,87 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.6.0] - 2026-12-22 05:18 (+07:00) — Mở rộng kho vật phẩm lên 73 Item (+42 vật phẩm mới) & 62 công thức chế tạo kèm texture thật `HyperRealistic`
+- **Loại cập nhật:** Minor
+- **Phân hệ:** Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Contracts/ItemId.cs` — Bổ sung **42 `ItemId` mới** (nâng tổng từ 31 → **73 vật phẩm**):
+    - **17 nguyên liệu & khoáng sản (`108..124`):** `Coal`, `Charcoal`, `GoldIngot`, `Diamond`, `Emerald`, `Redstone`, `GlowstoneDust`, `Flint`, `Leather`, `Feather`, `String`, `Bone`, `Gunpowder`, `Bucket`, `WaterBucket`, `LavaBucket`, `Arrow`.
+    - **15 công cụ & vũ khí (`125..139`):** đủ bộ Kiếm / Cúp / Rìu / Xẻng cho 5 cấp **Gỗ, Đá, Sắt, Vàng, Kim cương** + **Cung (`Bow`)**.
+    - **10 thức ăn (`203..212`):** `GoldenApple` (+4 đói, +8 HP), `Bread`, `Carrot`, `BakedPotato`, `RawPorkchop`, `CookedPorkchop`, `RawChicken`, `CookedChicken`, `MelonSlice`, `Cookie`.
+  - `Game/Assets/_Project/Scripts/Domain/Items/ItemRegistry.cs` — Đăng ký đủ 73/73 vật phẩm với chỉ số độ bền, sát thương, tốc độ đào và điểm hồi đói/máu chuẩn Minecraft 1.12.
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/RecipeBook.cs` — Bổ sung **+13 công thức danh sách** (tổng **26**) và **+22 công thức theo hình 2×2 / 3×3** (tổng **36**), bao gồm đầy đủ bộ công cụ/vũ khí 5 cấp, `GoldenApple`, `Bucket`, `Bow`, `Arrow`, luyện `Coal`/`GoldIngot`/`Diamond`.
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Ánh xạ toàn bộ 53 vật phẩm rời sang đúng 53 ảnh 128×128 thật trong `HyperRealistic/assets/minecraft/textures/item/`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Mở rộng danh mục Creative (`PaletteItems`) lên **71 vật phẩm** có phân trang tự động.
+  - `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs` — Thêm 3 unit test kiểm chứng đăng ký đủ 73/73 `ItemId`, chế tạo 3×3 (`DiamondSword`, `GoldenApple`, `Bucket`) và hiệu quả hồi máu/đói của `GoldenApple`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **105/105 Passed, 0 Failed (203 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Open/Closed Principle & LSP (Tiêu chí 12, 14):** Mở rộng gấp đôi số lượng vật phẩm (31 → 73) và công thức (27 → 62) mà không phải sửa một dòng nào trong `Inventory`, `CraftingService`, `SurvivalService` hay `MobCombatService` — tất cả chạy đa hình trên lớp cha `Item`, `ToolItem`, `FoodItem`, `MaterialItem`.
+
+---
+
+## [v1.5.8] - 2026-12-22 05:02 (+07:00) — Xuất file Word kịch bản thuyết trình Phần 4–5 & cẩm nang hiểu sâu Project (`v1.5.3`)
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `docs/Kich_Ban_Thuyet_Trinh_Phan_4_5_v1.5.3.docx` — Bản Word A4 định dạng màu HUST gồm 3 phần: (A) Hiểu trọn Project trong 60 giây (bảng 4 tầng, 3 điểm nối A↔B, 5 mũi tên UML & 5 Design Pattern), (B) Kịch bản đọc trôi từng slide Trang 19–31 kèm 5 bước demo Unity, và (C) 8 câu hỏi vấn đáp tủ & cách trả lời 15 giây.
+- **Chỉnh sửa (Changed):**
+  - Không
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Tài liệu chuẩn bị thuyết trình & vấn đáp (Tiêu chí 20 barem [S2]) khớp 100% mã nguồn `v1.5.3` và bộ slide Canva.
+
+---
+
+## [v1.5.7] - 2026-12-22 03:51 (+07:00) — Mở rộng không gian sơ đồ UML tổng thể (`4780×3040`) cho đường nối cực thoáng
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `docs/uml/So_Do_UML_Tong_The_v1.5.3.html` — Giãn rộng toàn bộ canvas lên `4780×3040` (giữ nguyên kích thước hộp lớp để toàn bộ phần dư thành khoảng trắng), mở rộng hành lang giữa 4 tầng (`130px`), hành lang trung tâm A ↔ B (`+160px`), và tách 9 làn dây song song cách nhau `14px` với góc bo tròn `14px` (kiểm tra tự động: `0` overlap trên 64 node).
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Tối ưu khoảng thở cho bản đồ UML tổng thể khi chiếu phóng to/thu nhỏ trực tiếp trên trình duyệt.
+
+---
+
+## [v1.5.6] - 2026-12-22 03:45 (+07:00) — Sửa lỗi chồng chữ, rối mũi tên & làm nét biểu tượng UML trong sơ đồ tương tác
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `docs/uml/So_Do_UML_Tong_The_v1.5.3.html` — Tách rộng toàn bộ 4 tầng (`3360×2140`), chuyển nhãn `Phân hệ A / B` thành pill riêng không đè tiêu đề tầng (`0` cặp node chồng nhau trên toàn bộ 64 lớp/interface), phân bổ điểm nối riêng trên từng cạnh hộp (không chồng đầu mũi tên), đổi sang đường vuông góc bo tròn theo hành lang trống, phóng to & sắc nét cả 6 biểu tượng mũi tên UML (`markerUnits="userSpaceOnUse"`), thêm di chuột (hover) tự làm nổi bật quan hệ lân cận và chỉnh thanh chú giải dưới cùng gọn 1 hàng.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Đảm bảo sơ đồ lớp tổng thể (TC5–TC6) trực quan, rõ ràng từng mũi tên Kế thừa / Thực thi / Hợp thành / Kết tập / Phụ thuộc khi trình chiếu trên máy chiếu.
+
+---
+
+## [v1.5.5] - 2026-12-22 03:38 (+07:00) — Tạo sơ đồ UML tổng thể tương tác toàn hệ thống (Pan/Zoom SVG HTML `v1.5.3`)
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `docs/uml/So_Do_UML_Tong_The_v1.5.3.html` — Sơ đồ UML tổng thể 4 tầng Clean Architecture gồm **41 lớp/giao diện cốt lõi** trên nền SVG vector vô hạn (không bị giới hạn trang PDF), chạy offline trên trình duyệt với đầy đủ: kéo pan, cuộn zoom mượt, nút `Fit All / Zoom A / Zoom B / Xuất SVG`, bộ lọc làm nổi bật theo Phân hệ A/B, Điểm kết nối A ↔ B và 5 Design Pattern (`Strategy`, `Observer`, `State`, `Factory`, `Repository`), tìm kiếm nhanh theo tên lớp và bảng Inspector xem chi tiết quan hệ.
+- **Chỉnh sửa (Changed):**
+  - Không
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Minh họa trực quan cùng lúc 4 tầng phụ thuộc, đủ 5 loại quan hệ UML (Kế thừa, Thực thi, Hợp thành, Kết tập, Phụ thuộc) và đường nối giữa phân hệ A (`World`, `IWorldReader`, `IWorldWriter`, `BlockInteractionService`) với phân hệ B (`Player`, `Inventory`, `IGameMode`, `CraftingGrid`, `Mob`) phục vụ Tiêu chí 5, 6, 8–12 & 16.
+
+---
+
 ## [v1.5.4] - 2026-12-22 03:07 (+07:00) — Đồng bộ `README.md`, `bundleVersion: 1.5.3` và cột Minh chứng trong Barem chấm điểm
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Shared/Setup

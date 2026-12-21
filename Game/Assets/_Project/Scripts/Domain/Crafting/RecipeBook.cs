@@ -219,6 +219,21 @@ namespace Minecraft.Domain.Crafting
                 outputCount: 1
             ));
 
+            // 14..26. Công thức mở rộng cho nguyên liệu, vũ khí, công cụ & thức ăn
+            book.AddRecipe(new Recipe("coal_from_ore", new[] { new RecipeIngredient(ItemId.CoalOre, 1) }, ItemId.Coal, 2));
+            book.AddRecipe(new Recipe("gold_ingot_from_ore", new[] { new RecipeIngredient(ItemId.GoldOre, 1), new RecipeIngredient(ItemId.CoalOre, 1) }, ItemId.GoldIngot, 1));
+            book.AddRecipe(new Recipe("diamond_from_ore", new[] { new RecipeIngredient(ItemId.DiamondOre, 1) }, ItemId.Diamond, 1));
+            book.AddRecipe(new Recipe("stone_sword", new[] { new RecipeIngredient(ItemId.Cobblestone, 2), new RecipeIngredient(ItemId.Stick, 1) }, ItemId.StoneSword, 1));
+            book.AddRecipe(new Recipe("stone_axe", new[] { new RecipeIngredient(ItemId.Cobblestone, 3), new RecipeIngredient(ItemId.Stick, 2) }, ItemId.StoneAxe, 1));
+            book.AddRecipe(new Recipe("iron_sword", new[] { new RecipeIngredient(ItemId.IronIngot, 2), new RecipeIngredient(ItemId.Stick, 1) }, ItemId.IronSword, 1));
+            book.AddRecipe(new Recipe("iron_axe", new[] { new RecipeIngredient(ItemId.IronIngot, 3), new RecipeIngredient(ItemId.Stick, 2) }, ItemId.IronAxe, 1));
+            book.AddRecipe(new Recipe("golden_pickaxe", new[] { new RecipeIngredient(ItemId.GoldIngot, 3), new RecipeIngredient(ItemId.Stick, 2) }, ItemId.GoldenPickaxe, 1));
+            book.AddRecipe(new Recipe("golden_sword", new[] { new RecipeIngredient(ItemId.GoldIngot, 2), new RecipeIngredient(ItemId.Stick, 1) }, ItemId.GoldenSword, 1));
+            book.AddRecipe(new Recipe("diamond_sword", new[] { new RecipeIngredient(ItemId.Diamond, 2), new RecipeIngredient(ItemId.Stick, 1) }, ItemId.DiamondSword, 1));
+            book.AddRecipe(new Recipe("diamond_axe", new[] { new RecipeIngredient(ItemId.Diamond, 3), new RecipeIngredient(ItemId.Stick, 2) }, ItemId.DiamondAxe, 1));
+            book.AddRecipe(new Recipe("golden_apple", new[] { new RecipeIngredient(ItemId.GoldIngot, 8), new RecipeIngredient(ItemId.Apple, 1) }, ItemId.GoldenApple, 1));
+            book.AddRecipe(new Recipe("bucket", new[] { new RecipeIngredient(ItemId.IronIngot, 3) }, ItemId.Bucket, 1));
+
             // --- Công thức theo hình dạng (Shaped Recipes) cho lưới 2×2 (Túi đồ) & 3×3 (Bàn chế tạo) ---
             ItemId _ = ItemId.None;
 
@@ -312,6 +327,35 @@ namespace Minecraft.Domain.Crafting
                 ItemId.Wood, ItemId.Wood, ItemId.Wood,
                 ItemId.Planks, ItemId.Planks, ItemId.Planks
             }, ItemId.Bookshelf, 2));
+
+            // --- Công thức theo hình mở rộng (v1.6.0) ---
+            book.AddShapedRecipe(new ShapedRecipe("shaped_coal_from_ore", 1, 1, new[] { ItemId.CoalOre }, ItemId.Coal, 2));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_from_ore", 1, 1, new[] { ItemId.DiamondOre }, ItemId.Diamond, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_gold_ingot", 2, 1, new[] { ItemId.GoldOre, ItemId.CoalOre }, ItemId.GoldIngot, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_wooden_shovel", 1, 3, new[] { ItemId.Planks, ItemId.Stick, ItemId.Stick }, ItemId.WoodenShovel, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_stone_sword", 1, 3, new[] { ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Stick }, ItemId.StoneSword, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_stone_axe", 2, 3, new[] { ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Stick, _, ItemId.Stick }, ItemId.StoneAxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_stone_shovel", 1, 3, new[] { ItemId.Cobblestone, ItemId.Stick, ItemId.Stick }, ItemId.StoneShovel, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_sword", 1, 3, new[] { ItemId.IronIngot, ItemId.IronIngot, ItemId.Stick }, ItemId.IronSword, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_axe", 2, 3, new[] { ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.Stick, _, ItemId.Stick }, ItemId.IronAxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_shovel", 1, 3, new[] { ItemId.IronIngot, ItemId.Stick, ItemId.Stick }, ItemId.IronShovel, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_golden_pickaxe", 3, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, _, ItemId.Stick, _, _, ItemId.Stick, _ }, ItemId.GoldenPickaxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_golden_sword", 1, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.Stick }, ItemId.GoldenSword, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_golden_axe", 2, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.Stick, _, ItemId.Stick }, ItemId.GoldenAxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_golden_shovel", 1, 3, new[] { ItemId.GoldIngot, ItemId.Stick, ItemId.Stick }, ItemId.GoldenShovel, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_pickaxe_gem", 3, 3, new[] { ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, _, ItemId.Stick, _, _, ItemId.Stick, _ }, ItemId.DiamondPickaxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_sword", 1, 3, new[] { ItemId.Diamond, ItemId.Diamond, ItemId.Stick }, ItemId.DiamondSword, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_axe", 2, 3, new[] { ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Stick, _, ItemId.Stick }, ItemId.DiamondAxe, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_shovel", 1, 3, new[] { ItemId.Diamond, ItemId.Stick, ItemId.Stick }, ItemId.DiamondShovel, 1));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_bucket", 3, 2, new[] { ItemId.IronIngot, _, ItemId.IronIngot, _, ItemId.IronIngot, _ }, ItemId.Bucket, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_golden_apple", 3, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.Apple, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot }, ItemId.GoldenApple, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_arrow", 1, 3, new[] { ItemId.Flint, ItemId.Stick, ItemId.Feather }, ItemId.Arrow, 4));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_bow", 3, 3, new[] { _, ItemId.Stick, ItemId.String, ItemId.Stick, _, ItemId.String, _, ItemId.Stick, ItemId.String }, ItemId.Bow, 1));
 
             return book;
         }
