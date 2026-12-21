@@ -5,6 +5,27 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.4.1] - 2026-12-22 01:52 (+07:00) — Cải thiện thao tác kéo thả Túi đồ & Bàn chế tạo chuẩn Minecraft 1.12 (nhấc đồ lên con trỏ, click đặt/đổi & giữ kéo chia đều)
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Chuyển sang cơ chế **Cursor Stack (`_cursor`)** thống nhất giữa 36 ô túi đồ và lưới chế tạo 2×2 / 3×3:
+    - Click trái khi tay không: nhấc cả chồng đồ lên con trỏ (icon + số lượng đi theo chuột). Click phải khi tay không: nhấc một nửa.
+    - **Case 1 (Click 1 lần khi đang cầm đồ):** Click trái để đặt vào ô trống, gộp stack cùng loại hoặc hoán đổi; click phải thả 1 món.
+    - **Case 2 (Giữ chuột trái & kéo qua nhiều ô):** Tự động chia đều số lượng từ con trỏ vào các ô đã kéo (giữ phần dư trên con trỏ, không mất hay nhân đôi đồ). Giữ chuột phải kéo sẽ thả mỗi ô 1 món.
+    - Tự động hoàn trả đồ đang cầm trên con trỏ về túi khi đóng giao diện, đổi tab hoặc `OnDisable()`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **96/96 Passed, 0 Failed (184 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Hợp nhất thao tác của 2 cấu trúc dữ liệu khác nhau (`Inventory` 36 ô và `CraftingGrid` 2×2/3×3) qua khóa ô thống nhất (`0..35` và `100..108`) trong `HandleUnifiedSlotInput`, bảo toàn tính nhất quán số lượng và độ bền công cụ (`CloneStack`) khi chia đều.
+
+---
+
 ## [v1.4.0] - 2026-12-22 01:42 (+07:00) — Bổ sung Lưới chế tạo 2×2 trong Túi đồ & Bàn chế tạo 3×3 (Shaped Recipes) chuẩn Minecraft 1.12
 - **Loại cập nhật:** Minor
 - **Phân hệ:** Survival (B) & Presentation (Shared)

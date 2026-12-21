@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Minecraft.Application.Survival;
 using Minecraft.Domain.Blocks;
@@ -34,9 +35,13 @@ namespace Minecraft.Presentation.UI
         private Page _page;
         private readonly CraftingGrid _bagGrid = new CraftingGrid(2);
         private readonly CraftingGrid _tableGrid = new CraftingGrid(3);
-        private int _selected = -1, _pressed = -1;
-        private ItemStack _selectedStack;
-        private bool _dragging;
+        private ItemStack _cursor = ItemStack.Empty;
+        private bool _isDragDistributing;
+        private int _dragButton = -1;
+        private int _dragStartKey = -1;
+        private ItemStack _dragBaseCursor = ItemStack.Empty;
+        private readonly List<int> _dragSlotKeys = new List<int>();
+        private readonly Dictionary<int, ItemStack> _dragOriginalSlots = new Dictionary<int, ItemStack>();
         private int _listPage, _lastHover = -1;
         private string _notice = "";
         private float _scale, _left, _top;
@@ -115,11 +120,38 @@ namespace Minecraft.Presentation.UI
             _maxHunger = max;
         }
 
+        private void ResetDrag()
+        {
+            _isDragDistributing = false;
+            _dragButton = -1;
+            _dragStartKey = -1;
+            _dragBaseCursor = ItemStack.Empty;
+            _dragSlotKeys.Clear();
+            _dragOriginalSlots.Clear();
+        }
+
+        private void ReturnCursorToInventory()
+        {
+            if (_player == null || _cursor == null || _cursor.IsEmpty)
+            {
+                _cursor = ItemStack.Empty;
+                return;
+            }
+
+            int remainder = _player.Inventory.AddItem(_cursor.Definition, _cursor.Count);
+            if (remainder == 0)
+            {
+                _cursor = ItemStack.Empty;
+            }
+            else
+            {
+                _cursor = new ItemStack(_cursor.Definition, remainder, _cursor.Durability);
+            }
+        }
+
         private void ClearSelection()
         {
-            _selected = _pressed = -1;
-            _selectedStack = null;
-            _dragging = false;
+            ResetDrag();
         }
 
         /// <summary>Mở trực tiếp màn hình Bàn chế tạo 3×3 (khi chuột phải vào khối CraftingTable).</summary>
@@ -128,15 +160,18 @@ namespace Minecraft.Presentation.UI
         private void ReturnActiveGrids()
         {
             if (_player == null) return;
+            ReturnCursorToInventory();
             _bagGrid.ReturnAllToInventory(_player.Inventory);
             _tableGrid.ReturnAllToInventory(_player.Inventory);
         }
 
         private void Show(Page page)
         {
+            bool leavingGridView = page != Page.Bag && page != Page.CraftingTable;
+            if (leavingGridView) ReturnCursorToInventory();
             if (_page == Page.Bag && page != Page.Bag) _bagGrid.ReturnAllToInventory(_player?.Inventory);
             if (_page == Page.CraftingTable && page != Page.CraftingTable) _tableGrid.ReturnAllToInventory(_player?.Inventory);
-            ClearSelection();
+            ResetDrag();
             _notice = "";
             _listPage = 0;
             _page = page;
@@ -151,7 +186,7 @@ namespace Minecraft.Presentation.UI
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) ClearSelection();
+            if (!focused) ResetDrag();
         }
 
         private void Update()
@@ -242,8 +277,11 @@ namespace Minecraft.Presentation.UI
             if (_page == Page.Bag || _page == Page.CraftingTable)
             {
                 CraftingGrid activeGrid = _page == Page.Bag ? _bagGrid : _tableGrid;
-                DrawBag();
-                DrawCraftingPanel(activeGrid);
+                int hoveredInv = DrawBag(activeGrid);
+                int hoveredCraft = DrawCraftingPanel(activeGrid);
+                int hoveredKey = hoveredInv >= 0 ? hoveredInv : hoveredCraft >= 0 ? 100 + hoveredCraft : -1;
+                HandleUnifiedSlotInput(hoveredKey, activeGrid);
+                DrawCursorStack();
             }
             else DrawCatalog();
         }
@@ -284,7 +322,8 @@ namespace Minecraft.Presentation.UI
         {
             var inv = _player.Inventory;
             var s = inv.GetSlot(i);
-            Color edge = i == _selected ? Gold : i == inv.SelectedHotbarIndex ? Mint :
+            bool inDrag = _isDragDistributing && _dragSlotKeys.Contains(i);
+            Color edge = inDrag ? Gold : i == inv.SelectedHotbarIndex ? Mint :
                 hover ? Color.white : new Color32(54, 74, 92, 255);
             Fill(Box(x, y, 70, 66), edge);
             Fill(Box(x + 2, y + 2, 66, 62), s.IsEmpty ? new Color32(25, 40, 55, 255) : Slate);
@@ -300,11 +339,9 @@ namespace Minecraft.Presentation.UI
             Fill(Box(x + 8, y + 54, 54 * f, 5), f > .6f ? Mint : f > .25f ? Gold : Color.red);
         }
 
-        private void DrawBag()
+        private int DrawBag(CraftingGrid activeGrid)
         {
             var inv = _player.Inventory;
-            if (_selected >= 0 && (!ReferenceEquals(_selectedStack, inv.GetSlot(_selected)) || _selectedStack.IsEmpty))
-                ClearSelection();
             int hovered = -1, occupied = 0;
             var e = Event.current;
             for (int i = 0; i < Inventory.SlotCount; i++)
@@ -319,24 +356,18 @@ namespace Minecraft.Presentation.UI
             Label(Box(25, 67, 310, 26), "NGĂN CHÍNH", Muted, 14, TextAnchor.MiddleLeft, true);
             Label(Box(385, 67, 318, 26), $"{occupied} / 36 ô đã dùng", Muted, 14, TextAnchor.MiddleRight);
             Label(Box(25, 322, 300, 25), "THANH NHANH   •   1 – 9", Mint, 14, TextAnchor.MiddleLeft, true);
-            Label(Box(355, 322, 348, 25), "Chọn ô rồi nhấn 1–9 để chuyển", Muted, 14, TextAnchor.MiddleRight);
+            Label(Box(355, 322, 348, 25), "Giữ chuột trái kéo để chia đều", Muted, 14, TextAnchor.MiddleRight);
             Fill(Box(25, 434, 678, 1), Slate);
-            int info = hovered >= 0 && !inv.GetSlot(hovered).IsEmpty ? hovered : _selected;
-            string detail = info >= 0 ? Describe(inv.GetSlot(info)) : "Chọn một món để xem chi tiết";
+            ItemStack inspect = !_cursor.IsEmpty ? _cursor : hovered >= 0 ? inv.GetSlot(hovered) : ItemStack.Empty;
+            string detail = !inspect.IsEmpty ? Describe(inspect) : "Bấm vào đồ để nhấc lên tay";
             Label(Box(25, 441, 678, 29), _notice.Length > 0 ? _notice : detail, Gold, 17, TextAnchor.MiddleLeft, true);
-            Label(Box(25, 474, 678, 28), "Kéo hoặc chọn hai ô   •   Chuột phải chuyển 1   •   Shift + nhấp chuyển nhanh   •   Esc đóng", Muted, 14);
-            if (_dragging && _selectedStack != null && e.type == EventType.Repaint)
-            {
-                float size = 32 * _scale;
-                GUI.DrawTexture(new Rect(e.mousePosition.x - size/2, e.mousePosition.y - size/2, size, size),
-                    _icons.For(_selectedStack.Definition));
-            }
-            HandleBagInput(hovered);
+            Label(Box(25, 474, 678, 28), "Click trái: nhấc / thả   •   Giữ kéo trái: chia đều   •   Click/kéo phải: thả 1   •   Shift+click: chuyển nhanh", Muted, 13);
+            return hovered;
         }
 
-        private void DrawGridSlot(ItemStack s, int x, int y, bool hover, bool highlightOutput = false)
+        private void DrawGridSlot(ItemStack s, int x, int y, bool hover, bool highlightOutput = false, bool inDrag = false)
         {
-            Color edge = highlightOutput ? Mint : hover ? Color.white : new Color32(54, 74, 92, 255);
+            Color edge = highlightOutput ? Mint : inDrag ? Gold : hover ? Color.white : new Color32(54, 74, 92, 255);
             Fill(Box(x, y, 70, 66), edge);
             Fill(Box(x + 2, y + 2, 66, 62), s.IsEmpty ? new Color32(25, 40, 55, 255) : Slate);
             if (s.IsEmpty) return;
@@ -346,7 +377,29 @@ namespace Minecraft.Presentation.UI
                 Label(Box(x + 5, y + 43, 58, 19), s.Count.ToString(), Color.white, 16, TextAnchor.MiddleRight, true);
         }
 
-        private void DrawCraftingPanel(CraftingGrid grid)
+        private void DrawCursorStack()
+        {
+            if (_cursor == null || _cursor.IsEmpty || Event.current.type != EventType.Repaint) return;
+            Vector2 m = Event.current.mousePosition;
+            float size = 40 * _scale;
+            Rect r = new Rect(m.x - size * 0.5f, m.y - size * 0.5f, size, size);
+            GUI.DrawTexture(r, _icons.For(_cursor.Definition));
+            if (_cursor.Definition.MaxStackSize > 1 && _cursor.Count > 1)
+            {
+                if (_text == null)
+                {
+                    _text = new GUIStyle(GUI.skin.label);
+                    _text.padding = new RectOffset(0, 0, 0, 0);
+                }
+                _text.fontSize = Mathf.Max(9, Mathf.RoundToInt(15 * _scale));
+                _text.fontStyle = FontStyle.Bold;
+                _text.normal.textColor = Color.white;
+                _text.alignment = TextAnchor.LowerRight;
+                GUI.Label(new Rect(r.x, r.y, size + 4 * _scale, size + 2 * _scale), _cursor.Count.ToString(), _text);
+            }
+        }
+
+        private int DrawCraftingPanel(CraftingGrid grid)
         {
             var e = Event.current;
             var inv = _player.Inventory;
@@ -358,6 +411,7 @@ namespace Minecraft.Presentation.UI
 
             int startX = is3x3 ? 726 : 762;
             int startY = is3x3 ? 100 : 104;
+            int hoveredCell = -1;
 
             for (int r = 0; r < grid.Size; r++)
             {
@@ -368,23 +422,9 @@ namespace Minecraft.Presentation.UI
                     int y = startY + r * 72;
                     Rect rect = Box(x, y, 70, 66);
                     bool over = rect.Contains(e.mousePosition);
-                    DrawGridSlot(grid.GetCell(idx), x, y, over);
-
-                    if (over && e.type == EventType.MouseDown && (e.button == 0 || e.button == 1))
-                    {
-                        if (_selected >= 0 && !inv.GetSlot(_selected).IsEmpty)
-                        {
-                            bool ok = grid.TryPlaceFromInventory(inv, _selected, idx, e.button == 1);
-                            _notice = ok ? "" : "Không thể đặt vào ô lưới này.";
-                            if (inv.GetSlot(_selected).IsEmpty) ClearSelection();
-                        }
-                        else if (!grid.GetCell(idx).IsEmpty)
-                        {
-                            bool ok = grid.TryReturnCellToInventory(idx, inv);
-                            _notice = ok ? "" : "Túi đồ đầy, chưa trả được đồ.";
-                        }
-                        e.Use();
-                    }
+                    if (over) hoveredCell = idx;
+                    bool inDrag = _isDragDistributing && _dragSlotKeys.Contains(100 + idx);
+                    DrawGridSlot(grid.GetCell(idx), x, y, over, false, inDrag);
                 }
             }
 
@@ -399,13 +439,9 @@ namespace Minecraft.Presentation.UI
             int outX = is3x3 ? 768 : 800;
             int outY = is3x3 ? 326 : 278;
             if (is3x3)
-            {
                 Label(Box(728, 342, 34, 34), "→", Gold, 22, TextAnchor.MiddleCenter, true);
-            }
             else
-            {
                 Label(Box(762, 248, 146, 24), "↓", Gold, 22, TextAnchor.MiddleCenter, true);
-            }
 
             Rect outRect = Box(outX, outY, 70, 66);
             bool overOut = outRect.Contains(e.mousePosition);
@@ -413,13 +449,9 @@ namespace Minecraft.Presentation.UI
             if (!preview.IsEmpty && overOut && e.type == EventType.MouseDown && e.button == 0)
             {
                 if (_craftingService.TryCraftShaped(grid, _recipeBook, inv, out Item crafted))
-                {
                     _notice = $"Đã chế tạo: {crafted.Name} ×{match.OutputCount}";
-                }
                 else
-                {
                     _notice = "Túi đồ đầy, không thể chế tạo!";
-                }
                 e.Use();
             }
 
@@ -427,67 +459,237 @@ namespace Minecraft.Presentation.UI
             Rect retRect = is3x3 ? Box(850, 342, 98, 34) : Box(754, 358, 162, 34);
             if (Button(retRect, is3x3 ? "Trả đồ" : "Trả đồ về túi"))
             {
+                ReturnCursorToInventory();
                 grid.ReturnAllToInventory(inv);
                 _notice = "Đã trả nguyên liệu về túi.";
             }
 
             string hint = !preview.IsEmpty
                 ? $"Bấm ô xanh để nhận {preview.Definition.Name}"
-                : "Chọn đồ trong túi → bấm ô lưới";
+                : "Nhấc đồ → bấm hoặc kéo chia đều";
             Label(Box(726, 404, 224, 24), hint, Muted, 13, TextAnchor.MiddleCenter);
+            return hoveredCell;
         }
 
-        private void Transfer(int to, bool one)
+        private static ItemStack CloneStack(ItemStack s)
         {
-            if (to == _selected || to < 0) { ClearSelection(); return; }
-            bool ok = _player.Inventory.TryMove(_selected, to, one);
-            _notice = ok ? "" : "Không thể chuyển vào ô này.";
-            if (!one || _selectedStack.IsEmpty) ClearSelection();
+            if (s == null || s.IsEmpty) return ItemStack.Empty;
+            return new ItemStack(s.Definition, s.Count, s.Durability);
         }
 
-        private void HandleBagInput(int over)
+        private ItemStack GetSlotByKey(int key, CraftingGrid grid)
         {
-            var e = Event.current;
-            if (over != _lastHover) { _notice = ""; _lastHover = over; }
-            if (e.type == EventType.KeyDown && _selected >= 0)
+            return key < 100 ? _player.Inventory.GetSlot(key) : grid.GetCell(key - 100);
+        }
+
+        private void SetSlotByKey(int key, ItemStack value, CraftingGrid grid)
+        {
+            if (key < 100) _player.Inventory.SetSlot(key, value ?? ItemStack.Empty);
+            else grid.SetCell(key - 100, value ?? ItemStack.Empty);
+        }
+
+        private bool CanAcceptItem(int key, Item item, CraftingGrid grid)
+        {
+            ItemStack cur = GetSlotByKey(key, grid);
+            if (cur.IsEmpty) return true;
+            return cur.Definition.Id == item.Id && item.MaxStackSize > 1 && cur.Count < item.MaxStackSize;
+        }
+
+        private void SingleClickPlace(int key, bool one, CraftingGrid grid)
+        {
+            if (_cursor == null || _cursor.IsEmpty || key < 0) return;
+            ItemStack target = GetSlotByKey(key, grid);
+
+            if (one)
             {
-                int key = (int)e.keyCode - (int)KeyCode.Alpha1;
-                if (key >= 0 && key < 9) { Transfer(key, false); e.Use(); }
+                if (target.IsEmpty)
+                {
+                    SetSlotByKey(key, new ItemStack(_cursor.Definition, 1, _cursor.Durability), grid);
+                    _cursor.Remove(1);
+                    if (_cursor.Count == 0) _cursor = ItemStack.Empty;
+                }
+                else if (target.Definition.Id == _cursor.Definition.Id && target.Definition.MaxStackSize > 1 && target.Count < target.Definition.MaxStackSize)
+                {
+                    target.Add(1);
+                    SetSlotByKey(key, target, grid);
+                    _cursor.Remove(1);
+                    if (_cursor.Count == 0) _cursor = ItemStack.Empty;
+                }
                 return;
             }
-            if (e.type == EventType.MouseDown)
+
+            if (target.IsEmpty)
+            {
+                SetSlotByKey(key, CloneStack(_cursor), grid);
+                _cursor = ItemStack.Empty;
+            }
+            else if (target.Definition.Id == _cursor.Definition.Id && target.Definition.MaxStackSize > 1)
+            {
+                int space = target.Definition.MaxStackSize - target.Count;
+                if (space <= 0) return;
+                int move = Math.Min(space, _cursor.Count);
+                target.Add(move);
+                SetSlotByKey(key, target, grid);
+                _cursor.Remove(move);
+                if (_cursor.Count == 0) _cursor = ItemStack.Empty;
+            }
+            else
+            {
+                // Hoán đổi đồ đang cầm với đồ trong ô
+                ItemStack oldTarget = CloneStack(target);
+                SetSlotByKey(key, CloneStack(_cursor), grid);
+                _cursor = oldTarget;
+            }
+        }
+
+        private void ApplyEvenSplit(CraftingGrid grid)
+        {
+            if (_dragSlotKeys.Count == 0 || _dragBaseCursor.IsEmpty) return;
+            int total = _dragBaseCursor.Count;
+            int perSlot = total / _dragSlotKeys.Count;
+            if (perSlot <= 0) return;
+
+            int used = 0;
+            for (int i = 0; i < _dragSlotKeys.Count; i++)
+            {
+                int key = _dragSlotKeys[i];
+                ItemStack orig = _dragOriginalSlots[key];
+                int origCount = orig.IsEmpty ? 0 : orig.Count;
+                int maxStack = _dragBaseCursor.Definition.MaxStackSize;
+                int space = maxStack - origCount;
+                int add = Math.Min(space, perSlot);
+                if (add > 0)
+                {
+                    int newCount = origCount + add;
+                    int dur = orig.IsEmpty ? _dragBaseCursor.Durability : orig.Durability;
+                    SetSlotByKey(key, new ItemStack(_dragBaseCursor.Definition, newCount, dur), grid);
+                    used += add;
+                }
+            }
+
+            int rem = total - used;
+            _cursor = rem <= 0
+                ? ItemStack.Empty
+                : new ItemStack(_dragBaseCursor.Definition, rem, _dragBaseCursor.Durability);
+        }
+
+        private void TryIncludeDragSlot(int key, CraftingGrid grid)
+        {
+            if (key < 0 || _dragSlotKeys.Contains(key)) return;
+            if (_dragButton == 0)
+            {
+                // Kiểm tra ô hợp lệ và còn đủ số lượng để chia >= 1 món/ô
+                ItemStack cur = GetSlotByKey(key, grid);
+                bool compat = cur.IsEmpty || (cur.Definition.Id == _dragBaseCursor.Definition.Id && _dragBaseCursor.Definition.MaxStackSize > 1 && cur.Count < _dragBaseCursor.Definition.MaxStackSize);
+                if (!compat) return;
+                if (_dragSlotKeys.Count + 1 > _dragBaseCursor.Count) return;
+
+                _dragOriginalSlots[key] = CloneStack(cur);
+                _dragSlotKeys.Add(key);
+                ApplyEvenSplit(grid);
+            }
+            else if (_dragButton == 1 && !_cursor.IsEmpty)
+            {
+                if (!CanAcceptItem(key, _cursor.Definition, grid)) return;
+                _dragSlotKeys.Add(key);
+                SingleClickPlace(key, true, grid);
+            }
+        }
+
+        private void HandleUnifiedSlotInput(int overKey, CraftingGrid grid)
+        {
+            var e = Event.current;
+            if (overKey != _lastHover) { _notice = ""; _lastHover = overKey; }
+
+            if (e.type == EventType.MouseDown && (e.button == 0 || e.button == 1))
             {
                 _notice = "";
-                var inv = _player.Inventory;
-                if (over < 0)
+                if (overKey < 0) return;
+
+                // Shift + Click: chuyển nhanh khi tay không
+                if (e.shift && e.button == 0 && _cursor.IsEmpty)
                 {
-                    // Chỉ bỏ chọn khi bấm hẳn ra ngoài vùng lưới chế tạo (x < 712)
-                    if (e.mousePosition.x < _left + 712f * _scale) ClearSelection();
-                    else return;
+                    if (overKey < 100)
+                    {
+                        if (!_player.Inventory.TryQuickMove(overKey)) _notice = "Không có ô phù hợp ở ngăn kia.";
+                    }
+                    else
+                    {
+                        if (!grid.TryReturnCellToInventory(overKey - 100, _player.Inventory)) _notice = "Túi đồ đầy.";
+                    }
+                    e.Use();
+                    return;
                 }
-                else if (e.shift && e.button == 0)
+
+                // Tay không -> nhấc đồ lên con trỏ
+                if (_cursor.IsEmpty)
                 {
-                    ClearSelection();
-                    if (!inv.TryQuickMove(over)) _notice = "Không có ô phù hợp ở ngăn kia.";
+                    ItemStack target = GetSlotByKey(overKey, grid);
+                    if (target.IsEmpty) return;
+
+                    if (e.button == 0)
+                    {
+                        _cursor = CloneStack(target);
+                        SetSlotByKey(overKey, ItemStack.Empty, grid);
+                    }
+                    else
+                    {
+                        int take = (target.Count + 1) / 2;
+                        _cursor = new ItemStack(target.Definition, take, target.Durability);
+                        target.Remove(take);
+                        SetSlotByKey(overKey, target.Count == 0 ? ItemStack.Empty : target, grid);
+                    }
+                    e.Use();
+                    return;
                 }
-                else if (_selected >= 0 && (e.button == 0 || e.button == 1)) Transfer(over, e.button == 1);
-                else if (e.button == 0 && !inv.GetSlot(over).IsEmpty)
+
+                // Đang cầm đồ -> bắt đầu theo dõi click đơn hoặc giữ kéo chia đều
+                _isDragDistributing = true;
+                _dragButton = e.button;
+                _dragStartKey = overKey;
+                _dragBaseCursor = CloneStack(_cursor);
+                _dragSlotKeys.Clear();
+                _dragOriginalSlots.Clear();
+
+                if (e.button == 1)
                 {
-                    _pressed = _selected = over;
-                    _selectedStack = inv.GetSlot(over);
+                    // Kéo phải: thả ngay 1 món vào ô đầu tiên
+                    TryIncludeDragSlot(overKey, grid);
+                }
+
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDrag && _isDragDistributing)
+            {
+                if (overKey >= 0)
+                {
+                    if (_dragButton == 0)
+                    {
+                        // Chỉ kích hoạt chia đều khi kéo sang ít nhất 2 ô
+                        if (_dragSlotKeys.Count == 0 && overKey != _dragStartKey && _dragStartKey >= 0)
+                        {
+                            TryIncludeDragSlot(_dragStartKey, grid);
+                        }
+                        if (_dragSlotKeys.Count > 0)
+                        {
+                            TryIncludeDragSlot(overKey, grid);
+                        }
+                    }
+                    else if (_dragButton == 1)
+                    {
+                        TryIncludeDragSlot(overKey, grid);
+                    }
                 }
                 e.Use();
             }
-            else if (e.type == EventType.MouseDrag && _pressed >= 0)
+            else if (e.type == EventType.MouseUp && _isDragDistributing && e.button == _dragButton)
             {
-                _dragging = true;
-                e.Use();
-            }
-            else if (e.type == EventType.MouseUp && e.button == 0 && _pressed >= 0)
-            {
-                if (over != _pressed) Transfer(over, false);
-                _pressed = -1;
-                _dragging = false;
+                // Case 1: Nhấn 1 lần không kéo qua ô thứ 2 -> đặt / gộp / hoán đổi
+                if (_dragButton == 0 && _dragSlotKeys.Count == 0 && _dragStartKey >= 0)
+                {
+                    SingleClickPlace(_dragStartKey, false, grid);
+                }
+                ResetDrag();
                 e.Use();
             }
         }
