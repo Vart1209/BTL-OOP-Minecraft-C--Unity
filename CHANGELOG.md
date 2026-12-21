@@ -5,6 +5,24 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.3.1] - 2026-12-22 01:08 (+07:00) — Bổ sung 5 tệp `.meta` Unity còn thiếu của các script `v1.2.0`
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Domain/Contracts/ToolTier.cs.meta` — Tệp GUID định danh asset cho `ToolTier.cs`.
+  - `Game/Assets/_Project/Scripts/Presentation/World/DroppedItemView.cs.meta` — Tệp GUID định danh asset cho `DroppedItemView.cs`.
+  - `Game/Assets/_Project/Scripts/Presentation/World/VoxelParticleEmitter.cs.meta` — Tệp GUID định danh asset cho `VoxelParticleEmitter.cs`.
+  - `Game/Assets/_Project/Tests/EditMode/TieredMiningAndDurabilityApplicationTests.cs.meta` — Tệp GUID cho test phân cấp khai thác.
+  - `Game/Assets/_Project/Tests/EditMode/ToolDurabilityAndTierDomainTests.cs.meta` — Tệp GUID cho test độ bền Domain.
+- **Chỉnh sửa (Changed):**
+  - Không
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Đồng bộ tệp `.meta` của Unity để đảm bảo các thành viên mở dự án trên các máy khác nhau giữ nguyên GUID của `MonoBehaviour` và assembly test (Tiêu chí 17: Đóng gói & chạy ổn định trên máy khác).
+
+---
+
 ## [v1.3.0] - 2026-12-22 00:47 (+07:00) — Bổ sung túi đồ 36 ô, thao tác hotbar và craft không mất đầu ra
 - **Loại cập nhật:** Minor
 - **Phân hệ:** Survival (B)
