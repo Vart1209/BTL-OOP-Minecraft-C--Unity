@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":{"force_translucent":true,"sprite":"minecraft:block/glass"},"up":{"force_translucent":true,"sprite":"block/strata/glass_cap"},"down":{"force_translucent":true,"sprite":"block/strata/glass_base"}}}

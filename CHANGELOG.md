@@ -5,6 +5,21 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.5.3] - 2026-12-22 02:43 (+07:00) — Đồng bộ gói `HyperRealistic` (kèm `.meta`) và 4 file `.meta` còn thiếu lên GitHub
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `Game/Assets/StreamingAssets/ResourcePacks/HyperRealistic/` & `HyperRealistic.meta` — Đẩy đầy đủ gói tài nguyên mặc định `HyperRealistic` (kèm toàn bộ `.meta` do Unity sinh) để đồng đội clone/pull về chạy ngay.
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/CraftingGrid.cs.meta`, `ShapedRecipe.cs.meta`, `Game/Assets/_Project/Scripts/Domain/Items/MaterialItem.cs.meta`, `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs.meta` — Đồng bộ GUID Unity cho các file script/test từ `v1.3.2`–`v1.4.0`.
+- **Chỉnh sửa (Changed):**
+  - Không
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Commit kèm file `.meta` của Unity đảm bảo giữ nguyên `GUID` tham chiếu asset/script giữa các máy trong nhóm khi làm việc qua Git.
+
+---
+
 ## [v1.5.2] - 2026-12-22 02:38 (+07:00) — Bổ sung cơ chế trừ độ đói tự nhiên (90s/1 điểm) và trừ thêm khi đang hồi máu
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Survival (B)

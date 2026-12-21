@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/sponge","up":"block/strata/sponge_cap","down":"block/strata/sponge_base"}}

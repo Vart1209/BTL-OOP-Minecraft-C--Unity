@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/test_block_fail","up":"block/strata/test_block_fail_cap","down":"block/strata/test_block_fail_base"}}

@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/test_instance_block","up":"block/strata/test_instance_block_cap","down":"block/strata/test_instance_block_base"}}

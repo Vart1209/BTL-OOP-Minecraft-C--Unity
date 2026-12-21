@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/redstone_lamp","up":"block/strata/redstone_lamp_cap","down":"block/strata/redstone_lamp_base"}}
