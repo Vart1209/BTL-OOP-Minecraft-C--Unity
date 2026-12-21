@@ -254,50 +254,96 @@ namespace Minecraft.Presentation.Player
                 return false;
             }
 
+            MobView mobView = null;
             Ray unityRay = new Ray(_cameraTransform.position, _cameraTransform.forward);
             if (Physics.Raycast(unityRay, out RaycastHit hitInfo, 3.5f))
             {
-                MobView mobView = hitInfo.collider.GetComponentInParent<MobView>();
-                if (mobView != null && mobView.MobModel != null && mobView.MobModel.IsAlive)
+                mobView = hitInfo.collider.GetComponentInParent<MobView>();
+            }
+
+            // Fallback khi camera nằm rất sát hoặc bên trong BoxCollider của quái (Physics.Raycast bỏ qua mặt trong)
+            if (mobView == null || mobView.MobModel == null || !mobView.MobModel.IsAlive)
+            {
+                Collider[] nearby = Physics.OverlapSphere(_cameraTransform.position + _cameraTransform.forward * 0.6f, 0.9f);
+                float bestDistSq = float.MaxValue;
+                for (int i = 0; i < nearby.Length; i++)
                 {
-                    int damage = 2;
-                    ItemStack held = _player.Inventory.GetSlot(_player.Inventory.SelectedHotbarIndex);
-                    if (!held.IsEmpty && held.Definition is ToolItem tool)
+                    MobView candidate = nearby[i].GetComponentInParent<MobView>();
+                    if (candidate == null || candidate.MobModel == null || !candidate.MobModel.IsAlive)
                     {
-                        damage = tool.AttackDamage;
+                        continue;
                     }
 
-                    bool attacked = _combatService.TryPlayerAttackMob(_player, mobView.MobModel, damage);
-                    if (attacked)
+                    Vector3 toMob = (candidate.transform.position + Vector3.up * 0.9f) - _cameraTransform.position;
+                    float distSq = toMob.sqrMagnitude;
+                    if (distSq > 0.001f && Vector3.Dot(_cameraTransform.forward, toMob.normalized) < 0.35f)
                     {
-                        // Trừ 1 độ bền vũ khí/công cụ ở chế độ Survival
-                        if (_player.CurrentGameMode.ConsumesItemsOnPlace && !held.IsEmpty && held.Definition is ToolItem)
-                        {
-                            held.TryDamageTool(1, out bool toolBroke);
-                            if (toolBroke)
-                            {
-                                _player.Inventory.SetSlot(_player.Inventory.SelectedHotbarIndex, ItemStack.Empty);
-                            }
-                        }
-
-                        if (!mobView.MobModel.IsAlive && mobView.MobModel is Cow && _itemRegistry != null)
-                        {
-                            Item rawBeef = _itemRegistry.Get(ItemId.RawBeef);
-                            if (_deathDropService != null)
-                            {
-                                _deathDropService.SpawnDrop(
-                                    new System.Numerics.Vector3(mobView.MobModel.Position.X, mobView.MobModel.Position.Y + 0.3f, mobView.MobModel.Position.Z),
-                                    new ItemStack(rawBeef, 2));
-                            }
-                            else
-                            {
-                                _player.Inventory.AddItem(rawBeef, 2);
-                            }
-                        }
+                        continue;
                     }
 
-                    return attacked;
+                    if (distSq < bestDistSq)
+                    {
+                        bestDistSq = distSq;
+                        mobView = candidate;
+                    }
                 }
+            }
+
+            if (mobView != null && mobView.MobModel != null && mobView.MobModel.IsAlive)
+            {
+                int damage = 2;
+                ItemStack held = _player.Inventory.GetSlot(_player.Inventory.SelectedHotbarIndex);
+                if (!held.IsEmpty && held.Definition is ToolItem tool)
+                {
+                    damage = tool.AttackDamage;
+                }
+
+                bool attacked = _combatService.TryPlayerAttackMob(_player, mobView.MobModel, damage);
+                if (attacked)
+                {
+                    // Đẩy lùi quái nhẹ theo hướng ngang để tránh dính vào camera
+                    Vector3 pushDir = new Vector3(
+                        mobView.MobModel.Position.X - _player.Position.X,
+                        0f,
+                        mobView.MobModel.Position.Z - _player.Position.Z);
+                    if (pushDir.sqrMagnitude > 0.001f)
+                    {
+                        pushDir.Normalize();
+                        mobView.MobModel.MoveTo(new System.Numerics.Vector3(
+                            mobView.MobModel.Position.X + pushDir.x * 0.8f,
+                            mobView.MobModel.Position.Y,
+                            mobView.MobModel.Position.Z + pushDir.z * 0.8f));
+                    }
+
+                    Debug.Log($"[Combat] Đánh trúng {mobView.MobModel.Type}! Sát thương: {damage}, HP còn: {mobView.MobModel.Health.Current}/{mobView.MobModel.Health.Max}");
+
+                    // Trừ 1 độ bền vũ khí/công cụ ở chế độ Survival
+                    if (_player.CurrentGameMode.ConsumesItemsOnPlace && !held.IsEmpty && held.Definition is ToolItem)
+                    {
+                        held.TryDamageTool(1, out bool toolBroke);
+                        if (toolBroke)
+                        {
+                            _player.Inventory.SetSlot(_player.Inventory.SelectedHotbarIndex, ItemStack.Empty);
+                        }
+                    }
+
+                    if (!mobView.MobModel.IsAlive && mobView.MobModel is Cow && _itemRegistry != null)
+                    {
+                        Item rawBeef = _itemRegistry.Get(ItemId.RawBeef);
+                        if (_deathDropService != null)
+                        {
+                            _deathDropService.SpawnDrop(
+                                new System.Numerics.Vector3(mobView.MobModel.Position.X, mobView.MobModel.Position.Y + 0.3f, mobView.MobModel.Position.Z),
+                                new ItemStack(rawBeef, 2));
+                        }
+                        else
+                        {
+                            _player.Inventory.AddItem(rawBeef, 2);
+                        }
+                    }
+                }
+
+                return attacked;
             }
 
             return false;

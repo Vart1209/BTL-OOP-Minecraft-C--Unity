@@ -19,18 +19,42 @@ namespace Minecraft.Application.Survival
     /// </summary>
     public sealed class MobCombatService
     {
+        /// <summary>Thời gian hồi đòn / bất tử tạm thời (i-frame) mặc định sau khi người chơi trúng đòn (giây).</summary>
+        public const float DefaultAttackCooldown = 1.0f;
+
         private readonly float _attackRange;
+        private readonly float _attackCooldown;
+        private float _playerHitCooldown;
 
         /// <summary>Cự ly tối đa để đòn đánh cận chiến có hiệu lực.</summary>
         public float AttackRange => _attackRange;
 
+        /// <summary>Khoảng nghỉ tối thiểu giữa hai lần người chơi nhận sát thương từ quái (giây).</summary>
+        public float AttackCooldown => _attackCooldown;
+
+        /// <summary>Thời gian bất tử tạm thời còn lại của người chơi (giây).</summary>
+        public float PlayerInvulnerabilityRemaining => _playerHitCooldown;
+
         /// <summary>
-        /// Khởi tạo dịch vụ chiến đấu với tầm đánh chỉ định (mặc định 2.0 block).
+        /// Khởi tạo dịch vụ chiến đấu với tầm đánh và thời gian hồi đòn chỉ định.
         /// </summary>
-        public MobCombatService(float attackRange = 2.0f)
+        public MobCombatService(float attackRange = 2.0f, float attackCooldown = DefaultAttackCooldown)
         {
             if (attackRange <= 0f) throw new ArgumentOutOfRangeException(nameof(attackRange));
+            if (attackCooldown < 0f) throw new ArgumentOutOfRangeException(nameof(attackCooldown));
             _attackRange = attackRange;
+            _attackCooldown = attackCooldown;
+        }
+
+        /// <summary>
+        /// Cấp thời gian miễn nhiễm sát thương tạm thời (ví dụ ngay sau khi hồi sinh) để tránh bị quái đánh chết liên hoàn.
+        /// </summary>
+        public void GrantRespawnInvulnerability(float durationSeconds)
+        {
+            if (durationSeconds > _playerHitCooldown)
+            {
+                _playerHitCooldown = durationSeconds;
+            }
         }
 
         /// <summary>
@@ -41,7 +65,20 @@ namespace Minecraft.Application.Survival
         /// <returns>Số lượng đòn tấn công trúng đích trong lượt kiểm tra.</returns>
         public int ProcessHostileAttacks(IReadOnlyList<Mob> activeMobs, Player player)
         {
-            if (activeMobs == null || player == null || !player.IsAlive)
+            return ProcessHostileAttacks(activeMobs, player, 0f);
+        }
+
+        /// <summary>
+        /// Duyệt danh sách sinh vật thù địch và tấn công người chơi có áp dụng hồi chiêu / bất tử tạm thời (i-frame) theo <paramref name="deltaTime"/>.
+        /// </summary>
+        public int ProcessHostileAttacks(IReadOnlyList<Mob> activeMobs, Player player, float deltaTime)
+        {
+            if (deltaTime > 0f && _playerHitCooldown > 0f)
+            {
+                _playerHitCooldown = Math.Max(0f, _playerHitCooldown - deltaTime);
+            }
+
+            if (activeMobs == null || player == null || !player.IsAlive || _playerHitCooldown > 0f)
             {
                 return 0;
             }
@@ -52,9 +89,15 @@ namespace Minecraft.Application.Survival
                 Mob mob = activeMobs[i];
                 if (mob != null && mob.IsAlive && mob.IsHostile)
                 {
+                    int healthBefore = player.Health.Current;
                     if (TryMobAttackPlayer(mob, player))
                     {
                         attacksCount++;
+                        if (player.Health.Current < healthBefore)
+                        {
+                            _playerHitCooldown = _attackCooldown;
+                            break;
+                        }
                     }
                 }
             }

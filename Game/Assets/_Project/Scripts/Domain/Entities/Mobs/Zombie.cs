@@ -50,8 +50,8 @@ namespace Minecraft.Domain.Entities.Mobs
                 {
                     SetState(MobState.Chase);
 
-                    // Di chuyển áp sát người chơi nếu chưa chạm cự ly cận chiến
-                    if (distance > 1.0f && distance > 0.001f)
+                    // Di chuyển áp sát người chơi nhưng giữ khoảng cách tối thiểu để không xuyên vào camera
+                    if (distance > 1.25f && distance > 0.001f)
                     {
                         Vector3 direction = Vector3.Normalize(playerPosition - Position);
                         MoveTo(Position + direction * (MoveSpeed * deltaTime));

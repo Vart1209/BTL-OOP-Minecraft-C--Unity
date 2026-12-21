@@ -160,7 +160,9 @@ namespace Minecraft.Presentation.Mobs
             {
                 if (_partRenderers[i] != null && _partRenderers[i].sharedMaterial != null)
                 {
-                    _partRenderers[i].sharedMaterial.color = flashColor;
+                    Material mat = _partRenderers[i].sharedMaterial;
+                    mat.color = flashColor;
+                    if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", flashColor);
                 }
             }
         }
@@ -171,7 +173,9 @@ namespace Minecraft.Presentation.Mobs
             {
                 if (_partRenderers[i] != null && _partRenderers[i].sharedMaterial != null)
                 {
-                    _partRenderers[i].sharedMaterial.color = _originalColors[i];
+                    Material mat = _partRenderers[i].sharedMaterial;
+                    mat.color = _originalColors[i];
+                    if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", _originalColors[i]);
                 }
             }
         }

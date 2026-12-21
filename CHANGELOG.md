@@ -5,6 +5,30 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.4.2] - 2026-12-22 02:02 (+07:00) — Sửa lỗi vòng lặp chết liên hoàn (nhấp nháy Hotbar) & lỗi đánh Zombie không trừ máu
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Application/Survival/MobCombatService.cs` — Thêm thời gian hồi đòn / bất tử tạm thời (i-frame `DefaultAttackCooldown = 1.0f`) cho `ProcessHostileAttacks(activeMobs, player, deltaTime)` (giữ overload 2 tham số tương thích ngược) và `GrantRespawnInvulnerability(durationSeconds)` để ngăn quái đánh trừ máu mỗi frame (180 dmg/s) hoặc đánh dồn nhiều con cùng lúc.
+  - `Game/Assets/_Project/Scripts/Domain/Entities/Mobs/Zombie.cs` — Tăng khoảng cách dừng của Zombie từ `1.0f` lên `1.25f` để không xuyên vào camera người chơi.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/FirstPersonPlayerController.cs` — Bổ sung `TeleportTo(Vector3)` tắt/bật `CharacterController` an toàn khi dịch chuyển hồi sinh.
+  - `Game/Assets/_Project/Scripts/Presentation/Bootstrap/GameBootstrap.cs` — Khi tử vong (`_player.Health.Died`), dịch chuyển thực tế `transform` người chơi về mặt đất tại `SpawnPoint` và cấp `2.0f` giây miễn nhiễm sau hồi sinh; đồng bộ `_player.MoveTo(transform.position)` ngay đầu `Update()` và truyền `deltaTime` vào `ProcessHostileAttacks`.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Bổ sung fallback `Physics.OverlapSphere` khi camera ở quá sát / nằm bên trong `BoxCollider` của quái (khắc phục lỗi `Physics.Raycast` bỏ qua mặt trong collider), thêm đẩy lùi (knockback `0.8f`) và log `Debug.Log` hiển thị sát thương & HP còn lại của quái.
+  - `Game/Assets/_Project/Scripts/Presentation/Mobs/MobView.cs` — Cập nhật cả thuộc tính `_BaseColor` lẫn `.color` khi nháy đỏ nhận sát thương để hiển thị ổn định trên shader URP Lit.
+  - `Game/Assets/_Project/Tests/EditMode/MobCombatAndGameModeServiceTests.cs` — Bổ sung 3 unit test mới kiểm chứng hồi đòn/i-frame, miễn nhiễm sau hồi sinh và đánh Zombie ở cự ly rất gần.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **99/99 Passed, 0 Failed (173 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Đóng gói & Single Responsibility:** Cơ chế i-frame và miễn nhiễm hồi sinh được đặt trong `MobCombatService` (tầng Application thuần C#, dễ unit test độc lập không cần Unity) thay vì gắn timer rải rác trong `MonoBehaviour`.
+  - **Tách biệt Domain – Presentation:** Lỗi cũ xuất phát từ việc `Player.Respawn()` chỉ cập nhật tọa độ Domain mà `GameBootstrap` chưa đồng bộ ngược về `CharacterController`, khiến `Update()` ghi đè lại vị trí chết ngay frame tiếp theo.
+
+---
+
 ## [v1.4.1] - 2026-12-22 01:52 (+07:00) — Cải thiện thao tác kéo thả Túi đồ & Bàn chế tạo chuẩn Minecraft 1.12 (nhấc đồ lên con trỏ, click đặt/đổi & giữ kéo chia đều)
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Survival (B) & Presentation (Shared)

@@ -71,6 +71,25 @@ namespace Minecraft.Presentation.Player
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
         }
 
+        /// <summary>
+        /// Dịch chuyển tức thời nhân vật tới tọa độ chỉ định (an toàn với CharacterController, dùng khi hồi sinh).
+        /// </summary>
+        public void TeleportTo(Vector3 worldPosition)
+        {
+            if (_characterController != null)
+            {
+                _characterController.enabled = false;
+                transform.position = worldPosition;
+                _verticalVelocity = 0f;
+                _characterController.enabled = true;
+            }
+            else
+            {
+                transform.position = worldPosition;
+                _verticalVelocity = 0f;
+            }
+        }
+
         private void Update()
         {
             // The HUD owns E, C, Tab and Escape. Wheel input belongs to the open menu.

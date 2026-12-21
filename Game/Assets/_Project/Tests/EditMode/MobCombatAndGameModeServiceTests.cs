@@ -95,6 +95,65 @@ namespace Minecraft.Domain.Tests
         }
 
         [Test]
+        public void MobCombat_ProcessHostileAttacks_RespectsAttackCooldownAndIFrames()
+        {
+            var combatService = new MobCombatService(attackRange: 2.0f, attackCooldown: 1.0f);
+            var player = new Player(new Vector3(0, 10, 0), new SurvivalMode(), maxHealth: 20);
+            var zombie1 = new Zombie(new Vector3(1.0f, 10, 0));
+            var zombie2 = new Zombie(new Vector3(0.8f, 10, 0));
+
+            // Frame 1: Chỉ chịu 1 đòn (i-frame ngăn cả 2 zombie đánh dồn 1 frame) -> 20 - 3 = 17
+            int firstHits = combatService.ProcessHostileAttacks(new Mob[] { zombie1, zombie2 }, player, deltaTime: 0.016f);
+            Assert.That(firstHits, Is.EqualTo(1));
+            Assert.That(player.Health.Current, Is.EqualTo(17));
+
+            // Nhiều frame liên tiếp trong thời gian hồi chiêu (< 1.0s): không nhận thêm sát thương
+            for (int i = 0; i < 30; i++)
+            {
+                int blockedHits = combatService.ProcessHostileAttacks(new Mob[] { zombie1, zombie2 }, player, deltaTime: 0.016f);
+                Assert.That(blockedHits, Is.EqualTo(0));
+            }
+            Assert.That(player.Health.Current, Is.EqualTo(17));
+
+            // Hết thời gian hồi chiêu (>= 1.0s): nhận tiếp đúng 1 đòn -> 17 - 3 = 14
+            int nextHits = combatService.ProcessHostileAttacks(new Mob[] { zombie1, zombie2 }, player, deltaTime: 0.6f);
+            Assert.That(nextHits, Is.EqualTo(1));
+            Assert.That(player.Health.Current, Is.EqualTo(14));
+        }
+
+        [Test]
+        public void MobCombat_GrantRespawnInvulnerability_BlocksHostileDamageDuringGracePeriod()
+        {
+            var combatService = new MobCombatService(attackRange: 2.0f, attackCooldown: 1.0f);
+            var player = new Player(new Vector3(0, 10, 0), new SurvivalMode(), maxHealth: 20);
+            var zombie = new Zombie(new Vector3(1.0f, 10, 0));
+
+            combatService.GrantRespawnInvulnerability(2.0f);
+
+            Assert.That(combatService.ProcessHostileAttacks(new Mob[] { zombie }, player, deltaTime: 0.5f), Is.EqualTo(0));
+            Assert.That(player.Health.Current, Is.EqualTo(20));
+
+            Assert.That(combatService.ProcessHostileAttacks(new Mob[] { zombie }, player, deltaTime: 1.4f), Is.EqualTo(0));
+            Assert.That(player.Health.Current, Is.EqualTo(20));
+
+            Assert.That(combatService.ProcessHostileAttacks(new Mob[] { zombie }, player, deltaTime: 0.2f), Is.EqualTo(1));
+            Assert.That(player.Health.Current, Is.EqualTo(17));
+        }
+
+        [Test]
+        public void MobCombat_PlayerAttacksZombieAtPointBlank_ReducesZombieHealth()
+        {
+            var player = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());
+            var zombie = new Zombie(new Vector3(0.2f, 0f, 0f)); // Rất sát mặt người chơi
+
+            bool hit = _combatService.TryPlayerAttackMob(player, zombie, weaponDamage: 4);
+
+            Assert.IsTrue(hit);
+            Assert.AreEqual(16, zombie.Health.Current);
+            Assert.IsTrue(zombie.IsAlive);
+        }
+
+        [Test]
         public void GameModeService_SwitchesGameModesSeamlessly()
         {
             var player = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());

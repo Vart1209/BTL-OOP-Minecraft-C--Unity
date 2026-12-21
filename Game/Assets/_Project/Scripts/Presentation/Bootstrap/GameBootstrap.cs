@@ -133,7 +133,17 @@ namespace Minecraft.Presentation.Bootstrap
             _player.Health.Died += () =>
             {
                 int droppedStacks = _deathDropService.DropInventoryOnDeath(_player);
-                Debug.Log($"[DeathDrop] Người chơi tử vong! Đã làm rơi {droppedStacks} ngăn xếp vật phẩm và hồi sinh về SpawnPoint.");
+                int spawnX = Mathf.FloorToInt(_player.SpawnPoint.X);
+                int spawnZ = Mathf.FloorToInt(_player.SpawnPoint.Z);
+                float safeSpawnY = FindSurfaceHeightAt(spawnX, spawnZ) + 0.1f;
+                var safeSpawn = new SysVector3(_player.SpawnPoint.X, safeSpawnY, _player.SpawnPoint.Z);
+                _player.MoveTo(safeSpawn);
+                if (_playerController != null)
+                {
+                    _playerController.TeleportTo(new Vector3(safeSpawn.X, safeSpawn.Y, safeSpawn.Z));
+                }
+                _combatService.GrantRespawnInvulnerability(2.0f);
+                Debug.Log($"[DeathDrop] Người chơi tử vong! Đã làm rơi {droppedStacks} ngăn xếp vật phẩm và hồi sinh về SpawnPoint ({safeSpawn.X:F1}, {safeSpawn.Y:F1}, {safeSpawn.Z:F1}).");
             };
 
             // 7. Theo dõi các khối bị sửa đổi để phục vụ lưu thế giới
@@ -342,6 +352,13 @@ namespace Minecraft.Presentation.Bootstrap
         {
             float dt = Time.deltaTime;
 
+            // Đồng bộ tọa độ người chơi trước khi cập nhật AI, nhặt đồ và chiến đấu
+            if (_playerController != null && _player != null)
+            {
+                Vector3 pos = _playerController.transform.position;
+                _player.MoveTo(new SysVector3(pos.x, pos.y, pos.z));
+            }
+
             // Cập nhật nhịp sinh học, thu nhặt vật phẩm rơi và môi trường
             _dayNightCycle?.Tick(dt);
             _survivalService?.TickPlayerSurvival(_player, dt);
@@ -375,7 +392,7 @@ namespace Minecraft.Presentation.Bootstrap
 
             if (_mobSpawnerService != null && _combatService != null)
             {
-                _combatService.ProcessHostileAttacks(_mobSpawnerService.ActiveMobs, _player);
+                _combatService.ProcessHostileAttacks(_mobSpawnerService.ActiveMobs, _player, dt);
             }
 
             // Tự động tải/gỡ Chunk khi người chơi di chuyển sang Chunk mới (UC02)
