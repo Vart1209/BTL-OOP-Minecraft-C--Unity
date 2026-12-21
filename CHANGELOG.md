@@ -5,6 +5,22 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.5.4] - 2026-12-22 03:07 (+07:00) — Đồng bộ `README.md`, `bundleVersion: 1.5.3` và cột Minh chứng trong Barem chấm điểm
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `README.md` — Cập nhật số liệu mới nhất (`v1.5.3`, 92 file C#, 18 file test, 102/102 test PASS, 20 block, 31 item, 13 công thức danh sách + 14 công thức theo hình, `HyperRealistic` mặc định, `F2` xoay 3 pack, `E`/`Tab` 2×2 + `C` 3×3).
+  - `Game/ProjectSettings/ProjectSettings.asset` — Cập nhật `bundleVersion: 1.3.0` → `1.5.3` đồng bộ với slide thuyết trình.
+  - `Barem cham diem/Checklist_BTL_LTHDT_v2.xlsx` — Điền đủ 20/20 ô cột `Minh chứng` (`H6:H25`) trên sheet `Nhóm 02 người` trỏ đúng trang trên bộ slide Canva.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Đồng bộ hồ sơ bàn giao (README, metadata bản build, checklist đối chiếu slide) theo đúng Tiêu chí 20 trong barem [S2].
+
+---
+
 ## [v1.5.3] - 2026-12-22 02:43 (+07:00) — Đồng bộ gói `HyperRealistic` (kèm `.meta`) và 4 file `.meta` còn thiếu lên GitHub
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Shared/Setup
