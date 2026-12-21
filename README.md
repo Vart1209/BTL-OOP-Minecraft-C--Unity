@@ -1,21 +1,21 @@
-# Minecraft Voxel Survival & Creative – Bài Tập Lớn Lập Trình Hướng Đối Tượng (OOP) `v1.0.0`
+# Minecraft Voxel Survival & Creative – Bài Tập Lớn Lập Trình Hướng Đối Tượng (OOP) `v1.3.0`
 
 Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ 3 chế độ **Survival**, **Creative**, **Adventure**) xây dựng bằng **C# trên Unity 6 (`6000.6.8f1`)**, thiết kế theo kiến trúc phân tầng Clean Architecture 4 Assembly (`Domain` / `Application` / `Infrastructure` / `Presentation`) bám sát 100% **20/20 tiêu chí Barem chấm điểm nhóm 2 người ([S2])**.
 
 ---
 
-## 📊 Thống kê Tổng quan Dự án (`v1.0.0`)
+## 📊 Thống kê Tổng quan Dự án (`v1.3.0`)
 
 | Hạng mục | Chỉ số Đạt được | Yêu cầu Barem [S2] |
 | :--- | :--- | :--- |
-| **Phiên bản phát hành** | **`v1.0.0`** (Hoàn thành cả tầng MVP + tầng "Nên có") | Hoàn chỉnh, chạy ổn định |
+| **Phiên bản phát hành** | **`v1.3.0`** (bổ sung túi đồ 36 ô và chế tạo kiểm tra sức chứa) | Hoàn chỉnh, chạy ổn định |
 | **Kiến trúc Phân tầng (`.asmdef`)** | **4 tầng độc lập** (`Domain` bật `noEngineReferences: true`) | $\ge 3$ tầng (Tiêu chí 8) |
 | **Tổng số file mã nguồn C#** | **88 files `.cs`** (74 files Production + 14 files Unit Test) | Mỗi lớp 1 file `.cs` riêng |
 | **Số lượng Use Case** | **12 Use Cases** (6 UC Thành viên A + 6 UC Thành viên B) | $\ge 8$ Use Cases (Tiêu chí 1) |
 | **Lớp thực thể / giá trị Domain** | **22 lớp thực thể/giá trị** đóng gói `private` 100% | $\ge 15$ lớp (Tiêu chí 2) |
 | **Quy tắc nghiệp vụ** | **12 quy tắc (R1–R12)** trải đều cả 2 phân hệ | $\ge 8$ quy tắc (Tiêu chí 3) |
 | **Design Patterns áp dụng** | **5 Patterns**: Strategy, Observer, State, Factory, Repository (0 Singleton) | $\ge 3$ Patterns (Tiêu chí 9–12) |
-| **Kiểm thử tự động (NUnit)** | **73 Unit Tests PASS 100%** (chạy độc lập trên .NET 9 & Unity Test Runner) | $\ge 20$ Test Cases (Tiêu chí 18) |
+| **Kiểm thử tự động (NUnit)** | **91/91 EditMode PASS, 0 Failed** (Unity Test Runner) | $\ge 20$ Test Cases (Tiêu chí 18) |
 
 ---
 
@@ -54,8 +54,9 @@ Dự án trang bị sẵn công cụ Editor tự động dựng toàn bộ Scene
 | **`Left Shift`** | Hạ độ cao khi đang bay (ở Creative) | UC07, Quy tắc R12 |
 | **`Chuột trái (LMB)`** | Phá hủy khối đang nhắm tới (tầm với $\le 5$ block) | UC03, Quy tắc R1, R3, R4, R5, R7 |
 | **`Chuột phải (RMB)`** | Ăn thức ăn đang cầm (`Apple`) hoặc Đặt khối vào ô liền kề | UC10 (Ăn), UC04 (Đặt khối), Quy tắc R2, R3 |
-| **`Phím số 1 .. 9` / `Con lăn`** | Chọn ô vật phẩm trên thanh Hotbar | UC08 — Quản lý Hotbar |
-| **`Phím C` hoặc `Phím E`** | Bật / Tắt bảng **Bàn Chế Tạo (Crafting Menu)** | UC09 — Chế tạo Atomic (Quy tắc R10) |
+| **`Phím số 1 .. 9` / `Con lăn`** | Chọn ô vật phẩm trên thanh Hotbar khi túi đồ đóng | UC08 — Quản lý Hotbar |
+| **`Phím E` hoặc `Tab`** | Bật/tắt **Túi đồ 36 ô** (27 ô chính + 9 ô Hotbar); kéo thả/đổi ô, chuột phải tách 1, Shift+nhấp chuyển nhanh | UC08 — Quản lý Inventory/Hotbar |
+| **`Phím C`** | Bật/tắt giao diện **Chế tạo** riêng; Creative có catalog vật phẩm | UC09 — Chế tạo atomic, kiểm tra sức chứa đầu ra |
 | **`Phím F1`** | Chuyển đổi xoay vòng chế độ chơi: **Survival $\rightarrow$ Creative $\rightarrow$ Adventure** | UC11 — State Pattern (`IGameMode`) |
 | **`Phím F2`** | Đổi nóng Gói Tài nguyên (Resource Pack): **`default (16x)` $\leftrightarrow$ `OptimumRealism_64x (64x)`** | UC06 — Strategy + Observer Pattern |
 | **`Phím F5`** | **Lưu nhanh thế giới (Quick Save)** ra `persistentDataPath/quicksave.json` | UC05 — Repository Pattern + `try-catch` |
@@ -88,7 +89,7 @@ MINECRAFT/
         │   │   └── Presentation/    # Minecraft.Presentation.asmdef (Views, Controllers, GameBootstrap, EditorSceneSetup)
         │   ├── Art/                 # Materials & Textures mặc định
         │   ├── Scenes/              # MainMenu, Game, Sandbox_A, Sandbox_B
-        │   └── Tests/EditMode/      # 14 files NUnit Test (73 Unit Tests PASS 100%)
+        │   └── Tests/EditMode/      # NUnit EditMode Test, gồm BagTransferTests (91/91 PASS)
         └── StreamingAssets/
             ├── config.json          # Cấu hình Seed, RenderDistance, MaxHealth/Hunger ngoài code
             └── ResourcePacks/
@@ -97,10 +98,10 @@ MINECRAFT/
 
 ---
 
-## 🧪 Hướng dẫn Chạy Kiểm thử Tự động (73 Unit Tests)
+## 🧪 Hướng dẫn Chạy Kiểm thử Tự động (91 EditMode Tests)
 
-- **Cách 1 (Trong Unity Editor):** Mở **Window $\rightarrow$ General $\rightarrow$ Test Runner** $\rightarrow$ chọn tab **EditMode** $\rightarrow$ bấm **Run All** (73/73 PASS).
-- **Cách 2 (Bằng CLI `.NET 9` không cần mở Unity):** Toàn bộ các lớp `Domain`, `Application`, `Infrastructure` đều độc lập hoàn toàn với `UnityEngine`, có thể biên dịch và chạy toàn bộ 73 bài kiểm thử NUnit trực tiếp qua `dotnet test` chỉ trong $< 1$ giây.
+- **Cách 1 (Trong Unity Editor):** Mở **Window $\rightarrow$ General $\rightarrow$ Test Runner** $\rightarrow$ chọn tab **EditMode** $\rightarrow$ bấm **Run All**. Kết quả v1.3.0 đã ghi nhận: **91/91 PASS, 0 Failed**.
+- **Phạm vi mới:** `BagTransferTests` kiểm tra chuyển/đổi/gộp/tách stack, chuyển nhanh hotbar–kho và craft chỉ thành công khi đầu ra đủ chỗ sau khi tiêu nguyên liệu.
 
 ---
 

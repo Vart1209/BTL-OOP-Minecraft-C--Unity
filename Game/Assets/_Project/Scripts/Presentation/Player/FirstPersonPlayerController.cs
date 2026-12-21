@@ -73,18 +73,13 @@ namespace Minecraft.Presentation.Player
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
-            {
-                IsUiOpen = !_isUiOpen;
-            }
-
+            // The HUD owns E, C, Tab and Escape. Wheel input belongs to the open menu.
             if (!_isUiOpen)
             {
                 HandleMouseLook();
+                HandleHotbarInput();
             }
-
             HandleMovement();
-            HandleHotbarInput();
         }
 
         private void UpdateCursorState()
@@ -113,8 +108,8 @@ namespace Minecraft.Presentation.Player
 
         private void HandleMovement()
         {
-            float horizontal = Input.GetAxis("Horizontal"); // A, D
-            float vertical = Input.GetAxis("Vertical");     // W, S
+            float horizontal = _isUiOpen ? 0f : Input.GetAxis("Horizontal"); // A, D
+            float vertical = _isUiOpen ? 0f : Input.GetAxis("Vertical");     // W, S
 
             Vector3 moveDirection = (transform.forward * vertical + transform.right * horizontal).normalized;
 
@@ -122,8 +117,8 @@ namespace Minecraft.Presentation.Player
             if (_gameMode != null && _gameMode.CanFly)
             {
                 float verticalFly = 0f;
-                if (Input.GetKey(KeyCode.Space)) verticalFly += 1f;
-                if (Input.GetKey(KeyCode.LeftShift)) verticalFly -= 1f;
+                if (!_isUiOpen && Input.GetKey(KeyCode.Space)) verticalFly += 1f;
+                if (!_isUiOpen && Input.GetKey(KeyCode.LeftShift)) verticalFly -= 1f;
 
                 Vector3 flyVelocity = (moveDirection * _walkSpeed) + (Vector3.up * verticalFly * _flySpeed);
                 _characterController.Move(flyVelocity * Time.deltaTime);
@@ -134,7 +129,7 @@ namespace Minecraft.Presentation.Player
                 if (_characterController.isGrounded)
                 {
                     _verticalVelocity = -0.5f; // Giữ áp lực bám sàn
-                    if (Input.GetButtonDown("Jump"))
+                    if (!_isUiOpen && Input.GetButtonDown("Jump"))
                     {
                         _verticalVelocity = _jumpForce;
                     }

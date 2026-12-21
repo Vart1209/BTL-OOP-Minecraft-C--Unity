@@ -32,53 +32,19 @@ namespace Minecraft.Application.Survival
         /// </summary>
         public bool CanCraft(Recipe recipe, Inventory inventory)
         {
-            if (recipe == null || inventory == null)
-            {
-                return false;
-            }
-
-            if (!_itemRegistry.Contains(recipe.OutputItemId))
-            {
-                return false;
-            }
-
-            // Kiểm tra từng nguyên liệu có đủ số lượng yêu cầu trong túi đồ
-            foreach (RecipeIngredient ingredient in recipe.Ingredients)
-            {
-                if (inventory.CountItem(ingredient.ItemId) < ingredient.RequiredCount)
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return Exchange(recipe, inventory, false);
         }
 
-        /// <summary>
-        /// Thực hiện chế tạo vật phẩm theo Quy tắc R10 (giao dịch nguyên tử).
-        /// </summary>
-        /// <param name="recipe">Công thức chế tạo được chọn.</param>
-        /// <param name="inventory">Túi đồ của người chơi.</param>
-        /// <returns><c>true</c> nếu chế tạo thành công; <c>false</c> nếu không đủ nguyên liệu (không trừ món nào).</returns>
         public bool TryCraft(Recipe recipe, Inventory inventory)
         {
-            if (!CanCraft(recipe, inventory))
-            {
-                return false;
-            }
+            return Exchange(recipe, inventory, true);
+        }
 
-            // Quy tắc R10: Đảm bảo trừ đủ tất cả nguyên liệu
-            foreach (RecipeIngredient ingredient in recipe.Ingredients)
-            {
-                inventory.RemoveItem(ingredient.ItemId, ingredient.RequiredCount);
-            }
-
-            // Thêm thành phẩm vào túi đồ
-            Item outputItem = _itemRegistry.Get(recipe.OutputItemId);
-            inventory.AddItem(outputItem, recipe.OutputCount);
-
-            return true;
+        private bool Exchange(Recipe recipe, Inventory inventory, bool commit)
+        {
+            if (recipe == null || inventory == null ||
+                !_itemRegistry.TryGet(recipe.OutputItemId, out Item output)) return false;
+            return inventory.TryExchange(recipe, output, commit);
         }
     }
 }
-

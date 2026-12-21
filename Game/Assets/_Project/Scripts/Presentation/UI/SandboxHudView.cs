@@ -11,16 +11,8 @@ using Minecraft.Presentation.Player;
 
 namespace Minecraft.Presentation.UI
 {
-    /// <summary>
-    /// Giao diện người dùng HUD nâng cao kiểu Minecraft: Thanh Tim/Đói trực quan, Tooltip khối đang nhắm, Bàn chế tạo và Kho khối Sáng tạo (Presentation Layer).
-    /// <para>
-    /// <b>Nguyên lý OOP &amp; Kiến trúc phân tầng (dùng khi vấn đáp):</b>
-    /// <list type="bullet">
-    ///   <item><b>Observer Pattern (Tiêu chí 9, 10, 11):</b> Đăng ký lắng nghe sự kiện <see cref="Health.HealthChanged"/>, <see cref="Hunger.HungerChanged"/>, <see cref="Inventory.InventoryChanged"/> để hiển thị dữ liệu thời gian thực.</item>
-    ///   <item><b>Phân tách giao diện và nghiệp vụ (Tiêu chí 4):</b> UI không can thiệp trực tiếp vào dữ liệu túi đồ mà kích hoạt hành động thông qua <see cref="CraftingService"/>.</item>
-    /// </list>
-    /// </para>
-    /// </summary>
+    // Process menu shortcuts before the movement and world interaction controllers.
+    [DefaultExecutionOrder(-100)]
     public sealed class SandboxHudView : MonoBehaviour
     {
         private Domain.Entities.Player _player;
@@ -38,7 +30,23 @@ namespace Minecraft.Presentation.UI
         private int _currentHunger;
         private int _maxHunger = 20;
 
-        private bool _showCraftingMenu;
+        private enum Page { Closed, Bag, Recipes, Creative }
+        private Page _page;
+        private int _selected = -1, _pressed = -1;
+        private ItemStack _selectedStack;
+        private bool _dragging;
+        private int _listPage, _lastHover = -1;
+        private string _notice = "";
+        private float _scale, _left, _top;
+        private GUIStyle _text;
+        private readonly InventoryIcons _icons = new InventoryIcons();
+        private const int W = 728, H = 518;
+        private static readonly Color Ink = new Color32(17, 29, 42, 255);
+        private static readonly Color Slate = new Color32(35, 52, 69, 255);
+        private static readonly Color Mint = new Color32(110, 230, 185, 255);
+        private static readonly Color Gold = new Color32(255, 202, 102, 255);
+        private static readonly Color Muted = new Color32(176, 198, 215, 255);
+        private bool InCreative => _player.CurrentGameMode is Minecraft.Domain.GameModes.CreativeMode;
 
         private static readonly ItemId[] PaletteItems =
         {
@@ -83,6 +91,7 @@ namespace Minecraft.Presentation.UI
 
         private void OnDestroy()
         {
+            _icons.Dispose();
             if (_player != null)
             {
                 _player.Health.HealthChanged -= OnHealthChanged;
@@ -102,181 +111,299 @@ namespace Minecraft.Presentation.UI
             _maxHunger = max;
         }
 
+        private void ClearSelection()
+        {
+            _selected = _pressed = -1;
+            _selectedStack = null;
+            _dragging = false;
+        }
+
+        private void Show(Page page)
+        {
+            ClearSelection();
+            _notice = "";
+            _listPage = 0;
+            _page = page;
+            if (_fpsController != null) _fpsController.IsUiOpen = page != Page.Closed;
+        }
+
+        private void OnDisable()
+        {
+            if (_page != Page.Closed) Show(Page.Closed);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) ClearSelection();
+        }
+
         private void Update()
         {
-            // Bấm phím E hoặc C để bật/tắt bảng Chế tạo & Kho khối, tự động mở khóa chuột
-            if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.E))
+            if (_player == null) return;
+            if (_page == Page.Creative && !InCreative) Show(Page.Bag);
+            if (Input.GetKeyDown(KeyCode.Escape) && _page != Page.Closed)
+                Show(Page.Closed);
+            else if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Tab))
+                Show(_page == Page.Bag ? Page.Closed : Page.Bag);
+            else if (Input.GetKeyDown(KeyCode.C))
+                Show(_page == Page.Recipes ? Page.Closed : Page.Recipes);
+        }
+
+        // All drawing and hit testing use the same coordinate transform, including small Game views.
+        private Rect Box(float x, float y, float w, float h)
+        {
+            return new Rect(_left + x * _scale, _top + y * _scale, w * _scale, h * _scale);
+        }
+
+        private static void Fill(Rect r, Color c)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Color old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = old;
+        }
+
+        private void Label(Rect r, string value, Color color, int size = 15,
+                           TextAnchor align = TextAnchor.MiddleLeft, bool bold = false)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (_text == null)
             {
-                _showCraftingMenu = !_showCraftingMenu;
-                if (_fpsController != null)
-                {
-                    _fpsController.IsUiOpen = _showCraftingMenu;
-                }
+                _text = new GUIStyle(GUI.skin.label);
+                _text.padding = new RectOffset(0, 0, 0, 0);
+                _text.clipping = TextClipping.Clip;
+                _text.wordWrap = false;
             }
-            else if (_fpsController != null && _fpsController.IsUiOpen != _showCraftingMenu)
-            {
-                _showCraftingMenu = _fpsController.IsUiOpen;
-            }
+            _text.fontSize = Mathf.Max(7, Mathf.RoundToInt(size * _scale));
+            _text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            _text.normal.textColor = color;
+            _text.alignment = align;
+            GUI.Label(r, value, _text);
+        }
+
+        private bool Button(Rect r, string title, bool active = false, bool enabled = true)
+        {
+            var e = Event.current;
+            bool over = r.Contains(e.mousePosition);
+            Fill(r, active ? Mint : over && enabled ? new Color32(59, 82, 99, 255) : Slate);
+            Label(r, title, !enabled ? Muted : active ? Ink : Color.white, 15, TextAnchor.MiddleCenter, true);
+            if (!enabled || !over || e.type != EventType.MouseDown || e.button != 0) return false;
+            e.Use();
+            return true;
         }
 
         private void OnGUI()
         {
-            if (_player == null)
+            if (_player == null || Screen.width <= 0 || Screen.height <= 0) return;
+            if (Event.current.type == EventType.Layout) return;
+            if (_page == Page.Closed)
             {
+                if (Event.current.type == EventType.Repaint) DrawHud();
                 return;
             }
 
-            float centerX = Screen.width / 2f;
-            float centerY = Screen.height / 2f;
+            if (!InCreative && _page == Page.Creative) Show(Page.Bag);
+            _scale = Mathf.Min(1.4f, Mathf.Min(Screen.width / (W + 20f), Screen.height / (H + 20f)));
+            _left = (Screen.width - W * _scale) * .5f;
+            _top = (Screen.height - H * _scale) * .5f;
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.02f, 0.05f, 0.1f, .62f));
+            Fill(Box(0, 0, W, H), Ink);
+            Fill(Box(0, 0, W, 4), Mint);
+            if (Button(Box(24, 20, 148, 36), "Túi đồ   [E]", _page == Page.Bag)) Show(Page.Bag);
+            if (Button(Box(180, 20, 148, 36), "Chế tạo   [C]", _page == Page.Recipes)) Show(Page.Recipes);
+            if (InCreative && Button(Box(336, 20, 142, 36), "Kho sáng tạo", _page == Page.Creative))
+                Show(Page.Creative);
+            Label(Box(486, 20, 114, 36), _player.CurrentGameMode.ModeName, Mint, 15, TextAnchor.MiddleRight);
+            if (Button(Box(616, 20, 88, 36), "Đóng"))
+            {
+                Show(Page.Closed);
+                return;
+            }
+            if (_page == Page.Bag) DrawBag();
+            else DrawCatalog();
+        }
 
-            // 1. Tâm ngắm + Thông tin khối đang nhắm ở chính giữa màn hình
-            GUI.Box(new Rect(centerX - 10, centerY - 10, 20, 20), "+");
+        private void DrawHud()
+        {
+            _scale = Mathf.Min(1f, Screen.width / 716f);
+            _left = (Screen.width - W * _scale) / 2;
+            _top = Screen.height - 112 * _scale;
+            var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
+            Fill(new Rect(center.x - 6, center.y - 1, 12, 2), Color.white);
+            Fill(new Rect(center.x - 1, center.y - 6, 2, 12), Color.white);
             if (_interactionController != null && _interactionController.CurrentHit.IsHit)
+                Label(new Rect(center.x - 150, center.y + 14, 300, 22),
+                    _interactionController.CurrentHit.BlockPosition.ToString(), Color.white, 14, TextAnchor.MiddleCenter);
+            string day = _dayNightCycle == null ? "" : _dayNightCycle.CurrentPhase.ToString();
+            var pos = _player.Position;
+            Fill(new Rect(10, 10, 380 * _scale, 54 * _scale), Ink);
+            Label(new Rect(18, 12, 364 * _scale, 24 * _scale),
+                $"{_player.CurrentGameMode.ModeName}   /   {day}   /   ({pos.X:0}, {pos.Y:0}, {pos.Z:0})", Mint);
+            Label(new Rect(18, 35 * _scale + 10, 364 * _scale, 22 * _scale),
+                "E  Túi đồ     C  Chế tạo     F1  Chế độ     F2  Gói", Muted, 14);
+            Fill(Box(25, 0, 678, 28), Ink);
+            Label(Box(37, 0, 140, 28), $"Máu   {_currentHealth}/{_maxHealth}", Color.white);
+            Label(Box(555, 0, 136, 28), $"Đói   {_currentHunger}/{_maxHunger}", Gold, 15, TextAnchor.MiddleRight);
+            Label(Box(178, 0, 372, 28), Describe(_player.Inventory.GetSelectedSlot()), Mint, 14, TextAnchor.MiddleCenter);
+            for (int i = 0; i < Inventory.HotbarSlotCount; i++) Slot(i, 25 + i * 76, 34, false);
+        }
+
+        private static string Describe(ItemStack s)
+        {
+            if (s.IsEmpty) return "";
+            return s.MaxDurability > 0 ? $"{s.Definition.Name}   ·   Độ bền  {s.Durability}/{s.MaxDurability}"
+                                       : $"{s.Definition.Name}   ×{s.Count}";
+        }
+
+        private void Slot(int i, int x, int y, bool hover)
+        {
+            var inv = _player.Inventory;
+            var s = inv.GetSlot(i);
+            Color edge = i == _selected ? Gold : i == inv.SelectedHotbarIndex ? Mint :
+                hover ? Color.white : new Color32(54, 74, 92, 255);
+            Fill(Box(x, y, 70, 66), edge);
+            Fill(Box(x + 2, y + 2, 66, 62), s.IsEmpty ? new Color32(25, 40, 55, 255) : Slate);
+            if (i < 9) Label(Box(x + 6, y + 3, 17, 16), (i + 1).ToString(), Muted, 13);
+            if (s.IsEmpty) return;
+            if (Event.current.type == EventType.Repaint)
+                GUI.DrawTexture(Box(x + 15, y + 8, 40, 40), _icons.For(s.Definition));
+            if (s.Definition.MaxStackSize > 1)
+                Label(Box(x + 5, y + 43, 58, 19), s.Count.ToString(), Color.white, 16, TextAnchor.MiddleRight, true);
+            if (s.MaxDurability <= 0) return;
+            float f = Mathf.Clamp01((float)s.Durability / s.MaxDurability);
+            Fill(Box(x + 8, y + 54, 54, 5), Ink);
+            Fill(Box(x + 8, y + 54, 54 * f, 5), f > .6f ? Mint : f > .25f ? Gold : Color.red);
+        }
+
+        private void DrawBag()
+        {
+            var inv = _player.Inventory;
+            if (_selected >= 0 && (!ReferenceEquals(_selectedStack, inv.GetSlot(_selected)) || _selectedStack.IsEmpty))
+                ClearSelection();
+            int hovered = -1, occupied = 0;
+            var e = Event.current;
+            for (int i = 0; i < Inventory.SlotCount; i++)
             {
-                var hit = _interactionController.CurrentHit;
-                GUI.Box(
-                    new Rect(centerX - 135, centerY + 18, 270, 26),
-                    $"Đang nhắm khối tại: {hit.BlockPosition} (Mặt: {hit.HitFace})");
+                int x = 25 + i % 9 * 76;
+                int y = i < 9 ? 354 : 100 + (i / 9 - 1) * 72;
+                bool over = Box(x, y, 70, 66).Contains(e.mousePosition);
+                if (over) hovered = i;
+                if (!inv.GetSlot(i).IsEmpty) occupied++;
+                Slot(i, x, y, over);
             }
-
-            // 2. Bảng thông tin Điều khiển & Trạng thái Thế giới ở góc trên bên trái
-            string phaseName = _dayNightCycle != null ? _dayNightCycle.CurrentPhase.ToString() : "Day";
-            GUI.Box(new Rect(14, 14, 340, 96), "MINECRAFT Voxel OOP — Bảng Điều Khiển");
-            GUI.Label(new Rect(24, 36, 320, 22), $"Chế độ: {_player.CurrentGameMode.ModeName} | Thời gian: {phaseName} | Tọa độ: ({_player.Position.X:0}, {_player.Position.Y:0}, {_player.Position.Z:0})");
-            GUI.Label(new Rect(24, 58, 320, 22), "[WASD/Space] Di chuyển  |  [Chuột Trái/Phải] Đập / Đặt & Ăn");
-            GUI.Label(new Rect(24, 78, 320, 22), "[E/C] Chế tạo & Kho Block | [F1] Đổi Mode | [F2] Đổi Pack | [F5/F9] Lưu/Tải");
-
-            // 3. Thanh Máu (♥) & Thanh Đói (🍖) nằm ngay phía trên thanh Hotbar chuẩn Minecraft
-            float hotbarWidth = 9 * 60f;
-            float hotbarStartX = (Screen.width - hotbarWidth) / 2f;
-            float hotbarY = Screen.height - 68f;
-
-            int hearts = Mathf.CeilToInt(_currentHealth / 2f);
-            string heartIcons = new string('♥', Mathf.Clamp(hearts, 0, 10)) + new string('♡', Mathf.Clamp(10 - hearts, 0, 10));
-            int drumsticks = Mathf.CeilToInt(_currentHunger / 2f);
-            string hungerIcons = new string('♦', Mathf.Clamp(drumsticks, 0, 10)) + new string('♢', Mathf.Clamp(10 - drumsticks, 0, 10));
-
-            GUI.Box(new Rect(hotbarStartX, hotbarY - 34f, 255f, 28f), $"Máu: {heartIcons} ({_currentHealth}/{_maxHealth})");
-            GUI.Box(new Rect(hotbarStartX + hotbarWidth - 255f, hotbarY - 34f, 255f, 28f), $"Đói: {hungerIcons} ({_currentHunger}/{_maxHunger})");
-
-            // 4. Thanh 9 ô Hotbar ở đáy màn hình
-            for (int i = 0; i < 9; i++)
+            Label(Box(25, 67, 310, 26), "NGĂN CHÍNH", Muted, 14, TextAnchor.MiddleLeft, true);
+            Label(Box(385, 67, 318, 26), $"{occupied} / 36 ô đã dùng", Muted, 14, TextAnchor.MiddleRight);
+            Label(Box(25, 322, 300, 25), "THANH NHANH   •   1 – 9", Mint, 14, TextAnchor.MiddleLeft, true);
+            Label(Box(355, 322, 348, 25), "Chọn ô rồi nhấn 1–9 để chuyển", Muted, 14, TextAnchor.MiddleRight);
+            Fill(Box(25, 434, 678, 1), Slate);
+            int info = hovered >= 0 && !inv.GetSlot(hovered).IsEmpty ? hovered : _selected;
+            string detail = info >= 0 ? Describe(inv.GetSlot(info)) : "Chọn một món để xem chi tiết";
+            Label(Box(25, 441, 678, 29), _notice.Length > 0 ? _notice : detail, Gold, 17, TextAnchor.MiddleLeft, true);
+            Label(Box(25, 474, 678, 28), "Kéo hoặc chọn hai ô   •   Chuột phải chuyển 1   •   Shift + nhấp chuyển nhanh   •   Esc đóng", Muted, 14);
+            if (_dragging && _selectedStack != null && e.type == EventType.Repaint)
             {
-                Rect slotRect = new Rect(hotbarStartX + (i * 60f), hotbarY, 56f, 56f);
-                ItemStack stack = _player.Inventory.GetSlot(i);
-                bool isSelected = i == _player.Inventory.SelectedHotbarIndex;
-
-                Color prevBg = GUI.backgroundColor;
-                if (isSelected)
-                {
-                    GUI.backgroundColor = new Color(1f, 0.92f, 0.35f, 1f);
-                }
-
-                string header = isSelected ? $"[{i + 1}]" : $"{i + 1}";
-                string itemLabel = stack.IsEmpty
-                    ? $"{header}\n(Trống)"
-                    : $"{header}\n{stack.Definition.Name}\nx{stack.Count}";
-
-                if (GUI.Button(slotRect, itemLabel))
-                {
-                    _player.Inventory.SelectHotbarSlot(i);
-                }
-
-                GUI.backgroundColor = prevBg;
-
-                // Thanh độ bền trực quan cho công cụ (v1.2.0 chuẩn Minecraft 1.12)
-                if (!stack.IsEmpty && stack.Definition is ToolItem && stack.Durability < stack.MaxDurability)
-                {
-                    float durabilityRatio = Mathf.Clamp01((float)stack.Durability / stack.MaxDurability);
-                    Color barColor = durabilityRatio > 0.6f
-                        ? new Color(0.2f, 0.85f, 0.2f, 1f) // Xanh lá
-                        : durabilityRatio > 0.25f
-                            ? new Color(1.0f, 0.75f, 0.1f, 1f) // Vàng
-                            : new Color(0.95f, 0.2f, 0.2f, 1f); // Đỏ
-
-                    float barWidth = 46f;
-                    float barHeight = 4f;
-                    float barX = slotRect.x + 5f;
-                    float barY = slotRect.y + slotRect.height - 7f;
-
-                    Color prevColor = GUI.color;
-                    GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.9f);
-                    GUI.DrawTexture(new Rect(barX, barY, barWidth, barHeight), Texture2D.whiteTexture);
-
-                    GUI.color = barColor;
-                    GUI.DrawTexture(new Rect(barX, barY, barWidth * durabilityRatio, barHeight), Texture2D.whiteTexture);
-                    GUI.color = prevColor;
-                }
+                float size = 32 * _scale;
+                GUI.DrawTexture(new Rect(e.mousePosition.x - size/2, e.mousePosition.y - size/2, size, size),
+                    _icons.For(_selectedStack.Definition));
             }
+            HandleBagInput(hovered);
+        }
 
-            // 5. Cửa sổ Bàn Chế Tạo & Kho Khối Sáng Tạo (mở bằng phím E hoặc C)
-            if (_showCraftingMenu)
+        private void Transfer(int to, bool one)
+        {
+            if (to == _selected || to < 0) { ClearSelection(); return; }
+            bool ok = _player.Inventory.TryMove(_selected, to, one);
+            _notice = ok ? "" : "Không thể chuyển vào ô này.";
+            if (!one || _selectedStack.IsEmpty) ClearSelection();
+        }
+
+        private void HandleBagInput(int over)
+        {
+            var e = Event.current;
+            if (over != _lastHover) { _notice = ""; _lastHover = over; }
+            if (e.type == EventType.KeyDown && _selected >= 0)
             {
-                DrawCraftingAndPaletteModal();
+                int key = (int)e.keyCode - (int)KeyCode.Alpha1;
+                if (key >= 0 && key < 9) { Transfer(key, false); e.Use(); }
+                return;
+            }
+            if (e.type == EventType.MouseDown)
+            {
+                _notice = "";
+                var inv = _player.Inventory;
+                if (over < 0) ClearSelection();
+                else if (e.shift && e.button == 0)
+                {
+                    ClearSelection();
+                    if (!inv.TryQuickMove(over)) _notice = "Không có ô phù hợp ở ngăn kia.";
+                }
+                else if (_selected >= 0 && (e.button == 0 || e.button == 1)) Transfer(over, e.button == 1);
+                else if (e.button == 0 && !inv.GetSlot(over).IsEmpty)
+                {
+                    _pressed = _selected = over;
+                    _selectedStack = inv.GetSlot(over);
+                }
+                e.Use();
+            }
+            else if (e.type == EventType.MouseDrag && _pressed >= 0)
+            {
+                _dragging = true;
+                e.Use();
+            }
+            else if (e.type == EventType.MouseUp && e.button == 0 && _pressed >= 0)
+            {
+                if (over != _pressed) Transfer(over, false);
+                _pressed = -1;
+                _dragging = false;
+                e.Use();
             }
         }
 
-        private void DrawCraftingAndPaletteModal()
+        private void DrawCatalog()
         {
-            float modalW = 680f;
-            float modalH = 420f;
-            float modalX = (Screen.width - modalW) / 2f;
-            float modalY = (Screen.height - modalH) / 2f;
-
-            GUI.Box(new Rect(modalX, modalY, modalW, modalH), "BÀN CHẾ TẠO (CRAFTING) & KHO VẬT PHẨM — Nhấn [E] hoặc [Esc] để đóng");
-
-            // Cột trái: Danh sách Công thức Chế tạo (RecipeBook)
-            GUI.Label(new Rect(modalX + 20f, modalY + 32f, 300f, 24f), "1. Chế tạo theo công thức (Survival & Creative):");
-            if (_recipeBook != null && _craftingService != null)
+            bool creative = _page == Page.Creative && InCreative;
+            int total = creative ? PaletteItems.Length : _recipeBook.Recipes.Count;
+            int pages = Mathf.Max(1, (total + 7) / 8);
+            var e = Event.current;
+            if (e.type == EventType.ScrollWheel)
             {
-                int yOffset = (int)(modalY + 60f);
-                for (int i = 0; i < _recipeBook.Recipes.Count && i < 8; i++)
+                _listPage += e.delta.y > 0 ? 1 : -1;
+                e.Use();
+            }
+            if (Button(Box(25, 449, 94, 41), "Trước")) _listPage--;
+            if (Button(Box(609, 449, 94, 41), "Sau")) _listPage++;
+            _listPage = Mathf.Clamp(_listPage, 0, pages - 1);
+            Label(Box(122, 449, 484, 41), $"Trang {_listPage+1}/{pages}    {_notice}", Muted, 14, TextAnchor.MiddleCenter);
+            for (int row = 0; row < 8; row++)
+            {
+                int i = _listPage * 8 + row;
+                if (i >= total) break;
+                Rect r = Box(25, 78 + 45 * row, 678, 39);
+                if (creative)
+                {
+                    if (_itemRegistry == null || !_itemRegistry.TryGet(PaletteItems[i], out Item item)) continue;
+                    int count = item.MaxStackSize > 1 ? 16 : 1;
+                    if (Button(r, $"+  {item.Name}   ×{count}") && InCreative)
+                    {
+                        int left = _player.Inventory.AddItem(item, count);
+                        _notice = left > 0 ? $"Túi đầy, đã thêm {count-left}/{count}." : "Đã thêm vào túi.";
+                    }
+                }
+                else
                 {
                     Recipe recipe = _recipeBook.Recipes[i];
-                    bool canCraft = _craftingService.CanCraft(recipe, _player.Inventory);
-
-                    string ingText = "";
-                    for (int j = 0; j < recipe.Ingredients.Count; j++)
+                    string ingredients = "";
+                    foreach (var entry in recipe.Ingredients)
                     {
-                        if (j > 0) ingText += " + ";
-                        ingText += $"{recipe.Ingredients[j].RequiredCount} {recipe.Ingredients[j].ItemId}";
+                        if (ingredients.Length > 0) ingredients += "  +  ";
+                        ingredients += $"{entry.RequiredCount} {entry.ItemId}";
                     }
-
-                    GUI.enabled = canCraft;
-                    if (GUI.Button(new Rect(modalX + 20f, yOffset, 300f, 38f), $"{ingText} ➔ {recipe.OutputCount}x {recipe.OutputItemId}"))
-                    {
-                        _craftingService.TryCraft(recipe, _player.Inventory);
-                    }
-                    GUI.enabled = true;
-                    yOffset += 43;
-                }
-            }
-
-            // Cột phải: Kho Khối Đa Dạng (Click để lấy nhanh khối mới vào Túi đồ để thử nghiệm đồ họa)
-            GUI.Label(new Rect(modalX + 350f, modalY + 32f, 310f, 24f), "2. Kho Khối Mở Rộng (Click để lấy vào Hotbar):");
-            if (_itemRegistry != null)
-            {
-                int cols = 2;
-                for (int i = 0; i < PaletteItems.Length; i++)
-                {
-                    ItemId itemId = PaletteItems[i];
-                    if (!_itemRegistry.TryGet(itemId, out Item itemDef))
-                    {
-                        continue;
-                    }
-
-                    int col = i % cols;
-                    int row = i / cols;
-                    Rect btnRect = new Rect(modalX + 350f + col * 155f, modalY + 60f + row * 34f, 148f, 30f);
-
-                    int giveAmount = itemDef.MaxStackSize > 1 ? 16 : 1;
-                    if (GUI.Button(btnRect, $"+ {itemDef.Name} (x{giveAmount})"))
-                    {
-                        _player.Inventory.AddItem(itemDef, giveAmount);
-                    }
+                    bool ok = _craftingService.CanCraft(recipe, _player.Inventory);
+                    if (Button(r, $"{ingredients}    →    {recipe.OutputCount} {recipe.OutputItemId}", false, ok))
+                        _notice = _craftingService.TryCraft(recipe, _player.Inventory) ? "Đã chế tạo." : "Không đủ chỗ hoặc nguyên liệu.";
                 }
             }
         }
     }
 }
-

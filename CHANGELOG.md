@@ -5,6 +5,36 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.3.0] - 2026-12-22 00:47 (+07:00) — Bổ sung túi đồ 36 ô, thao tác hotbar và craft không mất đầu ra
+- **Loại cập nhật:** Minor
+- **Phân hệ:** Survival (B)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Presentation/UI/InventoryIcons.cs` — Tạo biểu tượng item nội bộ cho giao diện túi đồ.
+  - `Game/Assets/_Project/Tests/EditMode/BagTransferTests.cs` — Kiểm thử chuyển/gộp/tách/quick-move và craft theo sức chứa sau khi tiêu nguyên liệu.
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Items/Inventory.cs` — Bổ sung `TryMove`, `TryQuickMove`, `TryExchange` để mọi trao đổi slot và craft là giao dịch nguyên tử ở Domain.
+  - `Game/Assets/_Project/Scripts/Application/Survival/CraftingService.cs` — Điều phối chế tạo qua `Inventory.TryExchange`, không bỏ qua lượng đầu ra còn dư khi túi đầy.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Thay HUD hotbar bằng UI 36 ô, điều khiển chuyển đồ, craft và catalog Creative theo mode.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/FirstPersonPlayerController.cs` — Khóa di chuyển/nhìn/hotbar khi UI đang mở và giao input UI cho HUD.
+- **Xóa bỏ (Removed):**
+  - Không.
+- **Kiểm thử:**
+  - Unity EditMode do thành viên nhóm vừa chạy: **91/91 Passed, 0 Failed**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Quy tắc giao dịch được đặt ở `Inventory` (Domain) để UI và `CraftingService` cùng dùng một bất biến; Application chỉ điều phối use case, Presentation chỉ thu/hiển thị input. Công cụ cùng loại vẫn là từng `ItemStack` riêng nên giữ độ bền độc lập khi đổi ô.
+
+## [v1.2.1] - 2026-12-21 22:07 (+07:00) — Bổ sung hồ sơ kiểm thử, đánh giá Survival và UML hiện trạng
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `KET_QUA_KIEM_THU_2026-12-21/` — Bộ tài liệu kiểm thử, hiện trạng, kế hoạch và UML PlantUML theo mã tại commit `48a27c5`.
+- **Chỉnh sửa (Changed):**
+  - `CHANGELOG.md` — Ghi nhận hoạt động đánh giá; không thay đổi mã nguồn, scene, prefab hay dữ liệu save sản phẩm.
+- **Xóa bỏ (Removed):**
+  - Không.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Hồ sơ đối chiếu Dependency Inversion, Strategy, Observer, State, Factory và Repository với class/method thực tế; tách rõ hiện trạng và thiết kế dự kiến để không đánh đồng tài liệu với chức năng đã triển khai.
+
 ## [v1.2.0] - 2026-11-11 07:58 (+07:00) — Tactile Gameplay: Hiệu ứng Hạt vỡ khối (Voxel Particles), Vật phẩm 3D rơi lơ lửng & Hút nam châm, Phân cấp khai thác quặng (Tiered Mining) và Thanh độ bền công cụ trực quan
 - **Loại cập nhật:** Minor
 - **Phân hệ:** World (A) & Survival (B) & Presentation (Shared)
