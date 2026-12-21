@@ -58,6 +58,24 @@ namespace Minecraft.Presentation.UI
         private static readonly Color Muted = new Color32(176, 198, 215, 255);
         private bool InCreative => _player.CurrentGameMode is Minecraft.Domain.GameModes.CreativeMode;
 
+        /// <summary>Cho biết túi đồ hoặc bàn chế tạo đang mở.</summary>
+        public bool IsAnyPanelOpen => _page != Page.Closed;
+
+        /// <summary>Tạm ẩn HUD và chặn phím nóng túi đồ khi Menu chính hoặc Pause Menu đang hiển thị.</summary>
+        public bool SuppressHud
+        {
+            get => _suppressHud;
+            set
+            {
+                _suppressHud = value;
+                if (_suppressHud && _page != Page.Closed)
+                {
+                    Show(Page.Closed);
+                }
+            }
+        }
+        private bool _suppressHud;
+
         private static readonly ItemId[] PaletteItems =
         {
             // Khối xây dựng & quặng (38 khối)
@@ -105,6 +123,12 @@ namespace Minecraft.Presentation.UI
             FirstPersonPlayerController fpsController = null,
             ResourcePackView resourcePackView = null)
         {
+            if (_player != null)
+            {
+                _player.Health.HealthChanged -= OnHealthChanged;
+                _player.Hunger.HungerChanged -= OnHungerChanged;
+            }
+
             _player = player ?? throw new ArgumentNullException(nameof(player));
             _recipeBook = recipeBook ?? throw new ArgumentNullException(nameof(recipeBook));
             _craftingService = craftingService ?? throw new ArgumentNullException(nameof(craftingService));
@@ -218,7 +242,7 @@ namespace Minecraft.Presentation.UI
 
         private void Update()
         {
-            if (_player == null) return;
+            if (_player == null || _suppressHud) return;
             if (_page == Page.Creative && !InCreative) Show(Page.Bag);
             if (Input.GetKeyDown(KeyCode.Escape) && _page != Page.Closed)
                 Show(Page.Closed);
@@ -274,7 +298,7 @@ namespace Minecraft.Presentation.UI
 
         private void OnGUI()
         {
-            if (_player == null || Screen.width <= 0 || Screen.height <= 0) return;
+            if (_player == null || _suppressHud || Screen.width <= 0 || Screen.height <= 0) return;
             if (Event.current.type == EventType.Layout) return;
             if (_page == Page.Closed)
             {

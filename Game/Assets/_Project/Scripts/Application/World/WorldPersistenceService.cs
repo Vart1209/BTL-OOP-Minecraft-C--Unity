@@ -45,7 +45,8 @@ namespace Minecraft.Application.World
             string saveName,
             DomainWorld world,
             Player player,
-            IReadOnlyDictionary<BlockPos, BlockId> modifiedBlocks)
+            IReadOnlyDictionary<BlockPos, BlockId> modifiedBlocks,
+            string difficulty = "Normal")
         {
             if (world == null) throw new ArgumentNullException(nameof(world));
             if (player == null) throw new ArgumentNullException(nameof(player));
@@ -54,6 +55,7 @@ namespace Minecraft.Application.World
             {
                 WorldSeed = worldSeed,
                 SaveName = string.IsNullOrWhiteSpace(saveName) ? "World" : saveName,
+                Difficulty = string.IsNullOrWhiteSpace(difficulty) ? "Normal" : difficulty,
                 SavedAtUtc = DateTime.UtcNow.ToString("o"),
                 Player = new PlayerSaveDto
                 {
@@ -100,6 +102,14 @@ namespace Minecraft.Application.World
             }
 
             return _repository.SaveWorld(saveFilePath, dto);
+        }
+
+        /// <summary>
+        /// Đọc nhanh thông tin siêu dữ liệu (tên, seed, chế độ, độ khó) của một file thế giới đã lưu cho Menu chính.
+        /// </summary>
+        public bool TryReadWorldMetadata(string saveFilePath, out WorldSaveDto metadata)
+        {
+            return _repository.TryLoadWorld(saveFilePath, out metadata) && metadata != null;
         }
 
         /// <summary>

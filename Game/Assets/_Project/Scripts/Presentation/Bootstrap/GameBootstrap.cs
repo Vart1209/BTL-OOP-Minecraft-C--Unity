@@ -48,8 +48,10 @@ namespace Minecraft.Presentation.Bootstrap
         [SerializeField] private DayNightView _dayNightView;
         [SerializeField] private AtmosphereFogView _atmosphereFogView;
         [SerializeField] private VoxelParticleEmitter _particleEmitter;
+        [SerializeField] private MainMenuView _mainMenuView;
 
         // Domain Registries & Models
+        private GameConfigDto _config;
         private BlockRegistry _blockRegistry;
         private ItemRegistry _itemRegistry;
         private RecipeBook _recipeBook;
@@ -62,6 +64,10 @@ namespace Minecraft.Presentation.Bootstrap
         private readonly Dictionary<BlockPos, BlockId> _modifiedBlocks = new Dictionary<BlockPos, BlockId>();
         private readonly Dictionary<Mob, MobView> _spawnedMobViews = new Dictionary<Mob, MobView>();
         private float _nightZombieSpawnTimer;
+        private string _currentWorldName = "DefaultWorld";
+        private string _currentSavePath;
+        private GameDifficulty _currentDifficulty = GameDifficulty.Normal;
+        private bool _craftingTableEventWired;
 
         // Application Services
         private ChunkLoadService _chunkLoadService;
@@ -85,37 +91,15 @@ namespace Minecraft.Presentation.Bootstrap
             // 1. Đọc cấu hình an toàn từ StreamingAssets (Infrastructure)
             string configPath = Path.Combine(UnityEngine.Application.streamingAssetsPath, "config.json");
             IConfigLoader configLoader = new ConfigLoader();
-            GameConfigDto config = configLoader.LoadConfig(configPath);
+            _config = configLoader.LoadConfig(configPath);
 
-            // 2. Khởi tạo danh mục dữ liệu gốc (Domain Registries)
+            // 2. Khởi tạo danh mục dữ liệu gốc (Domain Registries) & các dịch vụ dùng chung
             _blockRegistry = BlockRegistry.CreateDefault();
             _itemRegistry = ItemRegistry.CreateDefault(_blockRegistry);
             _recipeBook = RecipeBook.CreateDefault();
-
-            // 3. Khởi tạo thế giới và sinh địa hình tự nhiên Perlin Noise (Domain World - Strategy Pattern)
-            int seed = config.World.DefaultSeed;
-            ITerrainGenerator generator = new PerlinTerrainGenerator(minHeight: 16, maxHeight: 38, scale: 0.05f);
-            _world = new DomainWorld(generator, seed);
-            _raycaster = new VoxelRaycaster(_world, _blockRegistry);
-
-            // 4. Khởi tạo người chơi và chu kỳ ngày/đêm (Domain Entities & Environment)
-            var spawnPos = new SysVector3(0f, 42f, 0f);
-            var initialGameMode = new SurvivalMode();
-            _player = new Domain.Entities.Player(spawnPos, initialGameMode, config.Player.MaxHealth, config.Player.MaxHunger);
-            _dayNightCycle = new DayNightCycle(DayNightCycle.DefaultDayLengthSeconds, initialNormalizedTime: 0.1f);
-
-            // 5. Khởi tạo các dịch vụ điều phối Use Case (Application Services)
-            int renderDistance = Mathf.Clamp(config.World.RenderDistanceInChunks, 2, 6);
-            _chunkLoadService = new ChunkLoadService(_world, renderDistance);
-            _deathDropService = new DeathDropService();
-            _blockInteractionService = new BlockInteractionService(_world, _world, _blockRegistry, _itemRegistry, _deathDropService);
             _craftingService = new CraftingService(_itemRegistry);
             _survivalService = new SurvivalService();
-            _combatService = new MobCombatService(attackRange: 2.0f);
             _gameModeService = new GameModeService();
-
-            IMobFactory mobFactory = new MobFactory();
-            _mobSpawnerService = new MobSpawnerService(mobFactory, _dayNightCycle, maxHostileMobs: 10, minSpawnDistance: 24.0f);
 
             IWorldRepository worldRepo = new JsonWorldRepository();
             _persistenceService = new WorldPersistenceService(worldRepo, _itemRegistry);
@@ -124,12 +108,182 @@ namespace Minecraft.Presentation.Bootstrap
             string resourcePacksRoot = Path.Combine(UnityEngine.Application.streamingAssetsPath, "ResourcePacks");
             ITextureAtlasProvider fallbackProvider = new BuiltInAtlasProvider();
             ITextureAtlasProvider folderProvider = new FolderResourcePackProvider(resourcePacksRoot, fallbackProvider);
-            string initialPackId = config.ResourcePack != null && !string.IsNullOrWhiteSpace(config.ResourcePack.ActivePack)
-                ? config.ResourcePack.ActivePack
+            string initialPackId = _config.ResourcePack != null && !string.IsNullOrWhiteSpace(_config.ResourcePack.ActivePack)
+                ? _config.ResourcePack.ActivePack
                 : "HyperRealistic";
             _resourcePackService = new ResourcePackService(folderProvider, initialPackId);
 
-            // 6. Đăng ký lắng nghe sự kiện tử vong để rơi đồ ở chế độ Survival và hồi sinh (Quy tắc R9)
+            if (_particleEmitter == null)
+            {
+                _particleEmitter = GetComponentInChildren<VoxelParticleEmitter>() ?? gameObject.AddComponent<VoxelParticleEmitter>();
+            }
+
+            if (_resourcePackView != null)
+            {
+                _resourcePackView.Initialize(_resourcePackService, _worldView);
+            }
+
+            // 3. Khởi tạo thế giới nền ban đầu (hiển thị sau Menu chính)
+            StartWorldSession("DefaultWorld", _config.World.DefaultSeed, new SurvivalMode(), GameDifficulty.Normal, loadFilePath: null);
+
+            // 4. Khởi tạo Menu chính & Pause Menu (Esc)
+            if (_mainMenuView == null)
+            {
+                _mainMenuView = GetComponent<MainMenuView>() ?? gameObject.AddComponent<MainMenuView>();
+            }
+            _mainMenuView.Initialize(
+                listSavedWorlds: ListSavedWorlds,
+                onCreateWorld: (name, seed, mode, diff) => StartWorldSession(name, seed, mode, diff, loadFilePath: null),
+                onLoadWorld: LoadSavedWorldFromFile,
+                onDeleteWorld: DeleteSavedWorldFile,
+                onSaveCurrentWorld: SaveCurrentWorld,
+                onChangeDifficulty: ApplyDifficulty,
+                getCurrentDifficulty: () => _currentDifficulty,
+                getCurrentWorldInfo: () => $"{_currentWorldName}  •  Seed: {_world?.Seed}  •  {_player?.CurrentGameMode?.ModeName}  •  {_currentDifficulty}",
+                isHudPanelOpen: () => _hudView != null && _hudView.IsAnyPanelOpen,
+                onMenuVisibilityChanged: OnMenuVisibilityChanged);
+
+            Debug.Log($"[GameBootstrap] Khởi tạo hệ thống thành công! ResourcePack: {_resourcePackService.CurrentPack?.PackId}");
+        }
+
+        private string WorldsDirectory => Path.Combine(UnityEngine.Application.persistentDataPath, "Worlds");
+
+        private string BuildSavePathForWorldName(string worldName)
+        {
+            Directory.CreateDirectory(WorldsDirectory);
+            string safe = string.IsNullOrWhiteSpace(worldName) ? "World" : worldName.Trim();
+            foreach (char c in Path.GetInvalidFileNameChars())
+            {
+                safe = safe.Replace(c, '_');
+            }
+            safe = safe.Replace(' ', '_');
+            return Path.Combine(WorldsDirectory, safe + ".json");
+        }
+
+        private List<MainMenuView.SavedWorldSummary> ListSavedWorlds()
+        {
+            var list = new List<MainMenuView.SavedWorldSummary>();
+            var candidatePaths = new List<string>();
+
+            try
+            {
+                if (Directory.Exists(WorldsDirectory))
+                {
+                    candidatePaths.AddRange(Directory.GetFiles(WorldsDirectory, "*.json"));
+                }
+                string legacyQuickSave = Path.Combine(UnityEngine.Application.persistentDataPath, "quicksave.json");
+                if (File.Exists(legacyQuickSave))
+                {
+                    candidatePaths.Add(legacyQuickSave);
+                }
+            }
+            catch (System.Exception)
+            {
+                // Bỏ qua lỗi I/O danh sách file
+            }
+
+            foreach (string path in candidatePaths)
+            {
+                if (_persistenceService.TryReadWorldMetadata(path, out var dto))
+                {
+                    string displayTime = dto.SavedAtUtc ?? "";
+                    if (System.DateTime.TryParse(dto.SavedAtUtc, out System.DateTime parsedUtc))
+                    {
+                        displayTime = parsedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+                    }
+
+                    list.Add(new MainMenuView.SavedWorldSummary
+                    {
+                        FilePath = path,
+                        SaveName = string.IsNullOrWhiteSpace(dto.SaveName) ? Path.GetFileNameWithoutExtension(path) : dto.SaveName,
+                        Seed = dto.WorldSeed,
+                        GameMode = dto.Player?.GameMode ?? "Survival",
+                        Difficulty = string.IsNullOrWhiteSpace(dto.Difficulty) ? "Normal" : dto.Difficulty,
+                        SavedAtDisplay = displayTime
+                    });
+                }
+            }
+
+            return list;
+        }
+
+        private void DeleteSavedWorldFile(string filePath)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+                {
+                    File.Delete(filePath);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[Save] Không thể xóa file '{filePath}': {ex.Message}");
+            }
+        }
+
+        private void LoadSavedWorldFromFile(string filePath)
+        {
+            if (!_persistenceService.TryReadWorldMetadata(filePath, out var meta))
+            {
+                Debug.LogWarning($"[Load] Không thể đọc file thế giới: {filePath}");
+                return;
+            }
+
+            GameDifficulty diff = GameDifficultyProfile.ParseOrDefault(meta.Difficulty);
+            string modeName = meta.Player?.GameMode ?? "Survival";
+            IGameMode mode = string.Equals(modeName, "Creative", System.StringComparison.OrdinalIgnoreCase)
+                ? (IGameMode)new CreativeMode()
+                : (string.Equals(modeName, "Adventure", System.StringComparison.OrdinalIgnoreCase) ? (IGameMode)new AdventureMode() : new SurvivalMode());
+
+            StartWorldSession(meta.SaveName, meta.WorldSeed, mode, diff, loadFilePath: filePath);
+        }
+
+        private void ClearActiveWorldViews()
+        {
+            foreach (var kvp in _spawnedMobViews)
+            {
+                if (kvp.Value != null) Destroy(kvp.Value.gameObject);
+            }
+            _spawnedMobViews.Clear();
+
+            foreach (var kvp in _droppedItemViews)
+            {
+                if (kvp.Value != null) Destroy(kvp.Value.gameObject);
+            }
+            _droppedItemViews.Clear();
+            _modifiedBlocks.Clear();
+            _hasInitialChunkLoad = false;
+            _nightZombieSpawnTimer = 0f;
+        }
+
+        private void StartWorldSession(string worldName, int seed, IGameMode initialGameMode, GameDifficulty difficulty, string loadFilePath)
+        {
+            ClearActiveWorldViews();
+
+            _currentWorldName = string.IsNullOrWhiteSpace(worldName) ? "World" : worldName.Trim();
+            _currentSavePath = string.IsNullOrWhiteSpace(loadFilePath) ? BuildSavePathForWorldName(_currentWorldName) : loadFilePath;
+            _currentDifficulty = difficulty;
+
+            // Khởi tạo thế giới mới theo seed
+            ITerrainGenerator generator = new PerlinTerrainGenerator(minHeight: 16, maxHeight: 38, scale: 0.05f);
+            _world = new DomainWorld(generator, seed);
+            _raycaster = new VoxelRaycaster(_world, _blockRegistry);
+
+            var spawnPos = new SysVector3(0f, 42f, 0f);
+            _player = new Domain.Entities.Player(spawnPos, initialGameMode ?? new SurvivalMode(), _config.Player.MaxHealth, _config.Player.MaxHunger);
+            _dayNightCycle = new DayNightCycle(DayNightCycle.DefaultDayLengthSeconds, initialNormalizedTime: 0.1f);
+
+            int renderDistance = Mathf.Clamp(_config.World.RenderDistanceInChunks, 2, 6);
+            _chunkLoadService = new ChunkLoadService(_world, renderDistance);
+            _deathDropService = new DeathDropService();
+            _blockInteractionService = new BlockInteractionService(_world, _world, _blockRegistry, _itemRegistry, _deathDropService);
+            _combatService = new MobCombatService(attackRange: 2.0f);
+
+            IMobFactory mobFactory = new MobFactory();
+            _mobSpawnerService = new MobSpawnerService(mobFactory, _dayNightCycle, maxHostileMobs: 10, minSpawnDistance: 24.0f);
+            ApplyDifficulty(difficulty);
+
             _player.Health.Died += () =>
             {
                 int droppedStacks = _deathDropService.DropInventoryOnDeath(_player);
@@ -146,13 +300,12 @@ namespace Minecraft.Presentation.Bootstrap
                 Debug.Log($"[DeathDrop] Người chơi tử vong! Đã làm rơi {droppedStacks} ngăn xếp vật phẩm và hồi sinh về SpawnPoint ({safeSpawn.X:F1}, {safeSpawn.Y:F1}, {safeSpawn.Z:F1}).");
             };
 
-            // 7. Theo dõi các khối bị sửa đổi để phục vụ lưu thế giới
             _world.BlockChanged += args =>
             {
                 _modifiedBlocks[args.Position] = args.NewBlock;
             };
 
-            // 8. Cung cấp vật phẩm khởi đầu phong phú cho người chơi để thử nghiệm Sandbox & Xây dựng
+            // Vật phẩm khởi đầu (sẽ bị ghi đè nếu nạp từ file đã lưu)
             _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Dirt), 32);
             _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Wood), 16);
             _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Bricks), 32);
@@ -162,15 +315,13 @@ namespace Minecraft.Presentation.Bootstrap
             _player.Inventory.AddItem(_itemRegistry.Get(ItemId.WoodenSword), 1);
             _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Apple), 8);
 
-            // 9. Tiêm phụ thuộc vào các Views hiển thị (Presentation Layer)
             if (_worldView != null)
             {
                 _worldView.Initialize(_world, _blockRegistry);
-            }
-
-            if (_resourcePackView != null)
-            {
-                _resourcePackView.Initialize(_resourcePackService, _worldView);
+                if (_resourcePackView != null && _resourcePackView.ActiveAtlasTexture != null)
+                {
+                    _resourcePackService.SwitchPack(_resourcePackService.CurrentPack?.PackId ?? "HyperRealistic");
+                }
             }
 
             if (_playerController != null)
@@ -178,18 +329,17 @@ namespace Minecraft.Presentation.Bootstrap
                 _playerController.Initialize(_player.CurrentGameMode, _player.Inventory);
             }
 
-            if (_particleEmitter == null)
-            {
-                _particleEmitter = GetComponentInChildren<VoxelParticleEmitter>() ?? gameObject.AddComponent<VoxelParticleEmitter>();
-            }
-
             if (_interactionController != null)
             {
                 _interactionController.Initialize(_player, _raycaster, _blockInteractionService, _survivalService, _combatService, _itemRegistry, _particleEmitter, _world, _deathDropService, _blockRegistry, _resourcePackView);
-                _interactionController.CraftingTableOpened += () =>
+                if (!_craftingTableEventWired)
                 {
-                    if (_hudView != null) _hudView.OpenCrafting();
-                };
+                    _craftingTableEventWired = true;
+                    _interactionController.CraftingTableOpened += () =>
+                    {
+                        if (_hudView != null) _hudView.OpenCrafting();
+                    };
+                }
             }
 
             if (_hudView != null)
@@ -197,23 +347,71 @@ namespace Minecraft.Presentation.Bootstrap
                 _hudView.Initialize(_player, _recipeBook, _craftingService, _blockRegistry, _itemRegistry, _dayNightCycle, _interactionController, _playerController, _resourcePackView);
             }
 
-            if (_dayNightView != null)
-            {
-                _dayNightView.Initialize(_dayNightCycle);
-            }
+            if (_dayNightView != null) _dayNightView.Initialize(_dayNightCycle);
+            if (_atmosphereFogView != null) _atmosphereFogView.Initialize(_dayNightCycle);
 
-            if (_atmosphereFogView != null)
-            {
-                _atmosphereFogView.Initialize(_dayNightCycle);
-            }
-
-            // 10. Sinh và nạp lưới Chunk ban đầu quanh vị trí xuất phát của người chơi (UC02)
+            // Sinh Chunk ban đầu trước khi đặt người chơi lên mặt đất
             UpdateStreamingChunks(forceUpdate: true);
 
-            // 11. Sinh đàn Bò hiền lành ban đầu quanh đồng cỏ (UC12)
-            SpawnInitialPassiveMobs();
+            if (!string.IsNullOrWhiteSpace(loadFilePath) && File.Exists(loadFilePath))
+            {
+                if (_persistenceService.LoadGame(loadFilePath, _world, _player, out var restoredBlocks, out var loadedMode))
+                {
+                    _modifiedBlocks.Clear();
+                    foreach (var kvp in restoredBlocks) _modifiedBlocks[kvp.Key] = kvp.Value;
+                    _playerController?.Initialize(_player.CurrentGameMode, _player.Inventory);
+                    _playerController?.TeleportTo(new Vector3(_player.Position.X, _player.Position.Y, _player.Position.Z));
+                    UpdateStreamingChunks(forceUpdate: true);
+                    Debug.Log($"[Load] Đã nạp thế giới '{_currentWorldName}' (Seed {seed}, {loadedMode.ModeName}, {_currentDifficulty}).");
+                }
+            }
+            else
+            {
+                float safeY = FindSurfaceHeightAt(0, 0) + 0.5f;
+                _player.MoveTo(new SysVector3(0f, safeY, 0f));
+                _playerController?.TeleportTo(new Vector3(0f, safeY, 0f));
+                Debug.Log($"[World] Tạo thế giới mới '{_currentWorldName}' (Seed {seed}, {_player.CurrentGameMode.ModeName}, {_currentDifficulty}).");
+            }
 
-            Debug.Log($"[GameBootstrap] Khởi tạo hệ thống thành công! Seed: {seed}, GameMode: {_player.CurrentGameMode.ModeName}, ResourcePack: {_resourcePackService.CurrentPack?.PackId}");
+            SpawnInitialPassiveMobs();
+        }
+
+        private void ApplyDifficulty(GameDifficulty difficulty)
+        {
+            _currentDifficulty = difficulty;
+            GameDifficultyProfile profile = GameDifficultyProfile.For(difficulty);
+            if (_player != null)
+            {
+                _player.Hunger.PassiveDrainInterval = profile.HungerDrainIntervalSeconds;
+            }
+            if (_combatService != null)
+            {
+                _combatService.DamageMultiplier = profile.HostileDamageMultiplier;
+            }
+            if (_mobSpawnerService != null)
+            {
+                _mobSpawnerService.AllowHostileSpawns = profile.AllowHostileSpawns;
+                _mobSpawnerService.MaxHostileMobs = profile.MaxHostileMobs;
+                if (!profile.AllowHostileSpawns)
+                {
+                    _mobSpawnerService.ClearHostileMobs();
+                }
+            }
+        }
+
+        private bool SaveCurrentWorld()
+        {
+            if (_world == null || _player == null) return false;
+            string path = string.IsNullOrWhiteSpace(_currentSavePath) ? BuildSavePathForWorldName(_currentWorldName) : _currentSavePath;
+            bool ok = _persistenceService.SaveGame(path, _world.Seed, _currentWorldName, _world, _player, _modifiedBlocks, _currentDifficulty.ToString());
+            Debug.Log(ok ? $"[Save] Đã lưu thế giới '{_currentWorldName}' vào: {path}" : "[Save] Lưu thế giới thất bại!");
+            return ok;
+        }
+
+        private void OnMenuVisibilityChanged(bool isMenuOpen)
+        {
+            if (_hudView != null) _hudView.SuppressHud = isMenuOpen;
+            if (_playerController != null) _playerController.IsUiOpen = isMenuOpen;
         }
 
         private void SpawnInitialPassiveMobs()
@@ -350,6 +548,11 @@ namespace Minecraft.Presentation.Bootstrap
 
         private void Update()
         {
+            if (_mainMenuView != null && _mainMenuView.IsMenuBlockingGameplay)
+            {
+                return;
+            }
+
             float dt = Time.deltaTime;
 
             // Đồng bộ tọa độ người chơi trước khi cập nhật AI, nhặt đồ và chiến đấu
@@ -491,18 +694,18 @@ namespace Minecraft.Presentation.Bootstrap
                     : $"[ResourcePack] Chuyển gói '{nextPackId}' thất bại!");
             }
 
-            // F5: Lưu nhanh thế giới (UC05 demo)
+            // F5: Lưu nhanh thế giới hiện tại (UC05 demo)
             if (Input.GetKeyDown(KeyCode.F5))
             {
-                string savePath = Path.Combine(UnityEngine.Application.persistentDataPath, "quicksave.json");
-                bool ok = _persistenceService.SaveGame(savePath, _world.Seed, "QuickSave", _world, _player, _modifiedBlocks);
-                Debug.Log(ok ? $"[Save] Đã lưu thế giới vào: {savePath}" : "[Save] Lưu thế giới thất bại!");
+                SaveCurrentWorld();
             }
 
-            // F9: Tải nhanh thế giới (UC06 demo)
+            // F9: Tải lại thế giới hiện tại (UC06 demo)
             if (Input.GetKeyDown(KeyCode.F9))
             {
-                string savePath = Path.Combine(UnityEngine.Application.persistentDataPath, "quicksave.json");
+                string savePath = !string.IsNullOrWhiteSpace(_currentSavePath) && File.Exists(_currentSavePath)
+                    ? _currentSavePath
+                    : Path.Combine(UnityEngine.Application.persistentDataPath, "quicksave.json");
                 bool ok = _persistenceService.LoadGame(savePath, _world, _player, out var restoredBlocks, out var loadedMode);
                 if (ok)
                 {
@@ -515,6 +718,7 @@ namespace Minecraft.Presentation.Bootstrap
                     if (_playerController != null)
                     {
                         _playerController.Initialize(_player.CurrentGameMode, _player.Inventory);
+                        _playerController.TeleportTo(new Vector3(_player.Position.X, _player.Position.Y, _player.Position.Z));
                     }
 
                     Debug.Log($"[Load] Đã nạp thế giới thành công! Chế độ: {loadedMode.ModeName}, Số khối khôi phục: {restoredBlocks.Count}");

@@ -34,12 +34,37 @@ namespace Minecraft.Presentation.World
         /// </summary>
         public void Initialize(Domain.World.World world, BlockRegistry blockRegistry, Material terrainMaterial = null)
         {
+            if (_world != null)
+            {
+                _world.BlockChanged -= OnBlockChanged;
+            }
+
+            ClearAllChunkViews();
+
             _world = world ?? throw new ArgumentNullException(nameof(world));
             _blockRegistry = blockRegistry ?? throw new ArgumentNullException(nameof(blockRegistry));
-            _terrainMaterial = terrainMaterial;
+            if (terrainMaterial != null)
+            {
+                _terrainMaterial = terrainMaterial;
+            }
             _meshBuilder = new ChunkMeshBuilder(_world, _blockRegistry, atlasGridSize: 16);
 
             _world.BlockChanged += OnBlockChanged;
+        }
+
+        /// <summary>
+        /// Xóa sạch toàn bộ các ChunkView 3D hiện có (dùng khi tạo hoặc nạp một thế giới khác).
+        /// </summary>
+        public void ClearAllChunkViews()
+        {
+            foreach (var kvp in _activeViews)
+            {
+                if (kvp.Value != null)
+                {
+                    Destroy(kvp.Value.gameObject);
+                }
+            }
+            _activeViews.Clear();
         }
 
         /// <summary>

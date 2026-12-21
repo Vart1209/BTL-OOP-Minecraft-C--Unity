@@ -161,5 +161,28 @@ namespace Minecraft.Domain.Tests
             Assert.AreEqual(BlockId.CraftingTable, newWorld.GetBlock(modifiedPos2));
             Assert.AreEqual(2, restoredModifiedBlocks.Count);
         }
+
+        [Test]
+        public void WorldPersistenceService_SavesDifficultyAndReadsWorldMetadata()
+        {
+            var repo = new JsonWorldRepository();
+            var service = new WorldPersistenceService(repo, _itemRegistry);
+
+            string savePath = Path.Combine(_tempDir, "hard_world.json");
+            var generator = new FlatTerrainGenerator(1);
+            var world = new World.World(generator, seed: 987654);
+            var player = new Player(new Vector3(1f, 5f, 2f), new SurvivalMode());
+
+            bool saved = service.SaveGame(savePath, 987654, "Hardcore Demo", world, player, null, difficulty: "Hard");
+            Assert.IsTrue(saved);
+
+            bool readOk = service.TryReadWorldMetadata(savePath, out WorldSaveDto meta);
+            Assert.IsTrue(readOk);
+            Assert.IsNotNull(meta);
+            Assert.AreEqual("Hardcore Demo", meta.SaveName);
+            Assert.AreEqual(987654, meta.WorldSeed);
+            Assert.AreEqual("Hard", meta.Difficulty);
+            Assert.AreEqual("Survival", meta.Player.GameMode);
+        }
     }
 }

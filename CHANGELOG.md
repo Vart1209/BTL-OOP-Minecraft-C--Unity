@@ -5,6 +5,32 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.8.0] - 2026-12-22 05:46 (+07:00) — Menu Chính, Quản lý Đa Thế giới (Tạo / Tải / Lưu / Xóa), 4 Độ khó & Menu Tạm dừng (`Esc`)
+- **Loại cập nhật:** Minor
+- **Phân hệ:** World (A), Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Domain/GameModes/GameDifficulty.cs` — Enum `GameDifficulty` (`Peaceful`, `Easy`, `Normal`, `Hard`) và cấu trúc cấu hình `GameDifficultyProfile` quy định cho phép sinh quái thù địch, giới hạn quái, hệ số sát thương (`0x`, `0.67x`, `1.0x`, `1.5x`) và tốc độ tụt độ đói thụ động (`0s`, `120s`, `90s`, `60s`), kèm `ParseOrDefault`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/MainMenuView.cs` — Giao diện Menu Chính (chọn thế giới đã lưu từ `persistentDataPath/Worlds/*.json` & `quicksave.json` cũ, tạo thế giới mới với Tên, Seed ngẫu nhiên hoặc tự nhập, GameMode, 4 Độ khó, nút Chơi ngay, nút Xóa thế giới) và Menu Tạm dừng (`Esc`: Tiếp tục, đổi Độ khó trực tiếp, Lưu `F5`, Lưu & Về Menu chính).
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Persistence/WorldSaveDto.cs` — Thêm trường `Difficulty` (mặc định `"Normal"`) để lưu và khôi phục độ khó theo từng thế giới.
+  - `Game/Assets/_Project/Scripts/Domain/Entities/Hunger.cs` — Thêm thuộc tính `PassiveDrainInterval` (`<= 0f` tắt tụt độ đói thụ động cho chế độ `Peaceful`).
+  - `Game/Assets/_Project/Scripts/Application/Survival/MobCombatService.cs` — Thêm `DamageMultiplier` để nhân sát thương quái theo độ khó (`Peaceful` chặn hoàn toàn sát thương thù địch).
+  - `Game/Assets/_Project/Scripts/Application/Survival/MobSpawnerService.cs` — Thêm `AllowHostileSpawns`, `MaxHostileMobs` có thể điều chỉnh động và `ClearHostileMobs()` để dọn sạch Zombie ngay khi chuyển sang `Peaceful`.
+  - `Game/Assets/_Project/Scripts/Application/World/WorldPersistenceService.cs` — Mở rộng `SaveGame(..., difficulty)` và thêm `TryReadWorldMetadata(saveFilePath, out metadata)` để Menu Chính đọc nhanh tên/seed/chế độ/độ khó của từng file save.
+  - `Game/Assets/_Project/Scripts/Presentation/World/WorldView.cs` & `SandboxHudView.cs` — Thêm `ClearAllChunkViews()`, hủy đăng ký sự kiện an toàn khi chuyển thế giới, thêm `IsAnyPanelOpen` và `SuppressHud` để ẩn HUD khi Menu đang mở.
+  - `Game/Assets/_Project/Scripts/Presentation/Bootstrap/GameBootstrap.cs` — Tách hàm `StartWorldSession(...)` hỗ trợ tạo/tải/chuyển đổi nhiều thế giới trong cùng phiên chạy, `ApplyDifficulty(...)`, `SaveCurrentWorld()`, `ListSavedWorlds()`, `DeleteSavedWorldFile(...)`, tự động gắn `MainMenuView` (không cần sửa Unity Scene) và tạm dừng mô phỏng khi Menu mở.
+  - `Game/Assets/_Project/Tests/EditMode/MobCombatAndGameModeServiceTests.cs` & `PersistenceTests.cs` — Bổ sung 3 Unit Test kiểm chứng `GameDifficultyProfile`, `Peaceful` chặn/dọn Zombie, nhân sát thương `Easy`/`Hard` và lưu/đọc metadata `Difficulty` qua JSON.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **109/109 Passed, 0 Failed (185 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Value Object & Separation of Concerns:** `GameDifficultyProfile` đóng gói toàn bộ quy tắc cân bằng độ khó trong `Minecraft.Domain` (100% C# thuần), sau đó `GameBootstrap` tiêm/áp dụng profile vào `Hunger`, `MobCombatService`, `MobSpawnerService` mà không làm phình to tầng Presentation.
+  - **Repository Pattern & Metadata Projection:** `WorldPersistenceService.TryReadWorldMetadata` tái sử dụng `IWorldRepository` để liệt kê danh sách thế giới đã lưu theo định dạng JSON mà không cần sinh lại `Chunk` hay `World`.
+
+---
+
 ## [v1.7.0] - 2026-12-22 05:35 (+07:00) — Mở rộng thêm 20 Khối xây dựng mới (tổng 40 Block, 93 Item, 80 Công thức) với texture `HyperRealistic` 256×256
 - **Loại cập nhật:** Minor
 - **Phân hệ:** World (A) & Survival (B)

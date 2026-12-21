@@ -25,6 +25,14 @@ namespace Minecraft.Application.Survival
         private readonly float _attackRange;
         private readonly float _attackCooldown;
         private float _playerHitCooldown;
+        private float _damageMultiplier = 1.0f;
+
+        /// <summary>Hệ số sát thương quái theo độ khó (Peaceful=0, Easy=0.67, Normal=1.0, Hard=1.67).</summary>
+        public float DamageMultiplier
+        {
+            get => _damageMultiplier;
+            set => _damageMultiplier = Math.Max(0f, value);
+        }
 
         /// <summary>Cự ly tối đa để đòn đánh cận chiến có hiệu lực.</summary>
         public float AttackRange => _attackRange;
@@ -126,8 +134,14 @@ namespace Minecraft.Application.Survival
                 return false;
             }
 
-            // Gây sát thương xét theo chế độ chơi của người chơi (Quy tắc R12)
-            player.Health.TakeDamage(mob.AttackDamage, player.CurrentGameMode);
+            // Gây sát thương xét theo chế độ chơi và hệ số độ khó (Quy tắc R12)
+            if (_damageMultiplier <= 0f)
+            {
+                return false;
+            }
+
+            int scaledDamage = Math.Max(1, (int)Math.Round(mob.AttackDamage * _damageMultiplier));
+            player.Health.TakeDamage(scaledDamage, player.CurrentGameMode);
             return true;
         }
 

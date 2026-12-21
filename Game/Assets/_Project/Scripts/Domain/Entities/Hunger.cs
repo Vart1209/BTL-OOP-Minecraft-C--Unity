@@ -26,6 +26,14 @@ namespace Minecraft.Domain.Entities
         private readonly int _max;
         private float _tickTimer;
         private float _drainTimer;
+        private float _passiveDrainInterval = PassiveDrainIntervalSeconds;
+
+        /// <summary>Chu kỳ trừ đói tự nhiên hiện hành (giây). Đặt &lt;= 0 để tắt trừ đói (chế độ Peaceful).</summary>
+        public float PassiveDrainInterval
+        {
+            get => _passiveDrainInterval;
+            set => _passiveDrainInterval = value;
+        }
 
         /// <summary>Chỉ số điểm đói hiện tại (0..Max).</summary>
         public int Current => _current;
@@ -136,13 +144,13 @@ namespace Minecraft.Domain.Entities
                 return;
             }
 
-            // Giảm độ đói tự nhiên theo thời gian (mặc định 90s / 1 điểm)
-            if (_current > 0)
+            // Giảm độ đói tự nhiên theo thời gian (mặc định 90s / 1 điểm; <= 0 ở Peaceful thì không trừ)
+            if (_current > 0 && _passiveDrainInterval > 0f)
             {
                 _drainTimer += deltaTime;
-                while (_drainTimer >= PassiveDrainIntervalSeconds && _current > 0)
+                while (_drainTimer >= _passiveDrainInterval && _current > 0)
                 {
-                    _drainTimer -= PassiveDrainIntervalSeconds;
+                    _drainTimer -= _passiveDrainInterval;
                     Reduce(1);
                 }
             }

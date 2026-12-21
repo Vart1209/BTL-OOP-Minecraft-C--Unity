@@ -173,5 +173,84 @@ namespace Minecraft.Domain.Tests
             _gameModeService.SwitchToSurvival(player);
             Assert.AreEqual("Survival", player.CurrentGameMode.ModeName);
         }
+
+        [Test]
+        public void DifficultyProfile_ScalesCombatDamageAndHungerDrain()
+        {
+            var peaceful = GameDifficultyProfile.For(GameDifficulty.Peaceful);
+            var easy = GameDifficultyProfile.For(GameDifficulty.Easy);
+            var normal = GameDifficultyProfile.For(GameDifficulty.Normal);
+            var hard = GameDifficultyProfile.For(GameDifficulty.Hard);
+
+            Assert.IsFalse(peaceful.AllowHostileSpawns);
+            Assert.AreEqual(0, peaceful.MaxHostileMobs);
+            Assert.AreEqual(0f, peaceful.HostileDamageMultiplier);
+            Assert.AreEqual(0f, peaceful.HungerDrainIntervalSeconds);
+            Assert.AreEqual(GameDifficulty.Hard, GameDifficultyProfile.ParseOrDefault("Hard"));
+            Assert.AreEqual(GameDifficulty.Normal, GameDifficultyProfile.ParseOrDefault("invalid"));
+
+            // Peaceful: không nhận sát thương từ Zombie và không tụt đói thụ động
+            var playerPeaceful = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());
+            playerPeaceful.Hunger.PassiveDrainInterval = peaceful.HungerDrainIntervalSeconds;
+            playerPeaceful.Tick(200f);
+            Assert.AreEqual(20, playerPeaceful.Hunger.CurrentHunger);
+
+            var zombie = new Zombie(new Vector3(0.5f, 0f, 0f));
+            var peacefulCombat = new MobCombatService(attackRange: 2.0f, attackCooldown: 1.0f)
+            {
+                DamageMultiplier = peaceful.HostileDamageMultiplier
+            };
+            Assert.AreEqual(0, peacefulCombat.ProcessHostileAttacks(new Mob[] { zombie }, playerPeaceful, 0f));
+            Assert.AreEqual(20, playerPeaceful.Health.CurrentHealth);
+
+            // Easy: Zombie đánh 3 * 0.67 = 2 sát thương
+            var playerEasy = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());
+            var easyCombat = new MobCombatService(attackRange: 2.0f, attackCooldown: 1.0f)
+            {
+                DamageMultiplier = easy.HostileDamageMultiplier
+            };
+            Assert.AreEqual(1, easyCombat.ProcessHostileAttacks(new Mob[] { zombie }, playerEasy, 0f));
+            Assert.AreEqual(18, playerEasy.Health.CurrentHealth);
+
+            // Hard: Zombie đánh 3 * 1.5 = 5 sát thương và tụt đói nhanh hơn (60s/điểm)
+            var playerHard = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());
+            playerHard.Hunger.PassiveDrainInterval = hard.HungerDrainIntervalSeconds;
+            playerHard.Tick(61f);
+            Assert.AreEqual(19, playerHard.Hunger.CurrentHunger);
+
+            var hardCombat = new MobCombatService(attackRange: 2.0f, attackCooldown: 1.0f)
+            {
+                DamageMultiplier = hard.HostileDamageMultiplier
+            };
+            Assert.AreEqual(1, hardCombat.ProcessHostileAttacks(new Mob[] { zombie }, playerHard, 0f));
+            Assert.AreEqual(15, playerHard.Health.CurrentHealth);
+
+            Assert.AreEqual(1f, normal.HostileDamageMultiplier);
+        }
+
+        [Test]
+        public void MobSpawnerService_PeacefulDisablesAndClearsHostileMobs()
+        {
+            var cycle = new Minecraft.Domain.Environment.DayNightCycle(100f);
+            cycle.Tick(60f); // Chuyển sang ban đêm (IsNight == true)
+            Assert.IsTrue(cycle.IsNight);
+
+            var spawner = new MobSpawnerService(new MobFactory(), cycle, maxHostileMobs: 3, minSpawnDistance: 24f);
+            var playerPos = new Vector3(0f, 10f, 0f);
+            var spawnPos = new Vector3(30f, 10f, 0f);
+
+            // Ban đêm ở chế độ Normal: sinh Zombie thành công
+            Assert.IsTrue(spawner.TrySpawnZombie(playerPos, spawnPos, out Mob spawned));
+            Assert.IsNotNull(spawned);
+            Assert.AreEqual(1, spawner.ActiveMobs.Count);
+
+            // Chuyển sang Peaceful: xóa toàn bộ mob thù địch và chặn sinh thêm
+            spawner.AllowHostileSpawns = false;
+            spawner.MaxHostileMobs = 0;
+            spawner.ClearHostileMobs();
+
+            Assert.AreEqual(0, spawner.ActiveMobs.Count);
+            Assert.IsFalse(spawner.TrySpawnZombie(playerPos, spawnPos, out _));
+        }
     }
 }

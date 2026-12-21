@@ -28,12 +28,37 @@ namespace Minecraft.Application.Survival
     {
         private readonly IMobFactory _mobFactory;
         private readonly DayNightCycle _dayNightCycle;
-        private readonly int _maxHostileMobs;
+        private int _maxHostileMobs;
         private readonly float _minSpawnDistance;
         private readonly List<Mob> _activeMobs = new List<Mob>();
+        private bool _allowHostileSpawns = true;
+
+        /// <summary>Cho phép sinh quái thù địch hay không (false ở độ khó Peaceful).</summary>
+        public bool AllowHostileSpawns
+        {
+            get => _allowHostileSpawns;
+            set => _allowHostileSpawns = value;
+        }
 
         /// <summary>Số lượng quái vật thù địch tối đa cho phép tồn tại cùng lúc.</summary>
-        public int MaxHostileMobs => _maxHostileMobs;
+        public int MaxHostileMobs
+        {
+            get => _maxHostileMobs;
+            set => _maxHostileMobs = Math.Max(0, value);
+        }
+
+        /// <summary>Tiêu diệt và dọn sạch toàn bộ quái vật thù địch (dùng khi chuyển sang độ khó Peaceful).</summary>
+        public void ClearHostileMobs()
+        {
+            for (int i = _activeMobs.Count - 1; i >= 0; i--)
+            {
+                if (_activeMobs[i].IsHostile)
+                {
+                    _activeMobs[i].Health.TakeDamage(_activeMobs[i].Health.Max);
+                    _activeMobs.RemoveAt(i);
+                }
+            }
+        }
 
         /// <summary>Khoảng cách tối thiểu từ vị trí sinh tới người chơi (Quy tắc R11: >= 24 block).</summary>
         public float MinSpawnDistance => _minSpawnDistance;
@@ -68,8 +93,8 @@ namespace Minecraft.Application.Survival
             spawnedZombie = null;
             CleanupDeadMobs();
 
-            // Quy tắc R11.1: Zombie chỉ sinh vào ban đêm
-            if (!_dayNightCycle.IsNight)
+            // Quy tắc R11.1: Zombie chỉ sinh vào ban đêm và khi độ khó cho phép
+            if (!_allowHostileSpawns || !_dayNightCycle.IsNight)
             {
                 return false;
             }

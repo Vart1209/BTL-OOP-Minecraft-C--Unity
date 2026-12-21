@@ -17,6 +17,7 @@ namespace Minecraft.Domain.Persistence
     {
         public int WorldSeed { get; set; }
         public string SaveName { get; set; } = "World";
+        public string Difficulty { get; set; } = "Normal";
         public string SavedAtUtc { get; set; } = DateTime.UtcNow.ToString("o");
         public PlayerSaveDto Player { get; set; } = new PlayerSaveDto();
         public List<BlockChangeDto> ModifiedBlocks { get; set; } = new List<BlockChangeDto>();
