@@ -5,6 +5,23 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.1] - 2026-12-22 06:07 (+07:00) — Bổ sung Texture Pixel-Art 16×16 & hoạt ảnh bước chân cho toàn bộ Mob (`Zombie`, `Cow`, `Skeleton`)
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Survival (B) & Presentation
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Presentation/Mobs/MobView.cs` — Sinh texture pixel-art 16×16 (`FilterMode.Point`, cached theo bộ phận) cho tất cả 3 loài Mob (`Zombie`: mặt xanh mắt đen, áo xanh ngọc rách, quần chàm & giày; `Cow`: da nâu đốm trắng kem, mắt bò + mõm hồng + 2 sừng + móng chân; `Skeleton`: hộp sọ có hốc mắt, xương sườn, chân xương), kèm hoạt ảnh vung chân khi di chuyển và giữ hiệu ứng nháy đỏ khi trúng đòn.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **112/112 Passed, 0 Failed (193 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Polymorphism & Separation of Concerns:** `MobView` tiếp tục phân nhánh dựng mô hình & texture theo lớp con cụ thể của `Mob` hoàn toàn trong tầng Presentation (`Minecraft.Presentation.Mobs`), giữ tầng Domain 100% độc lập khỏi đồ họa Unity.
+
+---
+
 ## [v1.9.0] - 2026-12-22 05:57 (+07:00) — Thời gian phá khối chuẩn Minecraft 1.8, Lò nung (Furnace), Trứng sinh quái (Spawn Eggs), Quy tắc 2×2/3×3 & Túi khởi đầu theo Seed
 - **Loại cập nhật:** Minor
 - **Phân hệ:** World (A), Survival (B) & Presentation (Shared)
