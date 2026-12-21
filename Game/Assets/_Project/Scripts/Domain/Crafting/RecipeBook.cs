@@ -243,6 +243,7 @@ namespace Minecraft.Domain.Crafting
             book.AddRecipe(new Recipe("coal_block", new[] { new RecipeIngredient(ItemId.Coal, 9) }, ItemId.CoalBlock, 1));
             book.AddRecipe(new Recipe("tnt", new[] { new RecipeIngredient(ItemId.Gunpowder, 5), new RecipeIngredient(ItemId.Sand, 4) }, ItemId.Tnt, 1));
             book.AddRecipe(new Recipe("white_wool", new[] { new RecipeIngredient(ItemId.String, 4) }, ItemId.WhiteWool, 1));
+            book.AddRecipe(new Recipe("furnace", new[] { new RecipeIngredient(ItemId.Cobblestone, 8) }, ItemId.Furnace, 1));
 
             // --- Công thức theo hình dạng (Shaped Recipes) cho lưới 2×2 (Túi đồ) & 3×3 (Bàn chế tạo) ---
             ItemId _ = ItemId.None;
@@ -258,6 +259,13 @@ namespace Minecraft.Domain.Crafting
                 ItemId.Planks,
                 ItemId.Planks
             }, ItemId.Stick, 4));
+
+            book.AddShapedRecipe(new ShapedRecipe("shaped_furnace", 3, 3, new[]
+            {
+                ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Cobblestone,
+                ItemId.Cobblestone, _,                  ItemId.Cobblestone,
+                ItemId.Cobblestone, ItemId.Cobblestone, ItemId.Cobblestone
+            }, ItemId.Furnace, 1));
 
             book.AddShapedRecipe(new ShapedRecipe("shaped_crafting_table", 2, 2, new[]
             {

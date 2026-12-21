@@ -49,6 +49,33 @@ namespace Minecraft.Application.World
         }
 
         /// <summary>
+        /// Tính thời gian (giây) để phá một khối tại tọa độ chỉ định theo công thức chuẩn Minecraft 1.8 Wiki.
+        /// Trả về <c>float.PositiveInfinity</c> nếu không thể phá (Bedrock / ngoài biên / AdventureMode).
+        /// </summary>
+        public float CalculateBreakTimeSeconds(BlockPos targetPos, Inventory inventory, IGameMode gameMode)
+        {
+            if (inventory == null || gameMode == null || !_worldReader.IsInBounds(targetPos))
+            {
+                return float.PositiveInfinity;
+            }
+
+            BlockId blockId = _worldReader.GetBlock(targetPos);
+            if (blockId == BlockId.Air || !gameMode.CanBreakBlock(blockId))
+            {
+                return float.PositiveInfinity;
+            }
+
+            if (!_blockRegistry.TryGet(blockId, out BlockType blockType))
+            {
+                return 0.5f;
+            }
+
+            ItemStack held = inventory.GetSelectedSlot();
+            ToolItem heldTool = (held != null && !held.IsEmpty) ? held.Definition as ToolItem : null;
+            return ToolItem.CalculateBreakTimeSeconds(blockType, heldTool, gameMode);
+        }
+
+        /// <summary>
         /// Xử lý hành vi phá hủy một khối tại tọa độ chỉ định (Use Case UC03).
         /// </summary>
         /// <param name="targetPos">Tọa độ khối mục tiêu cần phá.</param>
@@ -116,21 +143,11 @@ namespace Minecraft.Application.World
 
             ItemStack held = inventory.GetSelectedSlot();
 
-            // Xác định vật phẩm rơi dựa theo Tiered Mining
+            // Xác định vật phẩm rơi dựa theo Tiered Mining chuẩn Minecraft 1.8
             if (_blockRegistry.TryGet(currentBlock, out BlockType blockType))
             {
-                bool canHarvest = true;
-                if (blockType.RequiredToolTier > ToolTier.Hand)
-                {
-                    if (held != null && !held.IsEmpty && held.Definition is ToolItem tool)
-                    {
-                        canHarvest = tool.ToolCategory == ToolType.Pickaxe && tool.Tier >= blockType.RequiredToolTier;
-                    }
-                    else
-                    {
-                        canHarvest = false;
-                    }
-                }
+                ToolItem heldTool = (held != null && !held.IsEmpty) ? held.Definition as ToolItem : null;
+                bool canHarvest = ToolItem.CanHarvestBlock(blockType, heldTool);
 
                 if (canHarvest && blockType.DropItemId != ItemId.None)
                 {

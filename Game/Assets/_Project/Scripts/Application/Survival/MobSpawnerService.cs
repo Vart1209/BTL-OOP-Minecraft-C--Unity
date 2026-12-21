@@ -60,6 +60,20 @@ namespace Minecraft.Application.Survival
             }
         }
 
+        /// <summary>Sinh trực tiếp một Mob tại tọa độ chỉ định (dùng cho Trứng sinh quái Spawn Egg).</summary>
+        public Mob SpawnMobDirect(MobType mobType, Vector3 spawnPosition)
+        {
+            CleanupDeadMobs();
+            if (mobType == MobType.Zombie && !_allowHostileSpawns)
+            {
+                return null;
+            }
+
+            Mob mob = _mobFactory.CreateMob(mobType, spawnPosition);
+            _activeMobs.Add(mob);
+            return mob;
+        }
+
         /// <summary>Khoảng cách tối thiểu từ vị trí sinh tới người chơi (Quy tắc R11: >= 24 block).</summary>
         public float MinSpawnDistance => _minSpawnDistance;
 

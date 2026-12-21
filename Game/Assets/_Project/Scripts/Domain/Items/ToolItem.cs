@@ -74,12 +74,31 @@ namespace Minecraft.Domain.Items
         }
 
         /// <summary>
-        /// Tính toán thời gian cần thiết để đào vỡ một khối dựa trên độ cứng và chế độ chơi (Quy tắc R4).
+        /// Tính toán thời gian cần thiết để đào vỡ một khối chuẩn công thức Minecraft 1.8 Wiki (Quy tắc R4):
+        /// <c>Hardness * (canHarvest ? 1.5 : 5.0) / speedMultiplier</c>.
         /// </summary>
-        /// <param name="block">Khối mục tiêu cần đào.</param>
-        /// <param name="mode">Chế độ chơi hiện tại của người chơi.</param>
-        /// <returns>Thời gian đào tính bằng giây (0f nếu tức thì, vô cực nếu không thể phá hủy).</returns>
         public float GetMiningDuration(BlockType block, IGameMode mode)
+        {
+            return CalculateBreakTimeSeconds(block, this, mode);
+        }
+
+        /// <summary>
+        /// Kiểm tra công cụ đang cầm (có thể null = tay không) có đủ điều kiện thu hoạch khối hay không.
+        /// </summary>
+        public static bool CanHarvestBlock(BlockType block, ToolItem heldTool)
+        {
+            if (block == null) throw new ArgumentNullException(nameof(block));
+            if (block.RequiredToolTier <= ToolTier.Hand) return true;
+            if (heldTool == null) return false;
+
+            bool rightCategory = block.PreferredTool == ToolType.None || heldTool.ToolCategory == block.PreferredTool;
+            return rightCategory && heldTool.Tier >= block.RequiredToolTier;
+        }
+
+        /// <summary>
+        /// Tính thời gian phá khối (giây) chuẩn Minecraft 1.8 Wiki cho cả tay không (<paramref name="heldTool"/> = null) và mọi loại công cụ.
+        /// </summary>
+        public static float CalculateBreakTimeSeconds(BlockType block, ToolItem heldTool, IGameMode mode)
         {
             if (block == null)
             {
@@ -91,31 +110,29 @@ namespace Minecraft.Domain.Items
                 return 0f;
             }
 
-            // Quy tắc R1: Bedrock không thể phá trong Survival (Hardness = -1)
             if (block.Hardness < 0f)
             {
                 return float.PositiveInfinity;
             }
 
-            bool isEffective = IsEffectiveAgainst(block.Id);
-            float multiplier = isEffective ? _miningSpeedMultiplier : 1.0f;
-
-            return block.Hardness / multiplier;
-        }
-
-        private bool IsEffectiveAgainst(BlockId blockId)
-        {
-            switch (_toolCategory)
+            if (block.Hardness <= 0f)
             {
-                case ToolType.Pickaxe:
-                    return blockId == BlockId.Stone || blockId == BlockId.Cobblestone;
-                case ToolType.Axe:
-                    return blockId == BlockId.Wood || blockId == BlockId.Planks || blockId == BlockId.CraftingTable;
-                case ToolType.Shovel:
-                    return blockId == BlockId.Dirt || blockId == BlockId.Grass || blockId == BlockId.Sand;
-                default:
-                    return false;
+                return 0f;
             }
+
+            bool canHarvest = CanHarvestBlock(block, heldTool);
+            float speedMultiplier = 1.0f;
+            if (heldTool != null && block.PreferredTool != ToolType.None && heldTool.ToolCategory == block.PreferredTool)
+            {
+                speedMultiplier = heldTool.MiningSpeedMultiplier;
+            }
+            else if (heldTool != null && heldTool.ToolCategory == ToolType.Sword && block.Id == BlockId.Leaves)
+            {
+                speedMultiplier = 1.5f;
+            }
+
+            float baseFactor = canHarvest ? 1.5f : 5.0f;
+            return (block.Hardness * baseFactor) / speedMultiplier;
         }
 
         /// <inheritdoc />

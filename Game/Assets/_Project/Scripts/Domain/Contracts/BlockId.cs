@@ -96,7 +96,8 @@ namespace Minecraft.Domain.Contracts
         QuartzBlock = 37,
         WhiteWool = 38,
         RedWool = 39,
-        BlueWool = 40
+        BlueWool = 40,
+        Furnace = 41
     }
 }
 

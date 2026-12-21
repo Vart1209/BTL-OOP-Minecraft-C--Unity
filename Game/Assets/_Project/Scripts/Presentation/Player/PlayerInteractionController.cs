@@ -44,6 +44,33 @@ namespace Minecraft.Presentation.Player
 
         /// <summary>Sự kiện phát ra khi người chơi chuột phải vào khối Bàn chế tạo (CraftingTable).</summary>
         public event Action CraftingTableOpened;
+        public event Action FurnaceOpened;
+        public event Action<ItemId, BlockPos> SpawnEggUsed;
+
+        private bool _isMining;
+        private BlockPos _miningPos;
+        private float _miningElapsed;
+        private float _miningDuration;
+        private int _miningSlotIndex = -1;
+        private float _miningParticleTimer;
+
+        /// <summary>Đang giữ chuột trái để đào một khối hay không.</summary>
+        public bool IsMining => _isMining;
+
+        /// <summary>Tiến độ phá khối hiện tại từ 0 đến 1 (chuẩn công thức Minecraft 1.8).</summary>
+        public float MiningProgress => (_isMining && _miningDuration > 0f) ? Mathf.Clamp01(_miningElapsed / _miningDuration) : 0f;
+
+        private void ResetMining()
+        {
+            _isMining = false;
+            _miningElapsed = 0f;
+            _miningDuration = 0f;
+            _miningParticleTimer = 0f;
+            if (_highlightLine != null && _highlightLine.sharedMaterial != null)
+            {
+                _highlightLine.sharedMaterial.color = new Color(0.05f, 0.05f, 0.05f, 0.9f);
+            }
+        }
 
         private VoxelRaycastHit _currentHit;
         private LineRenderer _highlightLine;
@@ -199,54 +226,121 @@ namespace Minecraft.Presentation.Player
             _currentHit = _raycaster.Raycast(rayOrigin, rayDir, _reachDistance);
             UpdateHighlightWireframe(_currentHit);
 
-            // Không thực hiện đập/đặt khối khi đang mở bảng UI Chế tạo
+            // Không thực hiện đập/đặt khối khi đang mở bảng UI Chế tạo / Lò nung
             if (_fpsController != null && _fpsController.IsUiOpen)
             {
+                ResetMining();
                 return;
             }
 
-            // Chuột trái: Đánh sinh vật (UC08) hoặc Phá khối (UC03)
+            // Chuột trái: Đánh sinh vật (UC08) hoặc Giữ chuột để phá khối theo thời gian chuẩn Minecraft 1.8 (UC03)
             if (Input.GetMouseButtonDown(0))
             {
                 _swingTimer = 0.22f;
 
                 if (TryAttackTargetedMob())
                 {
+                    ResetMining();
                     return;
-                }
-
-                if (_currentHit.IsHit)
-                {
-                    BlockPos targetPos = _currentHit.BlockPosition;
-                    BlockId targetBlock = _worldReader != null ? _worldReader.GetBlock(targetPos) : BlockId.Stone;
-
-                    bool broken = _blockInteractionService.TryBreakBlock(
-                        targetPos,
-                        _player.Inventory,
-                        _player.CurrentGameMode,
-                        out ItemId droppedItem,
-                        out bool toolBroke);
-
-                    if (broken && _particleEmitter != null && targetBlock != BlockId.Air)
-                    {
-                        Vector3 center = new Vector3(targetPos.X + 0.5f, targetPos.Y + 0.5f, targetPos.Z + 0.5f);
-                        Color blockColor = ResourcePackView.GetBlockColor(targetBlock);
-                        _particleEmitter.SpawnBreakParticles(center, blockColor);
-                    }
                 }
             }
 
-            // Chuột phải: Ăn thức ăn (UC10) hoặc Đặt khối (UC04)
+            if (Input.GetMouseButton(0) && _currentHit.IsHit)
+            {
+                BlockPos targetPos = _currentHit.BlockPosition;
+                int selectedSlot = _player.Inventory.SelectedHotbarIndex;
+
+                if (!_isMining || !_miningPos.Equals(targetPos) || _miningSlotIndex != selectedSlot)
+                {
+                    _miningPos = targetPos;
+                    _miningSlotIndex = selectedSlot;
+                    _miningElapsed = 0f;
+                    _miningParticleTimer = 0f;
+                    _miningDuration = _blockInteractionService.CalculateBreakTimeSeconds(targetPos, _player.Inventory, _player.CurrentGameMode);
+                    _isMining = !float.IsPositiveInfinity(_miningDuration);
+                }
+
+                if (_isMining)
+                {
+                    if (_swingTimer <= 0.02f) _swingTimer = 0.22f;
+                    _miningElapsed += Time.deltaTime;
+                    _miningParticleTimer += Time.deltaTime;
+
+                    if (_highlightLine != null && _highlightLine.sharedMaterial != null)
+                    {
+                        float p = MiningProgress;
+                        _highlightLine.sharedMaterial.color = Color.Lerp(new Color(0.05f, 0.05f, 0.05f, 0.9f), new Color(1.0f, 0.3f, 0.1f, 0.95f), p);
+                    }
+
+                    if (_miningParticleTimer >= 0.18f && _particleEmitter != null && _worldReader != null)
+                    {
+                        _miningParticleTimer = 0f;
+                        BlockId chipBlock = _worldReader.GetBlock(targetPos);
+                        if (chipBlock != BlockId.Air)
+                        {
+                            Vector3 chipCenter = new Vector3(targetPos.X + 0.5f, targetPos.Y + 0.5f, targetPos.Z + 0.5f);
+                            _particleEmitter.SpawnBreakParticles(chipCenter, ResourcePackView.GetBlockColor(chipBlock));
+                        }
+                    }
+
+                    if (_miningElapsed >= _miningDuration)
+                    {
+                        BlockId targetBlock = _worldReader != null ? _worldReader.GetBlock(targetPos) : BlockId.Stone;
+                        bool broken = _blockInteractionService.TryBreakBlock(
+                            targetPos,
+                            _player.Inventory,
+                            _player.CurrentGameMode,
+                            out ItemId droppedItem,
+                            out bool toolBroke);
+
+                        if (broken && _particleEmitter != null && targetBlock != BlockId.Air)
+                        {
+                            Vector3 center = new Vector3(targetPos.X + 0.5f, targetPos.Y + 0.5f, targetPos.Z + 0.5f);
+                            Color blockColor = ResourcePackView.GetBlockColor(targetBlock);
+                            _particleEmitter.SpawnBreakParticles(center, blockColor);
+                        }
+
+                        ResetMining();
+                    }
+                }
+            }
+            else if (_isMining)
+            {
+                ResetMining();
+            }
+
+            // Chuột phải: Ăn thức ăn (UC10), Dùng Trứng sinh quái, Mở Bàn chế tạo / Lò nung, hoặc Đặt khối (UC04)
             if (Input.GetMouseButtonDown(1))
             {
                 _swingTimer = 0.22f;
 
+                ItemStack held = _player.Inventory.GetSelectedSlot();
+                if (_currentHit.IsHit && !held.IsEmpty && held.Definition != null &&
+                    (held.Definition.Id == ItemId.ZombieSpawnEgg || held.Definition.Id == ItemId.CowSpawnEgg))
+                {
+                    SpawnEggUsed?.Invoke(held.Definition.Id, _currentHit.AdjacentPosition);
+                    if (_player.CurrentGameMode.ConsumesItemsOnPlace)
+                    {
+                        int left = held.Count - 1;
+                        _player.Inventory.SetSlot(
+                            _player.Inventory.SelectedHotbarIndex,
+                            left > 0 ? new ItemStack(held.Definition, left, held.Durability) : ItemStack.Empty);
+                    }
+                    return;
+                }
+
                 bool ateFood = _survivalService.TryEatSelectedFood(_player);
                 if (!ateFood && _currentHit.IsHit)
                 {
-                    if (_worldReader != null && _worldReader.GetBlock(_currentHit.BlockPosition) == BlockId.CraftingTable)
+                    BlockId clickedBlock = _worldReader != null ? _worldReader.GetBlock(_currentHit.BlockPosition) : BlockId.Air;
+                    if (clickedBlock == BlockId.CraftingTable)
                     {
                         CraftingTableOpened?.Invoke();
+                        return;
+                    }
+                    if (clickedBlock == BlockId.Furnace)
+                    {
+                        FurnaceOpened?.Invoke();
                         return;
                     }
 

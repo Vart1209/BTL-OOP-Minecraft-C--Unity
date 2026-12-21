@@ -5,6 +5,32 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.0] - 2026-12-22 05:57 (+07:00) — Thời gian phá khối chuẩn Minecraft 1.8, Lò nung (Furnace), Trứng sinh quái (Spawn Eggs), Quy tắc 2×2/3×3 & Túi khởi đầu theo Seed
+- **Loại cập nhật:** Minor
+- **Phân hệ:** World (A), Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Application/Survival/SmeltingService.cs` — Dịch vụ Lò nung 100% C# thuần hỗ trợ nung **8 công thức chuẩn Minecraft 1.8** (`IronOre → IronIngot`, `GoldOre → GoldIngot`, `Sand → Glass`, `Cobblestone → Stone`, `Wood → Charcoal`, `RawBeef → CookedBeef`, `RawPorkchop → CookedPorkchop`, `RawChicken → CookedChicken`) bằng **9 loại nhiên liệu** (`Coal`, `Charcoal`, `CoalBlock`, `Wood`, `Planks`, `SprucePlanks`, `BirchPlanks`, `Stick`, `LavaBucket`).
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Contracts/BlockId.cs` & `ItemId.cs` — Thêm khối `Furnace = 41` và 2 vật phẩm Trứng sinh quái `ZombieSpawnEgg = 140`, `CowSpawnEgg = 141`.
+  - `Game/Assets/_Project/Scripts/Domain/Blocks/BlockType.cs` & `BlockRegistry.cs` — Bổ sung `PreferredTool` (`Pickaxe`/`Axe`/`Shovel`/`None`), rà chuẩn `Hardness` & `RequiredToolTier` theo Minecraft 1.8 Wiki cho toàn bộ **41 khối** (`Air` + 41 loại khối kể cả `Furnace`).
+  - `Game/Assets/_Project/Scripts/Domain/Items/ToolItem.cs`, `ItemRegistry.cs` & `BlockInteractionService.cs` — Áp dụng công thức thời gian phá khối chuẩn Minecraft 1.8 (`Hardness × (canHarvest ? 1.5 : 5.0) / speedMultiplier`), đăng ký `Furnace`, `ZombieSpawnEgg`, `CowSpawnEgg`, và thêm `CalculateBreakTimeSeconds(...)`.
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/RecipeBook.cs` — Thêm công thức chế tạo `Furnace` (lưới 3×3: 8 Cobblestone bao quanh ô giữa trống).
+  - `Game/Assets/_Project/Scripts/Application/Survival/MobSpawnerService.cs` — Thêm `SpawnMobDirect(MobType, Vector3)` phục vụ Trứng sinh quái (tôn trọng độ khó `Peaceful`).
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Nạp thêm tile Atlas `48` (`furnace_top.png`), `49` (`furnace_front.png`) và texture item `zombie_spawn_egg.png`, `cow_spawn_egg.png` từ `HyperRealistic`.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Đổi phá khối sang **giữ chuột trái để đào theo đúng thời gian 1.8** (vung tay liên tục, hạt vỡ, khung highlight đổi màu theo tiến độ), thêm chuột phải vào `Furnace` để mở Lò nung và chuột phải bằng Trứng sinh quái để triệu hồi `Zombie`/`Cow`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Khóa chế tạo trong túi đồ (`E`) **chỉ còn 2×2** (bỏ nút tắt Bàn 3×3 & chuyển Sổ công thức `C` sang chỉ đọc; bắt buộc đặt và chuột phải vào `CraftingTable` mới mở được 3×3), thêm giao diện **Lò nung (`Page.Furnace`)**, thêm thanh tiến độ phá khối dưới tâm ngắm và thêm `Furnace` + 2 Trứng sinh quái vào Kho Sáng tạo.
+  - `Game/Assets/_Project/Scripts/Presentation/Bootstrap/GameBootstrap.cs` — Tách luật khởi đầu: chỉ **Seed gốc (`20261107`)** mới cấp bộ đồ mặc định (kèm `Furnace`, `ZombieSpawnEgg`, `CowSpawnEgg`), còn **tạo thế giới với Seed mới sẽ bắt đầu tay trắng**; nối sự kiện `FurnaceOpened`, `SpawnEggUsed` và tick `SmeltingService`.
+  - `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs` — Thêm 3 Unit Test kiểm chứng công thức phá khối 1.8, Lò nung 3×3 + nung quặng/thịt và Trứng sinh quái.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Warning(s), 0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **112/112 Passed, 0 Failed (191 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Encapsulation & Single Responsibility:** Công thức tính thời gian phá khối chuẩn Minecraft 1.8 và logic nung luyện `SmeltingService` đều nằm hoàn toàn ở Domain/Application (C# thuần), không dính `UnityEngine`; Presentation chỉ đọc `MiningProgress` và `SmeltingService.CookNormalized`/`BurnNormalized` để hiển thị UI.
+
+---
+
 ## [v1.8.0] - 2026-12-22 05:46 (+07:00) — Menu Chính, Quản lý Đa Thế giới (Tạo / Tải / Lưu / Xóa), 4 Độ khó & Menu Tạm dừng (`Esc`)
 - **Loại cập nhật:** Minor
 - **Phân hệ:** World (A), Survival (B) & Presentation (Shared)

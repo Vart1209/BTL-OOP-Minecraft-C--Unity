@@ -76,6 +76,7 @@ namespace Minecraft.Presentation.Bootstrap
         private SurvivalService _survivalService;
         private DeathDropService _deathDropService;
         private MobSpawnerService _mobSpawnerService;
+        private SmeltingService _smeltingService;
         private MobCombatService _combatService;
         private GameModeService _gameModeService;
         private WorldPersistenceService _persistenceService;
@@ -282,6 +283,7 @@ namespace Minecraft.Presentation.Bootstrap
 
             IMobFactory mobFactory = new MobFactory();
             _mobSpawnerService = new MobSpawnerService(mobFactory, _dayNightCycle, maxHostileMobs: 10, minSpawnDistance: 24.0f);
+            _smeltingService = new SmeltingService(_itemRegistry);
             ApplyDifficulty(difficulty);
 
             _player.Health.Died += () =>
@@ -305,15 +307,22 @@ namespace Minecraft.Presentation.Bootstrap
                 _modifiedBlocks[args.Position] = args.NewBlock;
             };
 
-            // Vật phẩm khởi đầu (sẽ bị ghi đè nếu nạp từ file đã lưu)
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Dirt), 32);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Wood), 16);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Bricks), 32);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Glass), 32);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Glowstone), 16);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Bookshelf), 16);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.WoodenSword), 1);
-            _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Apple), 8);
+            // Chỉ cấp bộ đồ khởi đầu khi chơi Seed gốc mặc định; tạo thế giới mới với Seed khác sẽ bắt đầu tay trắng chuẩn Survival
+            bool isDefaultOriginSeed = string.IsNullOrWhiteSpace(loadFilePath) && seed == _config.World.DefaultSeed;
+            if (isDefaultOriginSeed)
+            {
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Dirt), 32);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Wood), 16);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Bricks), 32);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Glass), 32);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Glowstone), 16);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Bookshelf), 16);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.WoodenSword), 1);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Apple), 8);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.Furnace), 1);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.ZombieSpawnEgg), 4);
+                _player.Inventory.AddItem(_itemRegistry.Get(ItemId.CowSpawnEgg), 4);
+            }
 
             if (_worldView != null)
             {
@@ -339,12 +348,32 @@ namespace Minecraft.Presentation.Bootstrap
                     {
                         if (_hudView != null) _hudView.OpenCrafting();
                     };
+                    _interactionController.FurnaceOpened += () =>
+                    {
+                        if (_hudView != null) _hudView.OpenFurnace();
+                    };
+                    _interactionController.SpawnEggUsed += (eggId, spawnBlockPos) =>
+                    {
+                        if (_mobSpawnerService == null) return;
+                        MobType mobType = eggId == ItemId.ZombieSpawnEgg ? MobType.Zombie : MobType.Cow;
+                        var pos = new SysVector3(spawnBlockPos.X + 0.5f, spawnBlockPos.Y, spawnBlockPos.Z + 0.5f);
+                        Mob spawned = _mobSpawnerService.SpawnMobDirect(mobType, pos);
+                        if (spawned != null)
+                        {
+                            SyncActiveMobViewsAndSurfaceSnap();
+                            Debug.Log($"[SpawnEgg] Đã triệu hồi {mobType} tại ({spawnBlockPos.X}, {spawnBlockPos.Y}, {spawnBlockPos.Z}).");
+                        }
+                        else if (mobType == MobType.Zombie)
+                        {
+                            Debug.Log("[SpawnEgg] Không thể triệu hồi Zombie ở độ khó Peaceful!");
+                        }
+                    };
                 }
             }
 
             if (_hudView != null)
             {
-                _hudView.Initialize(_player, _recipeBook, _craftingService, _blockRegistry, _itemRegistry, _dayNightCycle, _interactionController, _playerController, _resourcePackView);
+                _hudView.Initialize(_player, _recipeBook, _craftingService, _blockRegistry, _itemRegistry, _dayNightCycle, _interactionController, _playerController, _resourcePackView, _smeltingService);
             }
 
             if (_dayNightView != null) _dayNightView.Initialize(_dayNightCycle);
@@ -552,6 +581,8 @@ namespace Minecraft.Presentation.Bootstrap
             {
                 return;
             }
+
+            _smeltingService?.Tick(Time.deltaTime);
 
             float dt = Time.deltaTime;
 

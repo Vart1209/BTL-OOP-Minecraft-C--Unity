@@ -26,6 +26,7 @@ namespace Minecraft.Presentation.UI
         private PlayerInteractionController _interactionController;
         private FirstPersonPlayerController _fpsController;
         private ResourcePackView _resourcePackView;
+        private SmeltingService _smeltingService;
 
         private int _currentHealth;
         private int _maxHealth = 20;
@@ -33,7 +34,7 @@ namespace Minecraft.Presentation.UI
         private int _currentHunger;
         private int _maxHunger = 20;
 
-        private enum Page { Closed, Bag, CraftingTable, Recipes, Creative }
+        private enum Page { Closed, Bag, CraftingTable, Furnace, Recipes, Creative }
         private Page _page;
         private readonly CraftingGrid _bagGrid = new CraftingGrid(2);
         private readonly CraftingGrid _tableGrid = new CraftingGrid(3);
@@ -50,7 +51,7 @@ namespace Minecraft.Presentation.UI
         private GUIStyle _text;
         private readonly InventoryIcons _icons = new InventoryIcons();
         private const int W = 728, WWide = 978, H = 518;
-        private int CurrentW => (_page == Page.Bag || _page == Page.CraftingTable) ? WWide : W;
+        private int CurrentW => (_page == Page.Bag || _page == Page.CraftingTable || _page == Page.Furnace) ? WWide : W;
         private static readonly Color Ink = new Color32(17, 29, 42, 255);
         private static readonly Color Slate = new Color32(35, 52, 69, 255);
         private static readonly Color Mint = new Color32(110, 230, 185, 255);
@@ -88,7 +89,7 @@ namespace Minecraft.Presentation.UI
             ItemId.CoalBlock, ItemId.IronBlock, ItemId.GoldBlock, ItemId.DiamondBlock,
             ItemId.EmeraldBlock, ItemId.RedstoneBlock, ItemId.Tnt, ItemId.Pumpkin,
             ItemId.Melon, ItemId.WhiteWool, ItemId.RedWool, ItemId.BlueWool,
-            ItemId.Snow, ItemId.CraftingTable,
+            ItemId.Snow, ItemId.CraftingTable, ItemId.Furnace,
             // Nguyên liệu & khoáng sản
             ItemId.Stick, ItemId.Coal, ItemId.Charcoal, ItemId.IronIngot,
             ItemId.GoldIngot, ItemId.Diamond, ItemId.Emerald, ItemId.Redstone,
@@ -102,6 +103,8 @@ namespace Minecraft.Presentation.UI
             ItemId.GoldenSword, ItemId.GoldenPickaxe, ItemId.GoldenAxe, ItemId.GoldenShovel,
             ItemId.DiamondSword, ItemId.DiamondPickaxe, ItemId.DiamondAxe, ItemId.DiamondShovel,
             ItemId.Bow,
+            // Trứng sinh quái (Spawn Eggs)
+            ItemId.ZombieSpawnEgg, ItemId.CowSpawnEgg,
             // Thức ăn
             ItemId.Apple, ItemId.GoldenApple, ItemId.Bread, ItemId.Carrot,
             ItemId.BakedPotato, ItemId.RawBeef, ItemId.CookedBeef,
@@ -121,7 +124,8 @@ namespace Minecraft.Presentation.UI
             DayNightCycle dayNightCycle = null,
             PlayerInteractionController interactionController = null,
             FirstPersonPlayerController fpsController = null,
-            ResourcePackView resourcePackView = null)
+            ResourcePackView resourcePackView = null,
+            SmeltingService smeltingService = null)
         {
             if (_player != null)
             {
@@ -138,6 +142,7 @@ namespace Minecraft.Presentation.UI
             _interactionController = interactionController;
             _fpsController = fpsController;
             _resourcePackView = resourcePackView;
+            _smeltingService = smeltingService;
 
             _currentHealth = _player.Health.Current;
             _maxHealth = _player.Health.Max;
@@ -207,6 +212,9 @@ namespace Minecraft.Presentation.UI
 
         /// <summary>Mở trực tiếp màn hình Bàn chế tạo 3×3 (khi chuột phải vào khối CraftingTable).</summary>
         public void OpenCrafting() => Show(Page.CraftingTable);
+
+        /// <summary>Mở trực tiếp màn hình Lò nung (khi chuột phải vào khối Furnace).</summary>
+        public void OpenFurnace() => Show(Page.Furnace);
 
         private void ReturnActiveGrids()
         {
@@ -315,9 +323,20 @@ namespace Minecraft.Presentation.UI
             Fill(Box(0, 0, winW, H), Ink);
             Fill(Box(0, 0, winW, 4), Mint);
             if (Button(Box(24, 20, 132, 36), "Túi đồ 2×2 [E]", _page == Page.Bag)) Show(Page.Bag);
-            if (Button(Box(164, 20, 104, 36), "Bàn 3×3", _page == Page.CraftingTable)) Show(Page.CraftingTable);
-            if (Button(Box(276, 20, 126, 36), "Công thức [C]", _page == Page.Recipes)) Show(Page.Recipes);
-            if (InCreative && Button(Box(410, 20, 118, 36), "Kho sáng tạo", _page == Page.Creative))
+            int nextTabX = 164;
+            if (_page == Page.CraftingTable)
+            {
+                Button(Box(nextTabX, 20, 118, 36), "Bàn 3×3", true);
+                nextTabX += 126;
+            }
+            else if (_page == Page.Furnace)
+            {
+                Button(Box(nextTabX, 20, 118, 36), "Lò nung", true);
+                nextTabX += 126;
+            }
+            if (Button(Box(nextTabX, 20, 134, 36), "Sổ công thức [C]", _page == Page.Recipes)) Show(Page.Recipes);
+            nextTabX += 142;
+            if (InCreative && Button(Box(nextTabX, 20, 118, 36), "Kho sáng tạo", _page == Page.Creative))
                 Show(Page.Creative);
             Label(Box(winW - 198, 20, 94, 36), _player.CurrentGameMode.ModeName, Mint, 15, TextAnchor.MiddleRight);
             if (Button(Box(winW - 96, 20, 72, 36), "Đóng"))
@@ -334,6 +353,11 @@ namespace Minecraft.Presentation.UI
                 HandleUnifiedSlotInput(hoveredKey, activeGrid);
                 DrawCursorStack();
             }
+            else if (_page == Page.Furnace)
+            {
+                int hoveredInv = DrawBag(null);
+                DrawFurnacePanel(hoveredInv);
+            }
             else DrawCatalog();
         }
 
@@ -348,6 +372,14 @@ namespace Minecraft.Presentation.UI
             if (_interactionController != null && _interactionController.CurrentHit.IsHit)
                 Label(new Rect(center.x - 150, center.y + 14, 300, 22),
                     _interactionController.CurrentHit.BlockPosition.ToString(), Color.white, 14, TextAnchor.MiddleCenter);
+            if (_interactionController != null && _interactionController.IsMining)
+            {
+                float progress = _interactionController.MiningProgress;
+                Rect barBg = new Rect(center.x - 46, center.y + 38, 92, 8);
+                Fill(barBg, Ink);
+                Fill(new Rect(barBg.x + 1, barBg.y + 1, (barBg.width - 2) * progress, barBg.height - 2),
+                    Color.Lerp(Mint, Gold, progress));
+            }
             string day = _dayNightCycle == null ? "" : _dayNightCycle.CurrentPhase.ToString();
             var pos = _player.Position;
             Fill(new Rect(10, 10, 380 * _scale, 54 * _scale), Ink);
@@ -809,11 +841,138 @@ namespace Minecraft.Presentation.UI
                         if (ingredients.Length > 0) ingredients += "  +  ";
                         ingredients += $"{entry.RequiredCount} {entry.ItemId}";
                     }
-                    bool ok = _craftingService.CanCraft(recipe, _player.Inventory);
-                    if (Button(r, $"{ingredients}    →    {recipe.OutputCount} {recipe.OutputItemId}", false, ok))
-                        _notice = _craftingService.TryCraft(recipe, _player.Inventory) ? "Đã chế tạo." : "Không đủ chỗ hoặc nguyên liệu.";
+                    // Sổ công thức chỉ tra cứu; chế tạo phải xếp vào lưới 2×2 (Túi đồ) hoặc Bàn chế tạo 3×3 đặt trong thế giới
+                    Button(r, $"{ingredients}    →    {recipe.OutputCount} {recipe.OutputItemId}", false, false);
                 }
             }
+        }
+
+        private void DrawFurnacePanel(int hoveredInv)
+        {
+            Fill(Box(722, 68, 1, 426), Slate);
+            Label(Box(740, 67, 220, 26), "LÒ NUNG (FURNACE)", Gold, 15, TextAnchor.MiddleLeft, true);
+
+            if (_smeltingService == null)
+            {
+                Label(Box(740, 120, 220, 40), "Chưa khởi tạo SmeltingService.", Muted, 14);
+                return;
+            }
+
+            var e = Event.current;
+            var inv = _player.Inventory;
+
+            // Click ô trong túi đồ để nạp nhanh vào Nguyên liệu nung hoặc Nhiên liệu
+            if (hoveredInv >= 0 && e.type == EventType.MouseDown && e.button == 0)
+            {
+                ItemStack slot = inv.GetSlot(hoveredInv);
+                if (!slot.IsEmpty && slot.Definition != null)
+                {
+                    if (_smeltingService.CanSmeltItem(slot.Definition.Id))
+                    {
+                        ItemStack cur = _smeltingService.InputSlot;
+                        if (cur.IsEmpty)
+                        {
+                            _smeltingService.SetInputSlot(slot);
+                            inv.SetSlot(hoveredInv, ItemStack.Empty);
+                            _notice = $"Đã cho {slot.Definition.Name} vào lò nung.";
+                        }
+                        else if (cur.Definition.Id == slot.Definition.Id)
+                        {
+                            int add = Mathf.Min(slot.Count, cur.Definition.MaxStackSize - cur.Count);
+                            if (add > 0)
+                            {
+                                _smeltingService.SetInputSlot(new ItemStack(cur.Definition, cur.Count + add));
+                                int rem = slot.Count - add;
+                                inv.SetSlot(hoveredInv, rem > 0 ? new ItemStack(slot.Definition, rem) : ItemStack.Empty);
+                            }
+                        }
+                        e.Use();
+                    }
+                    else if (_smeltingService.IsFuel(slot.Definition.Id))
+                    {
+                        ItemStack cur = _smeltingService.FuelSlot;
+                        if (cur.IsEmpty)
+                        {
+                            _smeltingService.SetFuelSlot(slot);
+                            inv.SetSlot(hoveredInv, ItemStack.Empty);
+                            _notice = $"Đã nạp nhiên liệu {slot.Definition.Name}.";
+                        }
+                        else if (cur.Definition.Id == slot.Definition.Id)
+                        {
+                            int add = Mathf.Min(slot.Count, cur.Definition.MaxStackSize - cur.Count);
+                            if (add > 0)
+                            {
+                                _smeltingService.SetFuelSlot(new ItemStack(cur.Definition, cur.Count + add));
+                                int rem = slot.Count - add;
+                                inv.SetSlot(hoveredInv, rem > 0 ? new ItemStack(slot.Definition, rem) : ItemStack.Empty);
+                            }
+                        }
+                        e.Use();
+                    }
+                    else
+                    {
+                        _notice = $"{slot.Definition.Name} không thể nung hoặc làm nhiên liệu.";
+                        e.Use();
+                    }
+                }
+            }
+
+            // Ô Nguyên liệu (Input)
+            Label(Box(740, 102, 100, 20), "NGUYÊN LIỆU", Muted, 12);
+            bool overInput = Box(744, 126, 70, 66).Contains(e.mousePosition);
+            DrawGridSlot(_smeltingService.InputSlot, 744, 126, overInput);
+            if (overInput && e.type == EventType.MouseDown && e.button == 0 && !_smeltingService.InputSlot.IsEmpty)
+            {
+                ItemStack s = _smeltingService.InputSlot;
+                int rem = inv.AddItem(s.Definition, s.Count);
+                _smeltingService.SetInputSlot(rem > 0 ? new ItemStack(s.Definition, rem) : ItemStack.Empty);
+                e.Use();
+            }
+
+            // Thanh lửa (Burn)
+            Label(Box(740, 202, 100, 18), _smeltingService.IsBurning ? "ĐANG CHÁY" : "NHIÊN LIỆU", _smeltingService.IsBurning ? Gold : Muted, 12);
+            Fill(Box(744, 224, 70, 8), Slate);
+            Fill(Box(744, 224, 70 * _smeltingService.BurnNormalized, 8), Gold);
+
+            // Ô Nhiên liệu (Fuel)
+            bool overFuel = Box(744, 240, 70, 66).Contains(e.mousePosition);
+            DrawGridSlot(_smeltingService.FuelSlot, 744, 240, overFuel);
+            if (overFuel && e.type == EventType.MouseDown && e.button == 0 && !_smeltingService.FuelSlot.IsEmpty)
+            {
+                ItemStack s = _smeltingService.FuelSlot;
+                int rem = inv.AddItem(s.Definition, s.Count);
+                _smeltingService.SetFuelSlot(rem > 0 ? new ItemStack(s.Definition, rem) : ItemStack.Empty);
+                e.Use();
+            }
+
+            // Thanh tiến độ nung -> Thành phẩm
+            Fill(Box(824, 154, 46, 10), Slate);
+            Fill(Box(824, 154, 46 * _smeltingService.CookNormalized, 10), Mint);
+            Label(Box(824, 134, 46, 20), "→", Mint, 18, TextAnchor.MiddleCenter, true);
+
+            // Ô Thành phẩm (Output)
+            Label(Box(876, 102, 90, 20), "THÀNH PHẨM", Mint, 12);
+            bool overOut = Box(880, 126, 70, 66).Contains(e.mousePosition);
+            DrawGridSlot(_smeltingService.OutputSlot, 880, 126, overOut, !_smeltingService.OutputSlot.IsEmpty);
+            if (overOut && e.type == EventType.MouseDown && e.button == 0 && !_smeltingService.OutputSlot.IsEmpty)
+            {
+                ItemStack taken = _smeltingService.TakeOutput();
+                int rem = inv.AddItem(taken.Definition, taken.Count);
+                if (rem > 0)
+                {
+                    // Nếu túi đầy, báo nhẹ (thực tế hiếm gặp)
+                    _notice = $"Túi đầy, chỉ nhận được {taken.Count - rem}/{taken.Count}.";
+                }
+                else
+                {
+                    _notice = $"Đã nhận {taken.Definition.Name} ×{taken.Count}.";
+                }
+                e.Use();
+            }
+
+            Label(Box(740, 322, 224, 100),
+                "Bấm đồ trong túi để nạp:\n• Nung: Quặng sắt/vàng,\n  Cát, Đá cuội, Gỗ, Thịt sống\n• Nhiên liệu: Than, Gỗ, Ván, Que",
+                Muted, 12, TextAnchor.UpperLeft);
         }
     }
 }

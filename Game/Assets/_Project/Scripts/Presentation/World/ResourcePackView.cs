@@ -84,7 +84,9 @@ namespace Minecraft.Presentation.World
             { ItemId.RawChicken, "chicken.png" },
             { ItemId.CookedChicken, "cooked_chicken.png" },
             { ItemId.MelonSlice, "melon_slice.png" },
-            { ItemId.Cookie, "cookie.png" }
+            { ItemId.Cookie, "cookie.png" },
+            { ItemId.ZombieSpawnEgg, "zombie_spawn_egg.png" },
+            { ItemId.CowSpawnEgg, "cow_spawn_egg.png" }
         };
 
         /// <summary>Texture2D hiện hành đã nạp từ gói tài nguyên gần nhất.</summary>
@@ -271,6 +273,8 @@ namespace Minecraft.Presentation.World
                     TryLoadAndBlitTile(atlas, 45, Path.Combine(blockDir, "white_wool.png"), tileRes, Color.white);
                     TryLoadAndBlitTile(atlas, 46, Path.Combine(blockDir, "red_wool.png"), tileRes, Color.white);
                     TryLoadAndBlitTile(atlas, 47, Path.Combine(blockDir, "blue_wool.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 48, Path.Combine(blockDir, "furnace_top.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 49, Path.Combine(blockDir, "furnace_front.png"), tileRes, Color.white);
                 }
 
                 atlas.Apply(updateMipmaps: false, makeNoLongerReadable: false);

@@ -1,5 +1,6 @@
 using System;
 using Minecraft.Domain.Contracts;
+using Minecraft.Domain.Items;
 
 namespace Minecraft.Domain.Blocks
 {
@@ -26,6 +27,7 @@ namespace Minecraft.Domain.Blocks
         private readonly int _bottomTextureIndex;
         private readonly int _sideTextureIndex;
         private readonly ToolTier _requiredToolTier;
+        private readonly ToolType _preferredTool;
 
         /// <summary>Mã định danh của khối.</summary>
         public BlockId Id => _id;
@@ -41,6 +43,9 @@ namespace Minecraft.Domain.Blocks
 
         /// <summary>Cấp độ công cụ tối thiểu cần thiết để thu hoạch được vật phẩm khi phá khối.</summary>
         public ToolTier RequiredToolTier => _requiredToolTier;
+
+        /// <summary>Chủng loại công cụ tối ưu giúp đào nhanh khối này chuẩn Minecraft 1.8 (Pickaxe, Axe, Shovel, None).</summary>
+        public ToolType PreferredTool => _preferredTool;
 
         /// <summary>
         /// Độ cứng của khối dùng để tính thời gian đào (Quy tắc R4).
@@ -73,7 +78,8 @@ namespace Minecraft.Domain.Blocks
             int topTextureIndex,
             int bottomTextureIndex,
             int sideTextureIndex,
-            ToolTier requiredToolTier = ToolTier.Hand)
+            ToolTier requiredToolTier = ToolTier.Hand,
+            ToolType preferredTool = ToolType.None)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -95,6 +101,7 @@ namespace Minecraft.Domain.Blocks
             _bottomTextureIndex = bottomTextureIndex;
             _sideTextureIndex = sideTextureIndex;
             _requiredToolTier = requiredToolTier;
+            _preferredTool = preferredTool;
         }
 
         /// <summary>

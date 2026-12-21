@@ -58,6 +58,7 @@ namespace Minecraft.Domain.Contracts
         WhiteWool = 38,
         RedWool = 39,
         BlueWool = 40,
+        Furnace = 41,
 
         // --- Dải 100..199: Nguyên liệu & Công cụ (ToolItem) ---
         /// <summary>Que gỗ dùng làm cán công cụ.</summary>
@@ -119,6 +120,10 @@ namespace Minecraft.Domain.Contracts
         DiamondAxe = 137,
         DiamondShovel = 138,
         Bow = 139,
+
+        // --- Trứng sinh quái (Spawn Eggs, v1.9.0) ---
+        ZombieSpawnEgg = 140,
+        CowSpawnEgg = 141,
 
         // --- Dải 200..299: Thức ăn (FoodItem) ---
         /// <summary>Táo rơi ra từ tán lá cây, ăn để hồi điểm đói.</summary>

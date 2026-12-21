@@ -124,6 +124,7 @@ namespace Minecraft.Domain.Items
             registry.Register(new BlockItem(ItemId.WhiteWool, "White Wool", BlockId.WhiteWool));
             registry.Register(new BlockItem(ItemId.RedWool, "Red Wool", BlockId.RedWool));
             registry.Register(new BlockItem(ItemId.BlueWool, "Blue Wool", BlockId.BlueWool));
+            registry.Register(new BlockItem(ItemId.Furnace, "Furnace", BlockId.Furnace));
 
             // 2. Đăng ký nguyên liệu và công cụ (dải ID 100..199)
             registry.Register(new MaterialItem(ItemId.Stick, "Stick", maxStackSize: 64));
@@ -168,6 +169,10 @@ namespace Minecraft.Domain.Items
             registry.Register(new ToolItem(ItemId.DiamondAxe, "Diamond Axe", ToolType.Axe, miningSpeedMultiplier: 8.0f, attackDamage: 6, tier: ToolTier.Diamond, maxDurability: 1561));
             registry.Register(new ToolItem(ItemId.DiamondShovel, "Diamond Shovel", ToolType.Shovel, miningSpeedMultiplier: 8.0f, attackDamage: 5, tier: ToolTier.Diamond, maxDurability: 1561));
             registry.Register(new ToolItem(ItemId.Bow, "Bow", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 5, tier: ToolTier.Wood, maxDurability: 384));
+
+            // Trứng sinh quái (Spawn Eggs, v1.9.0)
+            registry.Register(new MaterialItem(ItemId.ZombieSpawnEgg, "Zombie Spawn Egg", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.CowSpawnEgg, "Cow Spawn Egg", maxStackSize: 64));
 
             // 3. Đăng ký thức ăn (FoodItem: dải ID 200..299, MaxStackSize = 64)
             registry.Register(new FoodItem(ItemId.Apple, "Apple", hungerRestore: 4, healthRestore: 0));

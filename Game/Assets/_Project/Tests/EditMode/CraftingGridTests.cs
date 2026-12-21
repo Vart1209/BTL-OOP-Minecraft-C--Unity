@@ -197,5 +197,87 @@ namespace Minecraft.Domain.Tests
             Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item dBlock), Is.True);
             Assert.That(dBlock.Id, Is.EqualTo(ItemId.DiamondBlock));
         }
+
+        [Test]
+        public void Minecraft18BreakTime_MatchesWikiHardnessAndToolTiers()
+        {
+            var survival = new Minecraft.Domain.GameModes.SurvivalMode();
+            var creative = new Minecraft.Domain.GameModes.CreativeMode();
+            var woodPick = (ToolItem)_items.Get(ItemId.WoodenPickaxe);
+            var diamondPick = (ToolItem)_items.Get(ItemId.DiamondPickaxe);
+            var stone = _blocks.Get(BlockId.Stone);
+            var obsidian = _blocks.Get(BlockId.Obsidian);
+            var tnt = _blocks.Get(BlockId.Tnt);
+            var bedrock = _blocks.Get(BlockId.Bedrock);
+
+            // Đá bằng tay (không đủ tier): 1.5 * 5 / 1 = 7.5s; Cúp gỗ: 1.5 * 1.5 / 2 = 1.125s
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(stone, null, survival), Is.EqualTo(7.5f).Within(0.01f));
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(stone, woodPick, survival), Is.EqualTo(1.125f).Within(0.01f));
+
+            // Obsidian bằng tay: 50 * 5 / 1 = 250s; Cúp kim cương: 50 * 1.5 / 8 = 9.375s
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(obsidian, null, survival), Is.EqualTo(250f).Within(0.01f));
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(obsidian, diamondPick, survival), Is.EqualTo(9.375f).Within(0.01f));
+            Assert.That(ToolItem.CanHarvestBlock(obsidian, woodPick), Is.False);
+            Assert.That(ToolItem.CanHarvestBlock(obsidian, diamondPick), Is.True);
+
+            // TNT tức thì (0s), Bedrock vô cực, Creative 0s
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(tnt, null, survival), Is.EqualTo(0f));
+            Assert.That(float.IsPositiveInfinity(ToolItem.CalculateBreakTimeSeconds(bedrock, diamondPick, survival)), Is.True);
+            Assert.That(ToolItem.CalculateBreakTimeSeconds(obsidian, null, creative), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SmeltingService_SmeltsOresAndMeatAndCraftsFurnace3x3()
+        {
+            // Chế tạo Lò nung trên lưới 3×3 (8 Cobblestone bao quanh ô giữa trống)
+            var inv = new Inventory();
+            var g3 = new CraftingGrid(3);
+            for (int i = 0; i < 9; i++)
+            {
+                if (i == 4) continue;
+                g3.SetCell(i, new ItemStack(_items.Get(ItemId.Cobblestone), 1));
+            }
+            Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item furnaceItem), Is.True);
+            Assert.That(furnaceItem.Id, Is.EqualTo(ItemId.Furnace));
+
+            // Nung 2 IronOre bằng 1 Coal -> 2 IronIngot
+            var furnace = new Minecraft.Application.Survival.SmeltingService(_items, cookDurationSeconds: 2.0f);
+            furnace.SetInputSlot(new ItemStack(_items.Get(ItemId.IronOre), 2));
+            furnace.SetFuelSlot(new ItemStack(_items.Get(ItemId.Coal), 1));
+            furnace.Tick(4.1f);
+            Assert.That(furnace.InputSlot.IsEmpty, Is.True);
+            Assert.That(furnace.OutputSlot.Definition.Id, Is.EqualTo(ItemId.IronIngot));
+            Assert.That(furnace.OutputSlot.Count, Is.EqualTo(2));
+
+            ItemStack taken = furnace.TakeOutput();
+            Assert.That(taken.Count, Is.EqualTo(2));
+            Assert.That(furnace.OutputSlot.IsEmpty, Is.True);
+
+            // Nấu thịt bò sống -> thịt bò chín (vẫn còn lửa từ Coal)
+            furnace.SetInputSlot(new ItemStack(_items.Get(ItemId.RawBeef), 1));
+            furnace.Tick(2.1f);
+            Assert.That(furnace.OutputSlot.Definition.Id, Is.EqualTo(ItemId.CookedBeef));
+            Assert.That(furnace.OutputSlot.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SpawnEggs_ExistInRegistryAndSpawnMobDirectRespectsPeaceful()
+        {
+            Assert.That(_items.Contains(ItemId.ZombieSpawnEgg), Is.True);
+            Assert.That(_items.Contains(ItemId.CowSpawnEgg), Is.True);
+
+            var cycle = new Minecraft.Domain.Environment.DayNightCycle(100f);
+            var spawner = new Minecraft.Application.Survival.MobSpawnerService(new Minecraft.Domain.Entities.Mobs.MobFactory(), cycle);
+            var pos = new System.Numerics.Vector3(5f, 10f, 5f);
+
+            Assert.That(spawner.SpawnMobDirect(Minecraft.Domain.Entities.Mobs.MobType.Cow, pos), Is.Not.Null);
+            Assert.That(spawner.SpawnMobDirect(Minecraft.Domain.Entities.Mobs.MobType.Zombie, pos), Is.Not.Null);
+            Assert.That(spawner.ActiveMobs.Count, Is.EqualTo(2));
+
+            // Peaceful chặn trứng sinh Zombie nhưng vẫn sinh Cow
+            spawner.AllowHostileSpawns = false;
+            Assert.That(spawner.SpawnMobDirect(Minecraft.Domain.Entities.Mobs.MobType.Zombie, pos), Is.Null);
+            Assert.That(spawner.SpawnMobDirect(Minecraft.Domain.Entities.Mobs.MobType.Cow, pos), Is.Not.Null);
+        }
     }
 }
