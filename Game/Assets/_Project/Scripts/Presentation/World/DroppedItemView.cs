@@ -23,6 +23,8 @@ namespace Minecraft.Presentation.World
         private Transform _playerTransform;
         private ResourcePackView _resourcePackView;
         private Material _material;
+        private MeshFilter _meshFilter;
+        private Mesh _cubeMesh;
         private bool _usesAtlasTexture;
         private Rect _blockUvRect;
         private float _phaseOffset;
@@ -53,9 +55,10 @@ namespace Minecraft.Presentation.World
             transform.localScale = Vector3.one * 0.28f;
 
             // Tạo hình khối lập phương 3D thu nhỏ đại diện cho vật phẩm
-            MeshFilter mf = gameObject.AddComponent<MeshFilter>();
+            _meshFilter = gameObject.AddComponent<MeshFilter>();
             GameObject primitive = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            mf.sharedMesh = primitive.GetComponent<MeshFilter>().sharedMesh;
+            _cubeMesh = primitive.GetComponent<MeshFilter>().sharedMesh;
+            _meshFilter.sharedMesh = _cubeMesh;
             Destroy(primitive);
 
             MeshRenderer mr = gameObject.AddComponent<MeshRenderer>();
@@ -115,7 +118,8 @@ namespace Minecraft.Presentation.World
             Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(_entity.Payload.Definition.Id) : null;
             if (itemTex != null)
             {
-                transform.localScale = new Vector3(0.42f, 0.42f, 0.04f);
+                if (_meshFilter != null) _meshFilter.sharedMesh = ResourcePackView.GetSharedDoubleSidedQuadMesh();
+                transform.localScale = new Vector3(0.42f, 0.42f, 1f);
                 _material.color = Color.white;
                 _material.mainTexture = itemTex;
                 _material.mainTextureOffset = Vector2.zero;
@@ -133,6 +137,7 @@ namespace Minecraft.Presentation.World
             }
             else
             {
+                if (_meshFilter != null && _cubeMesh != null) _meshFilter.sharedMesh = _cubeMesh;
                 transform.localScale = Vector3.one * 0.28f;
                 Color itemColor = GetColorForItem(_entity.Payload.Definition);
                 _material.mainTexture = null;

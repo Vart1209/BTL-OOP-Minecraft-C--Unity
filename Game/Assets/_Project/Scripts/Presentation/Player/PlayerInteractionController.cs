@@ -48,6 +48,8 @@ namespace Minecraft.Presentation.Player
         private VoxelRaycastHit _currentHit;
         private LineRenderer _highlightLine;
         private Transform _handPivot;
+        private MeshFilter _heldItemMeshFilter;
+        private Mesh _heldCubeMesh;
         private Renderer _heldItemRenderer;
         private float _swingTimer;
 
@@ -143,6 +145,12 @@ namespace Minecraft.Presentation.Player
             if (col != null)
             {
                 Destroy(col);
+            }
+
+            _heldItemMeshFilter = itemCube.GetComponent<MeshFilter>();
+            if (_heldItemMeshFilter != null)
+            {
+                _heldCubeMesh = _heldItemMeshFilter.sharedMesh;
             }
 
             _heldItemRenderer = itemCube.GetComponent<Renderer>();
@@ -397,9 +405,12 @@ namespace Minecraft.Presentation.Player
             }
 
             ItemStack selected = _player.Inventory.GetSlot(_player.Inventory.SelectedHotbarIndex);
+            bool usingSpriteQuad = false;
+
             if (selected.IsEmpty)
             {
                 // Hiển thị cánh tay nhân vật khi ô Hotbar trống
+                SetHeldMesh(useQuad: false);
                 _heldItemRenderer.transform.localScale = new Vector3(0.16f, 0.18f, 0.42f);
                 SetHeldColor(new Color(0.88f, 0.70f, 0.56f));
             }
@@ -408,12 +419,15 @@ namespace Minecraft.Presentation.Player
                 Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(selected.Definition.Id) : null;
                 if (itemTex != null)
                 {
-                    _heldItemRenderer.transform.localScale = new Vector3(0.46f, 0.46f, 0.03f);
+                    usingSpriteQuad = true;
+                    SetHeldMesh(useQuad: true);
+                    _heldItemRenderer.transform.localScale = new Vector3(0.42f, 0.42f, 1f);
                     SetHeldItemTexture(itemTex);
                 }
                 else
                 {
                     // Hiển thị hình dáng công cụ/vũ khí thon dài
+                    SetHeldMesh(useQuad: false);
                     _heldItemRenderer.transform.localScale = new Vector3(0.10f, 0.38f, 0.12f);
                     SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
                 }
@@ -427,6 +441,7 @@ namespace Minecraft.Presentation.Player
                     _blockRegistry.TryGet(blockItem.PlaceBlockId, out BlockType blockType))
                 {
                     // Hiển thị khối 3D thu nhỏ trên tay (lấy trực tiếp texture từ Resource Pack)
+                    SetHeldMesh(useQuad: false);
                     _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
                     SetHeldAtlasTexture(_resourcePackView.ActiveAtlasTexture, ResourcePackView.GetTileUvRect(blockType.SideTextureIndex));
                 }
@@ -435,29 +450,49 @@ namespace Minecraft.Presentation.Player
                     Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(selected.Definition.Id) : null;
                     if (itemTex != null)
                     {
-                        _heldItemRenderer.transform.localScale = new Vector3(0.36f, 0.36f, 0.03f);
+                        usingSpriteQuad = true;
+                        SetHeldMesh(useQuad: true);
+                        _heldItemRenderer.transform.localScale = new Vector3(0.34f, 0.34f, 1f);
                         SetHeldItemTexture(itemTex);
                     }
                     else
                     {
+                        SetHeldMesh(useQuad: false);
                         _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
                         SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
                     }
                 }
             }
 
+            Vector3 basePos = usingSpriteQuad ? new Vector3(0.36f, -0.24f, 0.65f) : new Vector3(0.46f, -0.36f, 0.65f);
+            Quaternion baseRot = usingSpriteQuad ? Quaternion.Euler(4f, -18f, 0f) : Quaternion.Euler(15f, -35f, 10f);
+
             if (_swingTimer > 0f)
             {
                 _swingTimer -= Time.deltaTime;
                 float phase = Mathf.Sin((_swingTimer / 0.22f) * Mathf.PI);
-                _handPivot.localRotation = Quaternion.Euler(15f + phase * 48f, -35f - phase * 25f, 10f);
-                _handPivot.localPosition = new Vector3(0.46f - phase * 0.08f, -0.36f + phase * 0.06f, 0.65f + phase * 0.08f);
+                _handPivot.localRotation = baseRot * Quaternion.Euler(phase * 48f, -phase * 25f, 0f);
+                _handPivot.localPosition = basePos + new Vector3(-phase * 0.08f, phase * 0.06f, phase * 0.08f);
             }
             else
             {
                 float idleBob = Mathf.Sin(Time.time * 2.5f) * 0.012f;
-                _handPivot.localRotation = Quaternion.Euler(15f, -35f, 10f);
-                _handPivot.localPosition = new Vector3(0.46f, -0.36f + idleBob, 0.65f);
+                _handPivot.localRotation = baseRot;
+                _handPivot.localPosition = basePos + new Vector3(0f, idleBob, 0f);
+            }
+        }
+
+        private void SetHeldMesh(bool useQuad)
+        {
+            if (_heldItemMeshFilter == null)
+            {
+                return;
+            }
+
+            Mesh target = useQuad ? ResourcePackView.GetSharedDoubleSidedQuadMesh() : _heldCubeMesh;
+            if (target != null && _heldItemMeshFilter.sharedMesh != target)
+            {
+                _heldItemMeshFilter.sharedMesh = target;
             }
         }
 

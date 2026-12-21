@@ -68,6 +68,38 @@ namespace Minecraft.Presentation.World
             return new Rect(tileX * inv, (AtlasGridSize - 1 - tileY) * inv, inv, inv);
         }
 
+        private static Mesh _sharedDoubleSidedQuad;
+
+        /// <summary>
+        /// Mesh mặt phẳng 2 chiều (double-sided quad) dùng chung cho các vật phẩm 2D (kiếm, cúp, rìu, táo, thịt, thỏi...)
+        /// để tránh lỗi kéo dãn texture ở cạnh bên của Cube khi làm mỏng.
+        /// </summary>
+        public static Mesh GetSharedDoubleSidedQuadMesh()
+        {
+            if (_sharedDoubleSidedQuad != null)
+            {
+                return _sharedDoubleSidedQuad;
+            }
+
+            var mesh = new Mesh { name = "SharedDoubleSidedItemQuad" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+                new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f),
+                new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, -0.5f, 0f),
+                new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f)
+            };
+            mesh.uv = new[]
+            {
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f)
+            };
+            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2, 4, 6, 5, 4, 7, 6 };
+            mesh.RecalculateNormals();
+            _sharedDoubleSidedQuad = mesh;
+            return _sharedDoubleSidedQuad;
+        }
+
         /// <summary>
         /// Khởi tạo và đăng ký lắng nghe dịch vụ đổi gói tài nguyên từ <c>GameBootstrap</c>.
         /// </summary>

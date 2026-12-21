@@ -5,6 +5,25 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.5.1] - 2026-12-22 02:36 (+07:00) — Sửa lỗi vật phẩm 2D (kiếm, táo, dụng cụ, thỏi sắt) bị kéo dãn/cắt mép khi cầm tay và rơi
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Presentation (Shared)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Bổ sung `GetSharedDoubleSidedQuadMesh()` dùng chung (mesh 2 mặt sạch UV `0..1`, không có mặt cạnh bên).
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Chuyển đổi `MeshFilter` giữa `Cube` (khối 3D / tay không) và `DoubleSidedQuad` (vật phẩm 2D: kiếm, cúp, rìu, táo, thịt, que, thỏi sắt) và căn lại góc/vị trí cầm (`0.36, -0.24, 0.65`) để hiển thị trọn vẹn trong khung hình, hết hẳn vệt nâu kéo chéo và cắt cạnh phải.
+  - `Game/Assets/_Project/Scripts/Presentation/World/DroppedItemView.cs` — Vật phẩm rơi 2D chuyển sang dùng `DoubleSidedQuad` để khi xoay 360° không bị vệt kéo dãn cạnh bên.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **99/99 Passed, 0 Failed (187 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Tái sử dụng 1 instance mesh `SharedDoubleSidedItemQuad` duy nhất (Flyweight-style) qua `ResourcePackView.GetSharedDoubleSidedQuadMesh()` cho mọi vật phẩm 2D cầm tay và rơi trên đất, tránh cấp phát mesh trùng lặp và loại bỏ hoàn toàn lỗi UV mặt cạnh của `Cube`.
+
+---
+
 ## [v1.5.0] - 2026-12-22 02:34 (+07:00) — Cài nguyên bản gói `HyperRealistic` (đủ 23/23 khối & 11/11 vật phẩm) làm mặc định và nạp texture thật cho kiếm/công cụ/thức ăn
 - **Loại cập nhật:** Minor
 - **Phân hệ:** Shared/Setup & Presentation
