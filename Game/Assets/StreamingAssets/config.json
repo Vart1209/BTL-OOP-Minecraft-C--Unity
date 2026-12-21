@@ -13,10 +13,11 @@
     "jumpForce": 6.0
   },
   "resourcePack": {
-    "activePack": "OptimumRealism_64x",
+    "activePack": "HyperRealistic",
     "availablePacks": [
       "default",
-      "OptimumRealism_64x"
+      "OptimumRealism_64x",
+      "HyperRealistic"
     ],
     "tileSize": 64
   }

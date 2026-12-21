@@ -78,6 +78,11 @@ namespace Minecraft.Presentation.World
                 ApplyAtlasTexture(_resourcePackView.ActiveAtlasTexture);
                 _resourcePackView.AtlasTextureChanged += OnAtlasTextureChanged;
             }
+            else if (_resourcePackView != null)
+            {
+                ApplyItemOrFallbackAppearance();
+                _resourcePackView.AtlasTextureChanged += OnAtlasTextureChanged;
+            }
             else
             {
                 Color itemColor = GetColorForItem(_entity.Payload.Definition);
@@ -93,6 +98,49 @@ namespace Minecraft.Presentation.World
             if (_usesAtlasTexture)
             {
                 ApplyAtlasTexture(atlas);
+            }
+            else
+            {
+                ApplyItemOrFallbackAppearance();
+            }
+        }
+
+        private void ApplyItemOrFallbackAppearance()
+        {
+            if (_material == null || _entity == null)
+            {
+                return;
+            }
+
+            Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(_entity.Payload.Definition.Id) : null;
+            if (itemTex != null)
+            {
+                transform.localScale = new Vector3(0.42f, 0.42f, 0.04f);
+                _material.color = Color.white;
+                _material.mainTexture = itemTex;
+                _material.mainTextureOffset = Vector2.zero;
+                _material.mainTextureScale = Vector2.one;
+                if (_material.HasProperty("_BaseColor")) _material.SetColor("_BaseColor", Color.white);
+                if (_material.HasProperty("_BaseMap"))
+                {
+                    _material.SetTexture("_BaseMap", itemTex);
+                    _material.SetTextureOffset("_BaseMap", Vector2.zero);
+                    _material.SetTextureScale("_BaseMap", Vector2.one);
+                }
+                if (_material.HasProperty("_AlphaClip")) _material.SetFloat("_AlphaClip", 1f);
+                if (_material.HasProperty("_Cutoff")) _material.SetFloat("_Cutoff", 0.4f);
+                _material.EnableKeyword("_ALPHATEST_ON");
+            }
+            else
+            {
+                transform.localScale = Vector3.one * 0.28f;
+                Color itemColor = GetColorForItem(_entity.Payload.Definition);
+                _material.mainTexture = null;
+                _material.color = itemColor;
+                if (_material.HasProperty("_BaseMap")) _material.SetTexture("_BaseMap", null);
+                if (_material.HasProperty("_BaseColor")) _material.SetColor("_BaseColor", itemColor);
+                if (_material.HasProperty("_AlphaClip")) _material.SetFloat("_AlphaClip", 0f);
+                _material.DisableKeyword("_ALPHATEST_ON");
             }
         }
 

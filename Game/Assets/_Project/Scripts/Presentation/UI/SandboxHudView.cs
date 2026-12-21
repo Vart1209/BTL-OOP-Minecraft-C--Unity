@@ -383,15 +383,24 @@ namespace Minecraft.Presentation.UI
 
         private void DrawItemIcon(Rect rect, Item item)
         {
-            if (item is BlockItem blockItem &&
-                _resourcePackView != null &&
-                _resourcePackView.ActiveAtlasTexture != null &&
-                _blockRegistry != null &&
-                _blockRegistry.TryGet(blockItem.PlaceBlockId, out Minecraft.Domain.Blocks.BlockType blockType))
+            if (_resourcePackView != null)
             {
-                Rect uv = ResourcePackView.GetTileUvRect(blockType.SideTextureIndex);
-                GUI.DrawTextureWithTexCoords(rect, _resourcePackView.ActiveAtlasTexture, uv);
-                return;
+                if (item is BlockItem blockItem &&
+                    _resourcePackView.ActiveAtlasTexture != null &&
+                    _blockRegistry != null &&
+                    _blockRegistry.TryGet(blockItem.PlaceBlockId, out Minecraft.Domain.Blocks.BlockType blockType))
+                {
+                    Rect uv = ResourcePackView.GetTileUvRect(blockType.SideTextureIndex);
+                    GUI.DrawTextureWithTexCoords(rect, _resourcePackView.ActiveAtlasTexture, uv);
+                    return;
+                }
+
+                Texture2D itemTex = _resourcePackView.GetItemTexture(item.Id);
+                if (itemTex != null)
+                {
+                    GUI.DrawTexture(rect, itemTex, ScaleMode.ScaleToFit, alphaBlend: true);
+                    return;
+                }
             }
 
             GUI.DrawTexture(rect, _icons.For(item));

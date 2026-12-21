@@ -147,7 +147,11 @@ namespace Minecraft.Infrastructure.ResourcePacks
                 }
 
                 // Xác định độ phân giải dựa trên tên gói hoặc mặc định
-                int tileResolution = trimmedPackId.IndexOf("64x", StringComparison.OrdinalIgnoreCase) >= 0 ? 64 : 16;
+                int tileResolution =
+                    trimmedPackId.IndexOf("64x", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    trimmedPackId.IndexOf("HyperRealistic", StringComparison.OrdinalIgnoreCase) >= 0
+                        ? 64
+                        : 16;
 
                 // Kiểm tra các file ảnh khối trong assets/minecraft/textures/block/
                 var texturePaths = BuiltInAtlasProvider.CreateDefaultBlockTextureMap();

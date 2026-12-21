@@ -5,6 +5,29 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.5.0] - 2026-12-22 02:34 (+07:00) — Cài nguyên bản gói `HyperRealistic` (đủ 23/23 khối & 11/11 vật phẩm) làm mặc định và nạp texture thật cho kiếm/công cụ/thức ăn
+- **Loại cập nhật:** Minor
+- **Phân hệ:** Shared/Setup & Presentation
+- **Thêm mới (Added):**
+  - `Game/Assets/StreamingAssets/ResourcePacks/HyperRealistic/` — Giữ nguyên toàn bộ gói `Hyper-Realistic-Blocks-26.4.1` (159 MB, đầy đủ 1.322 ảnh `block/` 256×256 và 836 ảnh `item/` 128×128) để sẵn sàng mở rộng thêm block mới.
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/StreamingAssets/config.json` — Chuyển `activePack` mặc định sang `"HyperRealistic"` và thêm vào `availablePacks`.
+  - `Game/Assets/_Project/Scripts/Infrastructure/ResourcePacks/FolderResourcePackProvider.cs` — Nhận diện gói `HyperRealistic` với độ phân giải Atlas `64x` sắc nét (không bị hạ xuống `16x`).
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Nạp thêm toàn bộ 11 ảnh từ `assets/minecraft/textures/item/` (`stick`, `wooden_pickaxe`, `stone_pickaxe`, `iron_pickaxe`, `diamond_pickaxe`, `wooden_sword`, `wooden_axe`, `iron_ingot`, `apple`, `beef`, `cooked_beef`) qua `GetItemTexture(ItemId)`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — `DrawItemIcon` hiển thị ảnh thật của vũ khí, công cụ, thức ăn, que, thỏi sắt từ gói hiện hành (tự fallback về `InventoryIcons` khi chuyển sang gói không có `item/`).
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Vật phẩm cầm tay (kiếm/cúp/rìu/táo/thịt/que/sắt) dùng ảnh PNG thật kèm cắt alpha (`_ALPHATEST_ON`) dạng mỏng sắc nét.
+  - `Game/Assets/_Project/Scripts/Presentation/World/DroppedItemView.cs` — Vật phẩm rơi 3D dùng ảnh PNG thật kèm cắt alpha và tự cập nhật khi bấm `F2`.
+  - `Game/Assets/_Project/Scripts/Presentation/Bootstrap/GameBootstrap.cs` — Fallback `initialPackId` sang `"HyperRealistic"` và phím **`F2`** xoay vòng `HyperRealistic → OptimumRealism_64x → default`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **99/99 Passed, 0 Failed (195 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Strategy + Observer Pattern & Fallback an toàn:** Cùng 1 giao diện `ITextureAtlasProvider`, game tự đổi giữa 3 gói (`HyperRealistic`, `OptimumRealism_64x`, `default`) qua `F2`; thiếu thư mục `textures/item/` ở gói cũ thì tự fallback về `InventoryIcons` mà không phát sinh lỗi.
+
+---
+
 ## [v1.4.3] - 2026-12-22 02:12 (+07:00) — Áp dụng texture khối từ Resource Pack hiện hành lên Hotbar, Túi đồ, Bàn chế tạo, tay cầm và vật phẩm rơi
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Shared/Setup & Presentation

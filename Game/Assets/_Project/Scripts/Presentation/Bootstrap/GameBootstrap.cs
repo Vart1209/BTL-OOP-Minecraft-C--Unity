@@ -126,7 +126,7 @@ namespace Minecraft.Presentation.Bootstrap
             ITextureAtlasProvider folderProvider = new FolderResourcePackProvider(resourcePacksRoot, fallbackProvider);
             string initialPackId = config.ResourcePack != null && !string.IsNullOrWhiteSpace(config.ResourcePack.ActivePack)
                 ? config.ResourcePack.ActivePack
-                : "OptimumRealism_64x";
+                : "HyperRealistic";
             _resourcePackService = new ResourcePackService(folderProvider, initialPackId);
 
             // 6. Đăng ký lắng nghe sự kiện tử vong để rơi đồ ở chế độ Survival và hồi sinh (Quy tắc R9)
@@ -464,16 +464,26 @@ namespace Minecraft.Presentation.Bootstrap
                 Debug.Log($"[GameMode] Đã chuyển sang: {_player.CurrentGameMode.ModeName}");
             }
 
-            // F2: Đổi nhanh Resource Pack giữa default (16x) và OptimumRealism_64x (Strategy + Observer Pattern demo)
+            // F2: Đổi nhanh Resource Pack giữa HyperRealistic -> OptimumRealism_64x -> default (Strategy + Observer Pattern demo)
             if (Input.GetKeyDown(KeyCode.F2) && _resourcePackService != null)
             {
                 string currentId = _resourcePackService.CurrentPack != null
                     ? _resourcePackService.CurrentPack.PackId
                     : BuiltInAtlasProvider.DefaultPackId;
 
-                string nextPackId = string.Equals(currentId, "OptimumRealism_64x", System.StringComparison.OrdinalIgnoreCase)
-                    ? BuiltInAtlasProvider.DefaultPackId
-                    : "OptimumRealism_64x";
+                string nextPackId;
+                if (string.Equals(currentId, "HyperRealistic", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    nextPackId = "OptimumRealism_64x";
+                }
+                else if (string.Equals(currentId, "OptimumRealism_64x", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    nextPackId = BuiltInAtlasProvider.DefaultPackId;
+                }
+                else
+                {
+                    nextPackId = "HyperRealistic";
+                }
 
                 bool switched = _resourcePackService.SwitchPack(nextPackId);
                 Debug.Log(switched

@@ -405,25 +405,44 @@ namespace Minecraft.Presentation.Player
             }
             else if (selected.Definition is ToolItem)
             {
-                // Hiển thị hình dáng công cụ/vũ khí thon dài
-                _heldItemRenderer.transform.localScale = new Vector3(0.10f, 0.38f, 0.12f);
-                SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(selected.Definition.Id) : null;
+                if (itemTex != null)
+                {
+                    _heldItemRenderer.transform.localScale = new Vector3(0.46f, 0.46f, 0.03f);
+                    SetHeldItemTexture(itemTex);
+                }
+                else
+                {
+                    // Hiển thị hình dáng công cụ/vũ khí thon dài
+                    _heldItemRenderer.transform.localScale = new Vector3(0.10f, 0.38f, 0.12f);
+                    SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                }
             }
             else
             {
-                // Hiển thị khối 3D thu nhỏ trên tay (lấy trực tiếp texture từ Resource Pack nếu là BlockItem)
-                _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
                 if (selected.Definition is BlockItem blockItem &&
                     _resourcePackView != null &&
                     _resourcePackView.ActiveAtlasTexture != null &&
                     _blockRegistry != null &&
                     _blockRegistry.TryGet(blockItem.PlaceBlockId, out BlockType blockType))
                 {
+                    // Hiển thị khối 3D thu nhỏ trên tay (lấy trực tiếp texture từ Resource Pack)
+                    _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
                     SetHeldAtlasTexture(_resourcePackView.ActiveAtlasTexture, ResourcePackView.GetTileUvRect(blockType.SideTextureIndex));
                 }
                 else
                 {
-                    SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                    Texture2D itemTex = _resourcePackView != null ? _resourcePackView.GetItemTexture(selected.Definition.Id) : null;
+                    if (itemTex != null)
+                    {
+                        _heldItemRenderer.transform.localScale = new Vector3(0.36f, 0.36f, 0.03f);
+                        SetHeldItemTexture(itemTex);
+                    }
+                    else
+                    {
+                        _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
+                        SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                    }
                 }
             }
 
@@ -461,6 +480,8 @@ namespace Minecraft.Presentation.Player
                 {
                     mat.SetColor("_BaseColor", c);
                 }
+                if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+                mat.DisableKeyword("_ALPHATEST_ON");
             }
         }
 
@@ -483,6 +504,33 @@ namespace Minecraft.Presentation.Player
                     mat.SetTextureOffset("_BaseMap", uv.position);
                     mat.SetTextureScale("_BaseMap", uv.size);
                 }
+                if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+                mat.DisableKeyword("_ALPHATEST_ON");
+            }
+        }
+
+        private void SetHeldItemTexture(Texture2D tex)
+        {
+            if (_heldItemRenderer != null && _heldItemRenderer.sharedMaterial != null && tex != null)
+            {
+                Material mat = _heldItemRenderer.sharedMaterial;
+                mat.color = Color.white;
+                mat.mainTexture = tex;
+                mat.mainTextureOffset = Vector2.zero;
+                mat.mainTextureScale = Vector2.one;
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    mat.SetColor("_BaseColor", Color.white);
+                }
+                if (mat.HasProperty("_BaseMap"))
+                {
+                    mat.SetTexture("_BaseMap", tex);
+                    mat.SetTextureOffset("_BaseMap", Vector2.zero);
+                    mat.SetTextureScale("_BaseMap", Vector2.one);
+                }
+                if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 1f);
+                if (mat.HasProperty("_Cutoff")) mat.SetFloat("_Cutoff", 0.4f);
+                mat.EnableKeyword("_ALPHATEST_ON");
             }
         }
 

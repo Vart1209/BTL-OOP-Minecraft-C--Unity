@@ -27,9 +27,31 @@ namespace Minecraft.Presentation.World
 
         private ResourcePackService _resourcePackService;
         private Texture2D _activeAtlasTexture;
+        private readonly Dictionary<ItemId, Texture2D> _itemTextures = new Dictionary<ItemId, Texture2D>();
+
+        private static readonly IReadOnlyDictionary<ItemId, string> ItemFileNames = new Dictionary<ItemId, string>
+        {
+            { ItemId.Stick, "stick.png" },
+            { ItemId.WoodenPickaxe, "wooden_pickaxe.png" },
+            { ItemId.StonePickaxe, "stone_pickaxe.png" },
+            { ItemId.IronPickaxe, "iron_pickaxe.png" },
+            { ItemId.DiamondPickaxe, "diamond_pickaxe.png" },
+            { ItemId.WoodenSword, "wooden_sword.png" },
+            { ItemId.WoodenAxe, "wooden_axe.png" },
+            { ItemId.IronIngot, "iron_ingot.png" },
+            { ItemId.Apple, "apple.png" },
+            { ItemId.RawBeef, "beef.png" },
+            { ItemId.CookedBeef, "cooked_beef.png" }
+        };
 
         /// <summary>Texture2D hiện hành đã nạp từ gói tài nguyên gần nhất.</summary>
         public Texture2D ActiveAtlasTexture => _activeAtlasTexture;
+
+        /// <summary>Lấy texture 2D thật của vật phẩm rời từ thư mục <c>textures/item/</c> của gói hiện hành (nếu có).</summary>
+        public Texture2D GetItemTexture(ItemId itemId)
+        {
+            return _itemTextures.TryGetValue(itemId, out Texture2D tex) ? tex : null;
+        }
 
         /// <summary>Sự kiện phát ra mỗi khi Atlas Texture được dựng lại (ví dụ khi đổi Resource Pack bằng F2).</summary>
         public event Action<Texture2D> AtlasTextureChanged;
@@ -87,6 +109,8 @@ namespace Minecraft.Presentation.World
                 Destroy(_activeAtlasTexture);
                 _activeAtlasTexture = null;
             }
+
+            ClearItemTextures();
         }
 
         private void OnResourcePackChanged(ResourcePackManifest manifest)
@@ -158,11 +182,82 @@ namespace Minecraft.Presentation.World
 
                 _activeAtlasTexture = atlas;
                 ApplyTextureToWorldMaterial(_activeAtlasTexture);
+                ReloadItemTextures(manifest);
                 AtlasTextureChanged?.Invoke(_activeAtlasTexture);
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[ResourcePackView] Không thể nạp texture từ gói '{manifest.PackId}': {ex.Message}");
+            }
+        }
+
+        private void ClearItemTextures()
+        {
+            foreach (Texture2D tex in _itemTextures.Values)
+            {
+                if (tex != null)
+                {
+                    Destroy(tex);
+                }
+            }
+
+            _itemTextures.Clear();
+        }
+
+        private void ReloadItemTextures(ResourcePackManifest manifest)
+        {
+            ClearItemTextures();
+
+            if (manifest == null || string.IsNullOrWhiteSpace(manifest.PackId))
+            {
+                return;
+            }
+
+            string itemDir = Path.Combine(
+                UnityEngine.Application.streamingAssetsPath,
+                "ResourcePacks",
+                manifest.PackId,
+                "assets",
+                "minecraft",
+                "textures",
+                "item");
+
+            if (!Directory.Exists(itemDir))
+            {
+                return;
+            }
+
+            foreach (var kvp in ItemFileNames)
+            {
+                string filePath = Path.Combine(itemDir, kvp.Value);
+                if (!File.Exists(filePath))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    byte[] rawBytes = File.ReadAllBytes(filePath);
+                    Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false)
+                    {
+                        filterMode = FilterMode.Point,
+                        wrapMode = TextureWrapMode.Clamp,
+                        name = $"Item_{manifest.PackId}_{kvp.Key}"
+                    };
+
+                    if (ImageConversion.LoadImage(tex, rawBytes))
+                    {
+                        _itemTextures[kvp.Key] = tex;
+                    }
+                    else
+                    {
+                        Destroy(tex);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Bỏ qua nếu 1 file ảnh lỗi để fallback sang InventoryIcons
+                }
             }
         }
 
