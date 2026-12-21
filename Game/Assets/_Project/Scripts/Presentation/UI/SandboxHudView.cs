@@ -9,6 +9,7 @@ using Minecraft.Domain.Entities;
 using Minecraft.Domain.Environment;
 using Minecraft.Domain.Items;
 using Minecraft.Presentation.Player;
+using Minecraft.Presentation.World;
 
 namespace Minecraft.Presentation.UI
 {
@@ -24,6 +25,7 @@ namespace Minecraft.Presentation.UI
         private DayNightCycle _dayNightCycle;
         private PlayerInteractionController _interactionController;
         private FirstPersonPlayerController _fpsController;
+        private ResourcePackView _resourcePackView;
 
         private int _currentHealth;
         private int _maxHealth = 20;
@@ -77,7 +79,8 @@ namespace Minecraft.Presentation.UI
             ItemRegistry itemRegistry = null,
             DayNightCycle dayNightCycle = null,
             PlayerInteractionController interactionController = null,
-            FirstPersonPlayerController fpsController = null)
+            FirstPersonPlayerController fpsController = null,
+            ResourcePackView resourcePackView = null)
         {
             _player = player ?? throw new ArgumentNullException(nameof(player));
             _recipeBook = recipeBook ?? throw new ArgumentNullException(nameof(recipeBook));
@@ -87,6 +90,7 @@ namespace Minecraft.Presentation.UI
             _dayNightCycle = dayNightCycle;
             _interactionController = interactionController;
             _fpsController = fpsController;
+            _resourcePackView = resourcePackView;
 
             _currentHealth = _player.Health.Current;
             _maxHealth = _player.Health.Max;
@@ -330,7 +334,7 @@ namespace Minecraft.Presentation.UI
             if (i < 9) Label(Box(x + 6, y + 3, 17, 16), (i + 1).ToString(), Muted, 13);
             if (s.IsEmpty) return;
             if (Event.current.type == EventType.Repaint)
-                GUI.DrawTexture(Box(x + 15, y + 8, 40, 40), _icons.For(s.Definition));
+                DrawItemIcon(Box(x + 15, y + 8, 40, 40), s.Definition);
             if (s.Definition.MaxStackSize > 1)
                 Label(Box(x + 5, y + 43, 58, 19), s.Count.ToString(), Color.white, 16, TextAnchor.MiddleRight, true);
             if (s.MaxDurability <= 0) return;
@@ -372,9 +376,25 @@ namespace Minecraft.Presentation.UI
             Fill(Box(x + 2, y + 2, 66, 62), s.IsEmpty ? new Color32(25, 40, 55, 255) : Slate);
             if (s.IsEmpty) return;
             if (Event.current.type == EventType.Repaint)
-                GUI.DrawTexture(Box(x + 15, y + 8, 40, 40), _icons.For(s.Definition));
+                DrawItemIcon(Box(x + 15, y + 8, 40, 40), s.Definition);
             if (s.Definition.MaxStackSize > 1)
                 Label(Box(x + 5, y + 43, 58, 19), s.Count.ToString(), Color.white, 16, TextAnchor.MiddleRight, true);
+        }
+
+        private void DrawItemIcon(Rect rect, Item item)
+        {
+            if (item is BlockItem blockItem &&
+                _resourcePackView != null &&
+                _resourcePackView.ActiveAtlasTexture != null &&
+                _blockRegistry != null &&
+                _blockRegistry.TryGet(blockItem.PlaceBlockId, out Minecraft.Domain.Blocks.BlockType blockType))
+            {
+                Rect uv = ResourcePackView.GetTileUvRect(blockType.SideTextureIndex);
+                GUI.DrawTextureWithTexCoords(rect, _resourcePackView.ActiveAtlasTexture, uv);
+                return;
+            }
+
+            GUI.DrawTexture(rect, _icons.For(item));
         }
 
         private void DrawCursorStack()
@@ -383,7 +403,7 @@ namespace Minecraft.Presentation.UI
             Vector2 m = Event.current.mousePosition;
             float size = 40 * _scale;
             Rect r = new Rect(m.x - size * 0.5f, m.y - size * 0.5f, size, size);
-            GUI.DrawTexture(r, _icons.For(_cursor.Definition));
+            DrawItemIcon(r, _cursor.Definition);
             if (_cursor.Definition.MaxStackSize > 1 && _cursor.Count > 1)
             {
                 if (_text == null)

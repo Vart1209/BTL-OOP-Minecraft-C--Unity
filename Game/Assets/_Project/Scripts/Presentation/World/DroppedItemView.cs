@@ -21,6 +21,10 @@ namespace Minecraft.Presentation.World
     {
         private DroppedItemEntity _entity;
         private Transform _playerTransform;
+        private ResourcePackView _resourcePackView;
+        private Material _material;
+        private bool _usesAtlasTexture;
+        private Rect _blockUvRect;
         private float _phaseOffset;
         private float _flySpeed = 3.5f;
 
@@ -32,10 +36,17 @@ namespace Minecraft.Presentation.World
         /// </summary>
         /// <param name="entity">Thực thể vật phẩm rơi từ Domain.</param>
         /// <param name="playerTransform">Transform của người chơi để tính cự ly lực hút nam châm.</param>
-        public void Initialize(DroppedItemEntity entity, Transform playerTransform)
+        /// <param name="blockRegistry">Sổ đăng ký khối để tra chỉ số texture (tùy chọn).</param>
+        /// <param name="resourcePackView">View quản lý atlas Resource Pack hiện hành (tùy chọn).</param>
+        public void Initialize(
+            DroppedItemEntity entity,
+            Transform playerTransform,
+            Minecraft.Domain.Blocks.BlockRegistry blockRegistry = null,
+            ResourcePackView resourcePackView = null)
         {
             _entity = entity ?? throw new ArgumentNullException(nameof(entity));
             _playerTransform = playerTransform;
+            _resourcePackView = resourcePackView;
             _phaseOffset = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
 
             transform.position = new Vector3(_entity.Position.X, _entity.Position.Y + 0.15f, _entity.Position.Z);
@@ -49,18 +60,68 @@ namespace Minecraft.Presentation.World
 
             MeshRenderer mr = gameObject.AddComponent<MeshRenderer>();
             Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            Material mat = new Material(shader)
+            _material = new Material(shader)
             {
                 name = $"DroppedItem_{_entity.Payload.Definition.Name}"
             };
 
-            Color itemColor = GetColorForItem(_entity.Payload.Definition);
-            mat.color = itemColor;
-            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", itemColor);
-            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0f);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0f);
+            if (_material.HasProperty("_Glossiness")) _material.SetFloat("_Glossiness", 0f);
+            if (_material.HasProperty("_Smoothness")) _material.SetFloat("_Smoothness", 0f);
 
-            mr.sharedMaterial = mat;
+            if (_entity.Payload.Definition is BlockItem blockItem &&
+                blockRegistry != null &&
+                _resourcePackView != null &&
+                blockRegistry.TryGet(blockItem.PlaceBlockId, out Minecraft.Domain.Blocks.BlockType blockType))
+            {
+                _usesAtlasTexture = true;
+                _blockUvRect = ResourcePackView.GetTileUvRect(blockType.SideTextureIndex);
+                ApplyAtlasTexture(_resourcePackView.ActiveAtlasTexture);
+                _resourcePackView.AtlasTextureChanged += OnAtlasTextureChanged;
+            }
+            else
+            {
+                Color itemColor = GetColorForItem(_entity.Payload.Definition);
+                _material.color = itemColor;
+                if (_material.HasProperty("_BaseColor")) _material.SetColor("_BaseColor", itemColor);
+            }
+
+            mr.sharedMaterial = _material;
+        }
+
+        private void OnAtlasTextureChanged(Texture2D atlas)
+        {
+            if (_usesAtlasTexture)
+            {
+                ApplyAtlasTexture(atlas);
+            }
+        }
+
+        private void ApplyAtlasTexture(Texture2D atlas)
+        {
+            if (_material == null || atlas == null)
+            {
+                return;
+            }
+
+            _material.color = Color.white;
+            _material.mainTexture = atlas;
+            _material.mainTextureOffset = _blockUvRect.position;
+            _material.mainTextureScale = _blockUvRect.size;
+            if (_material.HasProperty("_BaseColor")) _material.SetColor("_BaseColor", Color.white);
+            if (_material.HasProperty("_BaseMap"))
+            {
+                _material.SetTexture("_BaseMap", atlas);
+                _material.SetTextureOffset("_BaseMap", _blockUvRect.position);
+                _material.SetTextureScale("_BaseMap", _blockUvRect.size);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_resourcePackView != null)
+            {
+                _resourcePackView.AtlasTextureChanged -= OnAtlasTextureChanged;
+            }
         }
 
         private void Update()

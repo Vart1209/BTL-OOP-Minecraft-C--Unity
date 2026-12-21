@@ -5,6 +5,27 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.4.3] - 2026-12-22 02:12 (+07:00) — Áp dụng texture khối từ Resource Pack hiện hành lên Hotbar, Túi đồ, Bàn chế tạo, tay cầm và vật phẩm rơi
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup & Presentation
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Bổ sung `AtlasTextureChanged` event và `GetTileUvRect(int tileIndex)` dùng chung cho mọi View khi cắt ô tile chuẩn hóa (0..1) từ Atlas 16×16.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Bổ sung `DrawItemIcon(Rect, Item)` vẽ icon **khối** bằng `GUI.DrawTextureWithTexCoords` trực tiếp từ Atlas của Resource Pack đang chọn (`OptimumRealism_64x` / `default`); item rời (công cụ, táo, thịt, thỏi sắt...) fallback về `InventoryIcons`.
+  - `Game/Assets/_Project/Scripts/Presentation/World/DroppedItemView.cs` — Khối rơi 3D dùng texture thật từ Atlas và lắng nghe `AtlasTextureChanged` để tự cập nhật ngay khi nhấn `F2` đổi Resource Pack.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Khối cầm trên tay phải dùng texture thật từ Atlas (tự reset khi chuyển sang tay không / công cụ / thức ăn).
+  - `Game/Assets/_Project/Scripts/Presentation/Bootstrap/GameBootstrap.cs` — Tiêm `_blockRegistry` và `_resourcePackView` vào `SandboxHudView`, `PlayerInteractionController`, `DroppedItemView`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **99/99 Passed, 0 Failed**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Observer Pattern + Single Source of Truth:** Toàn bộ địa hình, UI (Hotbar/Túi/Chế tạo), tay cầm và vật phẩm rơi đều dùng chung duy nhất `ActiveAtlasTexture` và ánh xạ `SideTextureIndex` từ `BlockRegistry`. Đổi gói bằng `F2` tự đồng bộ mọi bề mặt mà không tạo thêm bản sao `Texture2D`.
+
+---
+
 ## [v1.4.2] - 2026-12-22 02:02 (+07:00) — Sửa lỗi vòng lặp chết liên hoàn (nhấp nháy Hotbar) & lỗi đánh Zombie không trừ máu
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Survival (B) & Presentation (Shared)

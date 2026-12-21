@@ -185,7 +185,7 @@ namespace Minecraft.Presentation.Bootstrap
 
             if (_interactionController != null)
             {
-                _interactionController.Initialize(_player, _raycaster, _blockInteractionService, _survivalService, _combatService, _itemRegistry, _particleEmitter, _world, _deathDropService);
+                _interactionController.Initialize(_player, _raycaster, _blockInteractionService, _survivalService, _combatService, _itemRegistry, _particleEmitter, _world, _deathDropService, _blockRegistry, _resourcePackView);
                 _interactionController.CraftingTableOpened += () =>
                 {
                     if (_hudView != null) _hudView.OpenCrafting();
@@ -194,7 +194,7 @@ namespace Minecraft.Presentation.Bootstrap
 
             if (_hudView != null)
             {
-                _hudView.Initialize(_player, _recipeBook, _craftingService, _blockRegistry, _itemRegistry, _dayNightCycle, _interactionController, _playerController);
+                _hudView.Initialize(_player, _recipeBook, _craftingService, _blockRegistry, _itemRegistry, _dayNightCycle, _interactionController, _playerController, _resourcePackView);
             }
 
             if (_dayNightView != null)
@@ -321,7 +321,7 @@ namespace Minecraft.Presentation.Bootstrap
                     dropObj.transform.SetParent(transform, true);
                     DroppedItemView view = dropObj.AddComponent<DroppedItemView>();
                     Transform playerT = _playerController != null ? _playerController.transform : transform;
-                    view.Initialize(drop, playerT);
+                    view.Initialize(drop, playerT, _blockRegistry, _resourcePackView);
                     _droppedItemViews[drop] = view;
                 }
             }

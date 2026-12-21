@@ -39,6 +39,8 @@ namespace Minecraft.Presentation.Player
         private IWorldReader _worldReader;
         private DeathDropService _deathDropService;
         private FirstPersonPlayerController _fpsController;
+        private BlockRegistry _blockRegistry;
+        private ResourcePackView _resourcePackView;
 
         /// <summary>Sự kiện phát ra khi người chơi chuột phải vào khối Bàn chế tạo (CraftingTable).</summary>
         public event Action CraftingTableOpened;
@@ -76,7 +78,9 @@ namespace Minecraft.Presentation.Player
             ItemRegistry itemRegistry = null,
             VoxelParticleEmitter particleEmitter = null,
             IWorldReader worldReader = null,
-            DeathDropService deathDropService = null)
+            DeathDropService deathDropService = null,
+            BlockRegistry blockRegistry = null,
+            ResourcePackView resourcePackView = null)
         {
             _player = player ?? throw new ArgumentNullException(nameof(player));
             _raycaster = raycaster ?? throw new ArgumentNullException(nameof(raycaster));
@@ -87,6 +91,8 @@ namespace Minecraft.Presentation.Player
             _particleEmitter = particleEmitter;
             _worldReader = worldReader;
             _deathDropService = deathDropService;
+            _blockRegistry = blockRegistry;
+            _resourcePackView = resourcePackView;
         }
 
         private void CreateBlockHighlightWireframe()
@@ -405,9 +411,20 @@ namespace Minecraft.Presentation.Player
             }
             else
             {
-                // Hiển thị khối 3D thu nhỏ trên tay
+                // Hiển thị khối 3D thu nhỏ trên tay (lấy trực tiếp texture từ Resource Pack nếu là BlockItem)
                 _heldItemRenderer.transform.localScale = new Vector3(0.28f, 0.28f, 0.28f);
-                SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                if (selected.Definition is BlockItem blockItem &&
+                    _resourcePackView != null &&
+                    _resourcePackView.ActiveAtlasTexture != null &&
+                    _blockRegistry != null &&
+                    _blockRegistry.TryGet(blockItem.PlaceBlockId, out BlockType blockType))
+                {
+                    SetHeldAtlasTexture(_resourcePackView.ActiveAtlasTexture, ResourcePackView.GetTileUvRect(blockType.SideTextureIndex));
+                }
+                else
+                {
+                    SetHeldColor(GetItemPreviewColor(selected.Definition.Id));
+                }
             }
 
             if (_swingTimer > 0f)
@@ -429,10 +446,42 @@ namespace Minecraft.Presentation.Player
         {
             if (_heldItemRenderer != null && _heldItemRenderer.sharedMaterial != null)
             {
-                _heldItemRenderer.sharedMaterial.color = c;
-                if (_heldItemRenderer.sharedMaterial.HasProperty("_BaseColor"))
+                Material mat = _heldItemRenderer.sharedMaterial;
+                mat.mainTexture = null;
+                mat.mainTextureOffset = Vector2.zero;
+                mat.mainTextureScale = Vector2.one;
+                mat.color = c;
+                if (mat.HasProperty("_BaseMap"))
                 {
-                    _heldItemRenderer.sharedMaterial.SetColor("_BaseColor", c);
+                    mat.SetTexture("_BaseMap", null);
+                    mat.SetTextureOffset("_BaseMap", Vector2.zero);
+                    mat.SetTextureScale("_BaseMap", Vector2.one);
+                }
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    mat.SetColor("_BaseColor", c);
+                }
+            }
+        }
+
+        private void SetHeldAtlasTexture(Texture2D atlas, Rect uv)
+        {
+            if (_heldItemRenderer != null && _heldItemRenderer.sharedMaterial != null && atlas != null)
+            {
+                Material mat = _heldItemRenderer.sharedMaterial;
+                mat.color = Color.white;
+                mat.mainTexture = atlas;
+                mat.mainTextureOffset = uv.position;
+                mat.mainTextureScale = uv.size;
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    mat.SetColor("_BaseColor", Color.white);
+                }
+                if (mat.HasProperty("_BaseMap"))
+                {
+                    mat.SetTexture("_BaseMap", atlas);
+                    mat.SetTextureOffset("_BaseMap", uv.position);
+                    mat.SetTextureScale("_BaseMap", uv.size);
                 }
             }
         }

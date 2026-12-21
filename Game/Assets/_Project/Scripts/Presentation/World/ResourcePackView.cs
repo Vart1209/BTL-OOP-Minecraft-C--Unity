@@ -31,6 +31,21 @@ namespace Minecraft.Presentation.World
         /// <summary>Texture2D hiện hành đã nạp từ gói tài nguyên gần nhất.</summary>
         public Texture2D ActiveAtlasTexture => _activeAtlasTexture;
 
+        /// <summary>Sự kiện phát ra mỗi khi Atlas Texture được dựng lại (ví dụ khi đổi Resource Pack bằng F2).</summary>
+        public event Action<Texture2D> AtlasTextureChanged;
+
+        /// <summary>
+        /// Tính vùng UV chuẩn hóa (0..1) của một ô tile trong Atlas 16×16 để dùng cho UI, tay cầm và vật phẩm rơi.
+        /// </summary>
+        public static Rect GetTileUvRect(int tileIndex)
+        {
+            int clamped = Mathf.Clamp(tileIndex, 0, AtlasGridSize * AtlasGridSize - 1);
+            int tileX = clamped % AtlasGridSize;
+            int tileY = clamped / AtlasGridSize;
+            float inv = 1f / AtlasGridSize;
+            return new Rect(tileX * inv, (AtlasGridSize - 1 - tileY) * inv, inv, inv);
+        }
+
         /// <summary>
         /// Khởi tạo và đăng ký lắng nghe dịch vụ đổi gói tài nguyên từ <c>GameBootstrap</c>.
         /// </summary>
@@ -143,6 +158,7 @@ namespace Minecraft.Presentation.World
 
                 _activeAtlasTexture = atlas;
                 ApplyTextureToWorldMaterial(_activeAtlasTexture);
+                AtlasTextureChanged?.Invoke(_activeAtlasTexture);
             }
             catch (Exception ex)
             {
