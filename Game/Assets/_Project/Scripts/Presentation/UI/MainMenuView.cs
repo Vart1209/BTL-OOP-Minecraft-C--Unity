@@ -140,31 +140,45 @@ namespace Minecraft.Presentation.UI
             EnsureStyles();
             GUI.depth = -100;
 
-            // Nền tối bán trong suốt che màn hình
-            DrawRect(new Rect(0, 0, Screen.width, Screen.height), _state == MenuState.MainMenu
-                ? new Color(0.06f, 0.09f, 0.14f, 0.94f)
-                : new Color(0.05f, 0.08f, 0.12f, 0.78f));
+            // Tự động scale giao diện theo độ phân giải thực tế (HiDPI / Retina 2K-4K & cửa sổ nhỏ)
+            float uiScale = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 760f), 0.75f, 2.6f);
+            float virtW = Screen.width / uiScale;
+            float virtH = Screen.height / uiScale;
 
-            if (_state == MenuState.MainMenu)
+            Matrix4x4 prevMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
+            try
             {
-                DrawMainMenu();
+                // Nền tối bán trong suốt che màn hình
+                DrawRect(new Rect(0, 0, virtW, virtH), _state == MenuState.MainMenu
+                    ? new Color(0.06f, 0.09f, 0.14f, 0.94f)
+                    : new Color(0.05f, 0.08f, 0.12f, 0.78f));
+
+                if (_state == MenuState.MainMenu)
+                {
+                    DrawMainMenu(virtW, virtH);
+                }
+                else if (_state == MenuState.Paused)
+                {
+                    DrawPauseMenu(virtW, virtH);
+                }
             }
-            else if (_state == MenuState.Paused)
+            finally
             {
-                DrawPauseMenu();
+                GUI.matrix = prevMatrix;
             }
         }
 
-        private void DrawMainMenu()
+        private void DrawMainMenu(float virtW, float virtH)
         {
-            float pw = Mathf.Min(980f, Screen.width - 40f);
-            float ph = Mathf.Min(600f, Screen.height - 40f);
-            float px = (Screen.width - pw) * 0.5f;
-            float py = (Screen.height - ph) * 0.5f;
+            float pw = Mathf.Min(980f, virtW - 40f);
+            float ph = Mathf.Min(600f, virtH - 40f);
+            float px = (virtW - pw) * 0.5f;
+            float py = (virtH - ph) * 0.5f;
 
             // Tiêu đề chính
             GUI.Label(new Rect(px, py, pw, 46f), "MINECRAFT VOXEL OOP", _titleStyle);
-            GUI.Label(new Rect(px, py + 44f, pw, 24f), "v1.8.0  •  40 Khối  •  93 Vật phẩm  •  80 Công thức  •  HyperRealistic", _subStyle);
+            GUI.Label(new Rect(px, py + 44f, pw, 24f), "v1.9.2  •  41 Khối  •  96 Vật phẩm  •  81 Công thức  •  HyperRealistic", _subStyle);
 
             float contentY = py + 82f;
             float contentH = ph - 118f;
@@ -302,11 +316,11 @@ namespace Minecraft.Presentation.UI
             }
         }
 
-        private void DrawPauseMenu()
+        private void DrawPauseMenu(float virtW, float virtH)
         {
-            float pw = 440f, ph = 350f;
-            float px = (Screen.width - pw) * 0.5f;
-            float py = (Screen.height - ph) * 0.5f;
+            float pw = Mathf.Min(440f, virtW - 40f), ph = 350f;
+            float px = (virtW - pw) * 0.5f;
+            float py = (virtH - ph) * 0.5f;
 
             DrawCard(new Rect(px, py, pw, ph), new Color(0.10f, 0.15f, 0.22f, 0.98f), new Color(0.32f, 0.52f, 0.68f, 1f));
             GUI.Label(new Rect(px + 20, py + 16, pw - 40, 34), "TẠM DỪNG TRÒ CHƠI", _titleStyle);

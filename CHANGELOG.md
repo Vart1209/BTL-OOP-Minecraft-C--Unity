@@ -5,6 +5,24 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.2] - 2026-12-22 06:32 (+07:00) — Tự động phóng to (HiDPI / Retina Scaling) cho Menu Chính, Pause Menu, HUD & Túi đồ
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Presentation (Shared)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Presentation/UI/MainMenuView.cs` — Áp dụng `GUI.matrix` theo độ phân giải thực tế (`uiScale = Clamp(Min(Screen.width / 1280, Screen.height / 760), 0.75, 2.6)`) để Menu Chính và Pause Menu hiển thị to, rõ, cân đối trên màn hình Retina 2K–4K khi xuất bản `.app`, đồng thời cập nhật phụ đề lên `v1.9.2 • 41 Khối • 96 Vật phẩm • 81 Công thức`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Mở trần `_scale` của HUD in-game (Hotbar, tâm ngắm, thanh tiến độ đào) lên `Clamp(Screen.width / 1200, 0.75, 2.2)` và trần cửa sổ Túi đồ / Chế tạo / Lò nung từ `1.4` lên `2.4`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **112/112 Passed, 0 Failed (185 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Separation of Concerns:** Toàn bộ xử lý phóng to giao diện HiDPI chỉ sửa trong 2 lớp View tầng Presentation (`MainMenuView`, `SandboxHudView`), không chạm tới bất kỳ lớp nào ở Domain/Application.
+
+---
+
 ## [v1.9.1] - 2026-12-22 06:07 (+07:00) — Bổ sung Texture Pixel-Art 16×16 & hoạt ảnh bước chân cho toàn bộ Mob (`Zombie`, `Cow`, `Skeleton`)
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Survival (B) & Presentation

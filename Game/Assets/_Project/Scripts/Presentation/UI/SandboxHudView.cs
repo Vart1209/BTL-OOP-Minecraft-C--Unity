@@ -316,7 +316,7 @@ namespace Minecraft.Presentation.UI
 
             if (!InCreative && _page == Page.Creative) Show(Page.Bag);
             int winW = CurrentW;
-            _scale = Mathf.Min(1.4f, Mathf.Min(Screen.width / (winW + 20f), Screen.height / (H + 20f)));
+            _scale = Mathf.Min(2.4f, Mathf.Min(Screen.width / (winW + 40f), Screen.height / (H + 40f)));
             _left = (Screen.width - winW * _scale) * .5f;
             _top = (Screen.height - H * _scale) * .5f;
             Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.02f, 0.05f, 0.1f, .62f));
@@ -363,19 +363,21 @@ namespace Minecraft.Presentation.UI
 
         private void DrawHud()
         {
-            _scale = Mathf.Min(1f, Screen.width / 716f);
+            _scale = Mathf.Clamp(Screen.width / 1200f, 0.75f, 2.2f);
             _left = (Screen.width - W * _scale) / 2;
             _top = Screen.height - 112 * _scale;
             var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
-            Fill(new Rect(center.x - 6, center.y - 1, 12, 2), Color.white);
-            Fill(new Rect(center.x - 1, center.y - 6, 2, 12), Color.white);
+            float chLen = 6f * _scale;
+            float chThick = Mathf.Max(2f, 1.5f * _scale);
+            Fill(new Rect(center.x - chLen, center.y - chThick * 0.5f, chLen * 2f, chThick), Color.white);
+            Fill(new Rect(center.x - chThick * 0.5f, center.y - chLen, chThick, chLen * 2f), Color.white);
             if (_interactionController != null && _interactionController.CurrentHit.IsHit)
-                Label(new Rect(center.x - 150, center.y + 14, 300, 22),
+                Label(new Rect(center.x - 150 * _scale, center.y + 14 * _scale, 300 * _scale, 22 * _scale),
                     _interactionController.CurrentHit.BlockPosition.ToString(), Color.white, 14, TextAnchor.MiddleCenter);
             if (_interactionController != null && _interactionController.IsMining)
             {
                 float progress = _interactionController.MiningProgress;
-                Rect barBg = new Rect(center.x - 46, center.y + 38, 92, 8);
+                Rect barBg = new Rect(center.x - 46 * _scale, center.y + 38 * _scale, 92 * _scale, 8 * _scale);
                 Fill(barBg, Ink);
                 Fill(new Rect(barBg.x + 1, barBg.y + 1, (barBg.width - 2) * progress, barBg.height - 2),
                     Color.Lerp(Mint, Gold, progress));
