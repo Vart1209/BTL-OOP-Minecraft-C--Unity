@@ -54,7 +54,8 @@ namespace Minecraft.Presentation.UI
             ItemId.Wood, ItemId.Planks, ItemId.Leaves, ItemId.Sand,
             ItemId.Bricks, ItemId.Glass, ItemId.Bookshelf, ItemId.Glowstone,
             ItemId.CoalOre, ItemId.IronOre, ItemId.GoldOre, ItemId.DiamondOre,
-            ItemId.Snow, ItemId.CraftingTable, ItemId.DiamondPickaxe, ItemId.Apple
+            ItemId.Snow, ItemId.CraftingTable, ItemId.IronIngot, ItemId.IronPickaxe,
+            ItemId.DiamondPickaxe, ItemId.Apple
         };
 
         /// <summary>
@@ -117,6 +118,9 @@ namespace Minecraft.Presentation.UI
             _selectedStack = null;
             _dragging = false;
         }
+
+        /// <summary>Mở trực tiếp màn hình chế tạo (ví dụ khi chuột phải vào Bàn chế tạo).</summary>
+        public void OpenCrafting() => Show(Page.Recipes);
 
         private void Show(Page page)
         {

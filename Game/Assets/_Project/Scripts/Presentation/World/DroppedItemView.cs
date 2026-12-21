@@ -118,6 +118,8 @@ namespace Minecraft.Presentation.World
                 case ItemId.WoodenSword:
                 case ItemId.WoodenAxe: return new Color(0.62f, 0.46f, 0.26f, 1f);
                 case ItemId.StonePickaxe: return new Color(0.55f, 0.55f, 0.55f, 1f);
+                case ItemId.IronIngot:
+                case ItemId.IronPickaxe: return new Color(0.84f, 0.85f, 0.88f, 1f);
                 case ItemId.DiamondPickaxe: return new Color(0.28f, 0.84f, 0.90f, 1f);
                 case ItemId.Apple: return new Color(0.85f, 0.16f, 0.16f, 1f);
                 case ItemId.RawBeef: return new Color(0.72f, 0.24f, 0.24f, 1f);

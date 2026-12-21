@@ -37,7 +37,11 @@ namespace Minecraft.Presentation.Player
         private ItemRegistry _itemRegistry;
         private VoxelParticleEmitter _particleEmitter;
         private IWorldReader _worldReader;
+        private DeathDropService _deathDropService;
         private FirstPersonPlayerController _fpsController;
+
+        /// <summary>Sự kiện phát ra khi người chơi chuột phải vào khối Bàn chế tạo (CraftingTable).</summary>
+        public event Action CraftingTableOpened;
 
         private VoxelRaycastHit _currentHit;
         private LineRenderer _highlightLine;
@@ -71,7 +75,8 @@ namespace Minecraft.Presentation.Player
             MobCombatService combatService = null,
             ItemRegistry itemRegistry = null,
             VoxelParticleEmitter particleEmitter = null,
-            IWorldReader worldReader = null)
+            IWorldReader worldReader = null,
+            DeathDropService deathDropService = null)
         {
             _player = player ?? throw new ArgumentNullException(nameof(player));
             _raycaster = raycaster ?? throw new ArgumentNullException(nameof(raycaster));
@@ -81,6 +86,7 @@ namespace Minecraft.Presentation.Player
             _itemRegistry = itemRegistry;
             _particleEmitter = particleEmitter;
             _worldReader = worldReader;
+            _deathDropService = deathDropService;
         }
 
         private void CreateBlockHighlightWireframe()
@@ -224,6 +230,12 @@ namespace Minecraft.Presentation.Player
                 bool ateFood = _survivalService.TryEatSelectedFood(_player);
                 if (!ateFood && _currentHit.IsHit)
                 {
+                    if (_worldReader != null && _worldReader.GetBlock(_currentHit.BlockPosition) == BlockId.CraftingTable)
+                    {
+                        CraftingTableOpened?.Invoke();
+                        return;
+                    }
+
                     BlockPos playerFootPos = new BlockPos(
                         (int)Math.Floor(transform.position.x),
                         (int)Math.Floor(transform.position.y),
@@ -256,9 +268,32 @@ namespace Minecraft.Presentation.Player
                     }
 
                     bool attacked = _combatService.TryPlayerAttackMob(_player, mobView.MobModel, damage);
-                    if (attacked && !mobView.MobModel.IsAlive && mobView.MobModel is Cow && _itemRegistry != null)
+                    if (attacked)
                     {
-                        _player.Inventory.AddItem(_itemRegistry.Get(ItemId.RawBeef), 2);
+                        // Trừ 1 độ bền vũ khí/công cụ ở chế độ Survival
+                        if (_player.CurrentGameMode.ConsumesItemsOnPlace && !held.IsEmpty && held.Definition is ToolItem)
+                        {
+                            held.TryDamageTool(1, out bool toolBroke);
+                            if (toolBroke)
+                            {
+                                _player.Inventory.SetSlot(_player.Inventory.SelectedHotbarIndex, ItemStack.Empty);
+                            }
+                        }
+
+                        if (!mobView.MobModel.IsAlive && mobView.MobModel is Cow && _itemRegistry != null)
+                        {
+                            Item rawBeef = _itemRegistry.Get(ItemId.RawBeef);
+                            if (_deathDropService != null)
+                            {
+                                _deathDropService.SpawnDrop(
+                                    new System.Numerics.Vector3(mobView.MobModel.Position.X, mobView.MobModel.Position.Y + 0.3f, mobView.MobModel.Position.Z),
+                                    new ItemStack(rawBeef, 2));
+                            }
+                            else
+                            {
+                                _player.Inventory.AddItem(rawBeef, 2);
+                            }
+                        }
                     }
 
                     return attacked;

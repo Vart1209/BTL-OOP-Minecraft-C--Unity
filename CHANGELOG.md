@@ -5,6 +5,27 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.3.2] - 2026-12-22 01:33 (+07:00) — Vá kín vòng lặp Survival: Lưu/Tải độ bền công cụ, `MaterialItem`, `IronIngot`/`IronPickaxe`, trừ độ bền khi đánh Mob, `Cow` rơi thịt 3D & chuột phải mở Bàn chế tạo
+- **Loại cập nhật:** Patch
+- **Phân hệ:** World (A) & Survival (B) & Presentation (Shared)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Domain/Items/MaterialItem.cs` — Lớp con nguyên liệu chế tạo (`Stick`, `IronIngot`) kế thừa `Item`, tách riêng khỏi `BlockItem` để chuẩn ngữ nghĩa OOP.
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Persistence/InventorySlotDto.cs` & `WorldPersistenceService.cs` — Bổ sung trường `Durability` (mặc định `-1`, tương thích ngược JSON cũ) khi lưu/tải `F5`/`F9`.
+  - `Game/Assets/_Project/Scripts/Domain/Contracts/ItemId.cs`, `ItemRegistry.cs`, `RecipeBook.cs` — Bổ sung `IronIngot` (106), `IronPickaxe` (107, `ToolTier.Iron`, độ bền 250) và 3 công thức (`iron_ingot_from_ore`, `stick_from_planks`, `iron_pickaxe`), khép kín progression Gỗ → Đá → Sắt → Kim cương.
+  - `Game/Assets/_Project/Scripts/Presentation/Player/PlayerInteractionController.cs` — Trừ 1 độ bền vũ khí/công cụ khi đánh Mob ở Survival; `Cow` chết rơi 2 `RawBeef` thành vật phẩm 3D qua `DeathDropService.SpawnDrop`; phát sự kiện `CraftingTableOpened` khi chuột phải vào khối `CraftingTable`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs`, `GameBootstrap.cs`, `DroppedItemView.cs` — Bổ sung `OpenCrafting()`, đưa `IronIngot`/`IronPickaxe` vào Creative catalog & bảng màu đồ rơi 3D, nối `DeathDropService` và sự kiện `CraftingTableOpened`.
+  - `Game/Assets/_Project/Tests/EditMode/PersistenceTests.cs` & `ToolDurabilityAndTierDomainTests.cs` — Kiểm thử lưu/tải độ bền cúp đá bị hao mòn và chuỗi `MaterialItem` / `IronPickaxe`.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **92/92 Passed, 0 Failed**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Áp dụng **Liskov Substitution Principle (LSP)** và **Single Responsibility Principle (SRP)** khi tách `MaterialItem : Item` thay vì lạm dụng `BlockItem(..., BlockId.Air)`. Giao tiếp mở UI bàn chế tạo dùng **Observer (`event Action CraftingTableOpened`)** nối tại `GameBootstrap` để `PlayerInteractionController` không phụ thuộc cứng vào `SandboxHudView`.
+
+---
+
 ## [v1.3.1] - 2026-12-22 01:08 (+07:00) — Bổ sung 5 tệp `.meta` Unity còn thiếu của các script `v1.2.0`
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Shared/Setup

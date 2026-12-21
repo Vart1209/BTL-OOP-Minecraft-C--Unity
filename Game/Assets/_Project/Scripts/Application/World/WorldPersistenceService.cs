@@ -78,7 +78,8 @@ namespace Minecraft.Application.World
                     {
                         SlotIndex = i,
                         ItemId = stack.Item.Id.ToString(),
-                        Count = stack.Count
+                        Count = stack.Count,
+                        Durability = stack.Durability
                     });
                 }
             }
@@ -158,7 +159,7 @@ namespace Minecraft.Application.World
                             var item = _itemRegistry.GetItem(itemId);
                             if (item != null && slotDto.Count > 0)
                             {
-                                player.Inventory.SetSlot(slotDto.SlotIndex, new ItemStack(item, slotDto.Count));
+                                player.Inventory.SetSlot(slotDto.SlotIndex, new ItemStack(item, slotDto.Count, slotDto.Durability));
                             }
                         }
                     }

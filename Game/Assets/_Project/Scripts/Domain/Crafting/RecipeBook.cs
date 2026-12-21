@@ -149,6 +149,38 @@ namespace Minecraft.Domain.Crafting
                 outputCount: 1
             ));
 
+            // 11. Luyện Thỏi sắt: 1 IronOre + 1 CoalOre -> 1 Iron Ingot
+            book.AddRecipe(new Recipe(
+                recipeId: "iron_ingot_from_ore",
+                ingredients: new[]
+                {
+                    new RecipeIngredient(ItemId.IronOre, 1),
+                    new RecipeIngredient(ItemId.CoalOre, 1)
+                },
+                outputItemId: ItemId.IronIngot,
+                outputCount: 1
+            ));
+
+            // 12. Chế tạo Que gỗ: 2 Planks -> 4 Stick
+            book.AddRecipe(new Recipe(
+                recipeId: "stick_from_planks",
+                ingredients: new[] { new RecipeIngredient(ItemId.Planks, 2) },
+                outputItemId: ItemId.Stick,
+                outputCount: 4
+            ));
+
+            // 13. Chế tạo Cúp sắt: 3 IronIngot + 2 Stick -> 1 Iron Pickaxe
+            book.AddRecipe(new Recipe(
+                recipeId: "iron_pickaxe",
+                ingredients: new[]
+                {
+                    new RecipeIngredient(ItemId.IronIngot, 3),
+                    new RecipeIngredient(ItemId.Stick, 2)
+                },
+                outputItemId: ItemId.IronPickaxe,
+                outputCount: 1
+            ));
+
             return book;
         }
     }

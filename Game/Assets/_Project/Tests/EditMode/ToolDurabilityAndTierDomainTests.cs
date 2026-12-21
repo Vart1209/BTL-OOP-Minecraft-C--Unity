@@ -63,5 +63,22 @@ namespace Minecraft.Domain.Tests
             Assert.That(registry.Get(BlockId.GoldOre).RequiredToolTier, Is.EqualTo(ToolTier.Iron));
             Assert.That(registry.Get(BlockId.DiamondOre).RequiredToolTier, Is.EqualTo(ToolTier.Iron));
         }
+
+        [Test]
+        public void MaterialItem_And_IronPickaxe_CompleteSurvivalProgression()
+        {
+            BlockRegistry blockRegistry = BlockRegistry.CreateDefault();
+            ItemRegistry itemRegistry = ItemRegistry.CreateDefault(blockRegistry);
+
+            Assert.That(itemRegistry.Get(ItemId.Stick), Is.InstanceOf<MaterialItem>());
+            Assert.That(itemRegistry.Get(ItemId.IronIngot), Is.InstanceOf<MaterialItem>());
+            Assert.That(itemRegistry.Get(ItemId.IronIngot).MaxStackSize, Is.EqualTo(64));
+
+            ToolItem ironPick = itemRegistry.Get(ItemId.IronPickaxe) as ToolItem;
+            Assert.That(ironPick, Is.Not.Null);
+            Assert.That(ironPick.Tier, Is.EqualTo(ToolTier.Iron));
+            Assert.That(ironPick.MaxDurability, Is.EqualTo(250));
+            Assert.That(ironPick.Tier >= blockRegistry.Get(BlockId.DiamondOre).RequiredToolTier, Is.True);
+        }
     }
 }

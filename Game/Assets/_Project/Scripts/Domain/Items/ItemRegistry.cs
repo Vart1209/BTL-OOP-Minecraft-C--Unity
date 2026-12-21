@@ -105,9 +105,9 @@ namespace Minecraft.Domain.Items
             registry.Register(new BlockItem(ItemId.Snow, "Snow Block", BlockId.Snow));
             registry.Register(new BlockItem(ItemId.Water, "Water", BlockId.Water));
 
-            // 2. Đăng ký nguyên liệu và công cụ (ToolItem: dải ID 100..199)
-            // Gậy gỗ (Stick - nguyên liệu thường, MaxStackSize = 64)
-            registry.Register(new BlockItem(ItemId.Stick, "Stick", BlockId.Air)); // Stick dùng cơ chế stack 64
+            // 2. Đăng ký nguyên liệu và công cụ (dải ID 100..199)
+            registry.Register(new MaterialItem(ItemId.Stick, "Stick", maxStackSize: 64));
+            registry.Register(new MaterialItem(ItemId.IronIngot, "Iron Ingot", maxStackSize: 64));
 
             // Công cụ chuyên dụng (MaxStackSize = 1)
             registry.Register(new ToolItem(ItemId.WoodenPickaxe, "Wooden Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 2.0f, attackDamage: 2, tier: ToolTier.Wood, maxDurability: 59));
@@ -115,6 +115,7 @@ namespace Minecraft.Domain.Items
             registry.Register(new ToolItem(ItemId.WoodenSword, "Wooden Sword", ToolType.Sword, miningSpeedMultiplier: 1.0f, attackDamage: 4, tier: ToolTier.Wood, maxDurability: 59));
             registry.Register(new ToolItem(ItemId.WoodenAxe, "Wooden Axe", ToolType.Axe, miningSpeedMultiplier: 2.0f, attackDamage: 3, tier: ToolTier.Wood, maxDurability: 59));
             registry.Register(new ToolItem(ItemId.DiamondPickaxe, "Diamond Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 8.0f, attackDamage: 5, tier: ToolTier.Diamond, maxDurability: 1561));
+            registry.Register(new ToolItem(ItemId.IronPickaxe, "Iron Pickaxe", ToolType.Pickaxe, miningSpeedMultiplier: 6.0f, attackDamage: 4, tier: ToolTier.Iron, maxDurability: 250));
 
             // 3. Đăng ký thức ăn (FoodItem: dải ID 200..299, MaxStackSize = 64)
             registry.Register(new FoodItem(ItemId.Apple, "Apple", hungerRestore: 4, healthRestore: 0));

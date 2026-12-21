@@ -58,6 +58,12 @@ namespace Minecraft.Domain.Contracts
         /// <summary>Cúp kim cương siêu cấp có tốc độ khai thác nhanh nhất.</summary>
         DiamondPickaxe = 105,
 
+        /// <summary>Thỏi sắt thu được sau khi luyện quặng sắt với than.</summary>
+        IronIngot = 106,
+
+        /// <summary>Cúp sắt (Tier Iron, độ bền 250) cho phép khai thác Vàng và Kim cương.</summary>
+        IronPickaxe = 107,
+
         // --- Dải 200..299: Thức ăn (FoodItem) ---
         /// <summary>Táo rơi ra từ tán lá cây, ăn để hồi điểm đói.</summary>
         Apple = 200,

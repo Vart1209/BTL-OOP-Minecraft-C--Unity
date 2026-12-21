@@ -125,6 +125,8 @@ namespace Minecraft.Domain.Tests
             originalPlayer.Health.TakeDamage(6); // còn 14 máu
             originalPlayer.Hunger.ConsumeHunger(5); // còn 15 đói
             originalPlayer.Inventory.AddItem(_itemRegistry.GetItem(ItemId.Wood), 8);
+            var wornPick = new ItemStack(_itemRegistry.GetItem(ItemId.StonePickaxe), 1, currentDurability: 42);
+            originalPlayer.Inventory.SetSlot(1, wornPick);
 
             var modifiedBlocks = new Dictionary<BlockPos, BlockId>
             {
@@ -151,6 +153,8 @@ namespace Minecraft.Domain.Tests
             Assert.AreEqual(15, newPlayer.Hunger.CurrentHunger);
             Assert.AreEqual(8, newPlayer.Inventory.GetSlot(0).Count);
             Assert.AreEqual(ItemId.Wood, newPlayer.Inventory.GetSlot(0).Item.Id);
+            Assert.AreEqual(ItemId.StonePickaxe, newPlayer.Inventory.GetSlot(1).Item.Id);
+            Assert.AreEqual(42, newPlayer.Inventory.GetSlot(1).Durability);
 
             // Kiểm tra các block bị sửa đổi đã được đặt lại đúng
             Assert.AreEqual(BlockId.Stone, newWorld.GetBlock(modifiedPos1));

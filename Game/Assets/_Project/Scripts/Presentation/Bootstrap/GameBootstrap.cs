@@ -175,7 +175,11 @@ namespace Minecraft.Presentation.Bootstrap
 
             if (_interactionController != null)
             {
-                _interactionController.Initialize(_player, _raycaster, _blockInteractionService, _survivalService, _combatService, _itemRegistry, _particleEmitter, _world);
+                _interactionController.Initialize(_player, _raycaster, _blockInteractionService, _survivalService, _combatService, _itemRegistry, _particleEmitter, _world, _deathDropService);
+                _interactionController.CraftingTableOpened += () =>
+                {
+                    if (_hudView != null) _hudView.OpenCrafting();
+                };
             }
 
             if (_hudView != null)
