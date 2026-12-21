@@ -5,6 +5,28 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.7.0] - 2026-12-22 05:35 (+07:00) — Mở rộng thêm 20 Khối xây dựng mới (tổng 40 Block, 93 Item, 80 Công thức) với texture `HyperRealistic` 256×256
+- **Loại cập nhật:** Minor
+- **Phân hệ:** World (A) & Survival (B)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Contracts/BlockId.cs` & `ItemId.cs` — Bổ sung **20 khối xây dựng & trang trí mới (`21..40`)**: `Obsidian`, `StoneBricks`, `MossyCobblestone`, `Sandstone`, `IronBlock`, `GoldBlock`, `DiamondBlock`, `EmeraldBlock`, `RedstoneBlock`, `CoalBlock`, `Tnt`, `Pumpkin`, `Melon`, `SprucePlanks`, `BirchPlanks`, `NetherBricks`, `QuartzBlock`, `WhiteWool`, `RedWool`, `BlueWool`.
+  - `Game/Assets/_Project/Scripts/Domain/Blocks/BlockRegistry.cs` & `ItemRegistry.cs` — Đăng ký đủ 40 loại khối (ngoài `Air`) với đúng độ cứng, cấp cuốc (`Obsidian` cần `ToolTier.Diamond`), chỉ số tile mặt trên/bên (`24..47`) và 93 `Item` trong `ItemRegistry`.
+  - `Game/Assets/_Project/Scripts/Presentation/World/ResourcePackView.cs` — Mở rộng Atlas từ 24 lên **48 ô tile (`0..47`)**, nạp đủ 24 ảnh PNG thật 256×256 từ `HyperRealistic/assets/minecraft/textures/block/` kèm màu procedural fallback cho gói `default`.
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/RecipeBook.cs` — Bổ sung **+9 công thức danh sách** (tổng **35**) và **+9 công thức theo hình 2×2 / 3×3** (tổng **45**): `StoneBricks`, `Sandstone`, `WhiteWool`, `IronBlock`, `GoldBlock`, `DiamondBlock`, `EmeraldBlock`, `CoalBlock`, `Tnt`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/SandboxHudView.cs` — Đưa toàn bộ 20 khối mới vào danh mục Creative (`PaletteItems` lên **91 vật phẩm**).
+  - `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs` — Thêm test `BlockRegistry_RegistersEveryBlockIdAndCraftsNewBlocks` kiểm chứng đủ 41 `BlockId` và chế tạo `StoneBricks` (2×2) + `DiamondBlock` (3×3).
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **106/106 Passed, 0 Failed (178 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Open/Closed Principle & Data-Driven Design:** Mở rộng gấp đôi số loại khối (`20 → 40`) chỉ bằng đăng ký dữ liệu trong `BlockRegistry`/`ItemRegistry` và ánh xạ tile trong `ResourcePackView`, hoàn toàn không phải sửa `Chunk`, `World`, `ChunkMeshBuilder`, `VoxelRaycaster` hay `BlockInteractionService`.
+
+---
+
 ## [v1.6.0] - 2026-12-22 05:18 (+07:00) — Mở rộng kho vật phẩm lên 73 Item (+42 vật phẩm mới) & 62 công thức chế tạo kèm texture thật `HyperRealistic`
 - **Loại cập nhật:** Minor
 - **Phân hệ:** Survival (B) & Presentation (Shared)

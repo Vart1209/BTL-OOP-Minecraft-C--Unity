@@ -60,11 +60,16 @@ namespace Minecraft.Presentation.UI
 
         private static readonly ItemId[] PaletteItems =
         {
-            // Khối xây dựng & quặng
+            // Khối xây dựng & quặng (38 khối)
             ItemId.Grass, ItemId.Dirt, ItemId.Stone, ItemId.Cobblestone,
-            ItemId.Wood, ItemId.Planks, ItemId.Leaves, ItemId.Sand,
-            ItemId.Bricks, ItemId.Glass, ItemId.Bookshelf, ItemId.Glowstone,
+            ItemId.Wood, ItemId.Planks, ItemId.SprucePlanks, ItemId.BirchPlanks,
+            ItemId.Leaves, ItemId.Sand, ItemId.Sandstone, ItemId.StoneBricks,
+            ItemId.MossyCobblestone, ItemId.Bricks, ItemId.NetherBricks, ItemId.QuartzBlock,
+            ItemId.Glass, ItemId.Bookshelf, ItemId.Glowstone, ItemId.Obsidian,
             ItemId.CoalOre, ItemId.IronOre, ItemId.GoldOre, ItemId.DiamondOre,
+            ItemId.CoalBlock, ItemId.IronBlock, ItemId.GoldBlock, ItemId.DiamondBlock,
+            ItemId.EmeraldBlock, ItemId.RedstoneBlock, ItemId.Tnt, ItemId.Pumpkin,
+            ItemId.Melon, ItemId.WhiteWool, ItemId.RedWool, ItemId.BlueWool,
             ItemId.Snow, ItemId.CraftingTable,
             // Nguyên liệu & khoáng sản
             ItemId.Stick, ItemId.Coal, ItemId.Charcoal, ItemId.IronIngot,

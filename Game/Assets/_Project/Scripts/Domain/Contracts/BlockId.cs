@@ -74,7 +74,29 @@ namespace Minecraft.Domain.Contracts
         Snow = 19,
 
         /// <summary>Khối mặt nước ở các vùng hồ trũng thấp.</summary>
-        Water = 20
+        Water = 20,
+
+        // --- 20 Khối xây dựng & trang trí mở rộng (v1.7.0) ---
+        Obsidian = 21,
+        StoneBricks = 22,
+        MossyCobblestone = 23,
+        Sandstone = 24,
+        IronBlock = 25,
+        GoldBlock = 26,
+        DiamondBlock = 27,
+        EmeraldBlock = 28,
+        RedstoneBlock = 29,
+        CoalBlock = 30,
+        Tnt = 31,
+        Pumpkin = 32,
+        Melon = 33,
+        SprucePlanks = 34,
+        BirchPlanks = 35,
+        NetherBricks = 36,
+        QuartzBlock = 37,
+        WhiteWool = 38,
+        RedWool = 39,
+        BlueWool = 40
     }
 }
 

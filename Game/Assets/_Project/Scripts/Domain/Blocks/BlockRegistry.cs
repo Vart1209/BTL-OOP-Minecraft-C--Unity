@@ -357,6 +357,28 @@ namespace Minecraft.Domain.Blocks
                 sideTextureIndex: 23
             ));
 
+            // --- 20 Khối xây dựng & trang trí mở rộng (v1.7.0, tile indices 24..47) ---
+            registry.Register(new BlockType(BlockId.Obsidian, "Obsidian", true, false, 50.0f, ItemId.Obsidian, 24, 24, 24, ToolTier.Diamond));
+            registry.Register(new BlockType(BlockId.StoneBricks, "Stone Bricks", true, false, 1.5f, ItemId.StoneBricks, 25, 25, 25, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.MossyCobblestone, "Mossy Cobblestone", true, false, 2.0f, ItemId.MossyCobblestone, 26, 26, 26, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.Sandstone, "Sandstone", true, false, 0.8f, ItemId.Sandstone, 27, 27, 28, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.IronBlock, "Block of Iron", true, false, 5.0f, ItemId.IronBlock, 29, 29, 29, ToolTier.Stone));
+            registry.Register(new BlockType(BlockId.GoldBlock, "Block of Gold", true, false, 3.0f, ItemId.GoldBlock, 30, 30, 30, ToolTier.Iron));
+            registry.Register(new BlockType(BlockId.DiamondBlock, "Block of Diamond", true, false, 5.0f, ItemId.DiamondBlock, 31, 31, 31, ToolTier.Iron));
+            registry.Register(new BlockType(BlockId.EmeraldBlock, "Block of Emerald", true, false, 5.0f, ItemId.EmeraldBlock, 32, 32, 32, ToolTier.Iron));
+            registry.Register(new BlockType(BlockId.RedstoneBlock, "Block of Redstone", true, false, 5.0f, ItemId.RedstoneBlock, 33, 33, 33, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.CoalBlock, "Block of Coal", true, false, 5.0f, ItemId.CoalBlock, 34, 34, 34, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.Tnt, "TNT", true, false, 0.2f, ItemId.Tnt, 35, 35, 36));
+            registry.Register(new BlockType(BlockId.Pumpkin, "Pumpkin", true, false, 1.0f, ItemId.Pumpkin, 37, 37, 38));
+            registry.Register(new BlockType(BlockId.Melon, "Melon", true, false, 1.0f, ItemId.Melon, 39, 39, 40));
+            registry.Register(new BlockType(BlockId.SprucePlanks, "Spruce Planks", true, false, 2.0f, ItemId.SprucePlanks, 41, 41, 41));
+            registry.Register(new BlockType(BlockId.BirchPlanks, "Birch Planks", true, false, 2.0f, ItemId.BirchPlanks, 42, 42, 42));
+            registry.Register(new BlockType(BlockId.NetherBricks, "Nether Bricks", true, false, 2.0f, ItemId.NetherBricks, 43, 43, 43, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.QuartzBlock, "Block of Quartz", true, false, 0.8f, ItemId.QuartzBlock, 44, 44, 44, ToolTier.Wood));
+            registry.Register(new BlockType(BlockId.WhiteWool, "White Wool", true, false, 0.8f, ItemId.WhiteWool, 45, 45, 45));
+            registry.Register(new BlockType(BlockId.RedWool, "Red Wool", true, false, 0.8f, ItemId.RedWool, 46, 46, 46));
+            registry.Register(new BlockType(BlockId.BlueWool, "Blue Wool", true, false, 0.8f, ItemId.BlueWool, 47, 47, 47));
+
             return registry;
         }
     }

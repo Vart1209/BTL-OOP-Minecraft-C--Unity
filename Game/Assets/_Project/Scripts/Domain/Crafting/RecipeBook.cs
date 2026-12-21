@@ -233,6 +233,16 @@ namespace Minecraft.Domain.Crafting
             book.AddRecipe(new Recipe("diamond_axe", new[] { new RecipeIngredient(ItemId.Diamond, 3), new RecipeIngredient(ItemId.Stick, 2) }, ItemId.DiamondAxe, 1));
             book.AddRecipe(new Recipe("golden_apple", new[] { new RecipeIngredient(ItemId.GoldIngot, 8), new RecipeIngredient(ItemId.Apple, 1) }, ItemId.GoldenApple, 1));
             book.AddRecipe(new Recipe("bucket", new[] { new RecipeIngredient(ItemId.IronIngot, 3) }, ItemId.Bucket, 1));
+            // 27..35. Công thức khối xây dựng & khối khoáng sản (v1.7.0)
+            book.AddRecipe(new Recipe("stone_bricks", new[] { new RecipeIngredient(ItemId.Stone, 4) }, ItemId.StoneBricks, 4));
+            book.AddRecipe(new Recipe("sandstone", new[] { new RecipeIngredient(ItemId.Sand, 4) }, ItemId.Sandstone, 1));
+            book.AddRecipe(new Recipe("iron_block", new[] { new RecipeIngredient(ItemId.IronIngot, 9) }, ItemId.IronBlock, 1));
+            book.AddRecipe(new Recipe("gold_block", new[] { new RecipeIngredient(ItemId.GoldIngot, 9) }, ItemId.GoldBlock, 1));
+            book.AddRecipe(new Recipe("diamond_block", new[] { new RecipeIngredient(ItemId.Diamond, 9) }, ItemId.DiamondBlock, 1));
+            book.AddRecipe(new Recipe("emerald_block", new[] { new RecipeIngredient(ItemId.Emerald, 9) }, ItemId.EmeraldBlock, 1));
+            book.AddRecipe(new Recipe("coal_block", new[] { new RecipeIngredient(ItemId.Coal, 9) }, ItemId.CoalBlock, 1));
+            book.AddRecipe(new Recipe("tnt", new[] { new RecipeIngredient(ItemId.Gunpowder, 5), new RecipeIngredient(ItemId.Sand, 4) }, ItemId.Tnt, 1));
+            book.AddRecipe(new Recipe("white_wool", new[] { new RecipeIngredient(ItemId.String, 4) }, ItemId.WhiteWool, 1));
 
             // --- Công thức theo hình dạng (Shaped Recipes) cho lưới 2×2 (Túi đồ) & 3×3 (Bàn chế tạo) ---
             ItemId _ = ItemId.None;
@@ -356,6 +366,17 @@ namespace Minecraft.Domain.Crafting
             book.AddShapedRecipe(new ShapedRecipe("shaped_golden_apple", 3, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.Apple, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot }, ItemId.GoldenApple, 1));
             book.AddShapedRecipe(new ShapedRecipe("shaped_arrow", 1, 3, new[] { ItemId.Flint, ItemId.Stick, ItemId.Feather }, ItemId.Arrow, 4));
             book.AddShapedRecipe(new ShapedRecipe("shaped_bow", 3, 3, new[] { _, ItemId.Stick, ItemId.String, ItemId.Stick, _, ItemId.String, _, ItemId.Stick, ItemId.String }, ItemId.Bow, 1));
+
+            // --- Công thức khối xây dựng 2×2 & 3×3 (v1.7.0) ---
+            book.AddShapedRecipe(new ShapedRecipe("shaped_stone_bricks", 2, 2, new[] { ItemId.Stone, ItemId.Stone, ItemId.Stone, ItemId.Stone }, ItemId.StoneBricks, 4));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_sandstone", 2, 2, new[] { ItemId.Sand, ItemId.Sand, ItemId.Sand, ItemId.Sand }, ItemId.Sandstone, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_white_wool", 2, 2, new[] { ItemId.String, ItemId.String, ItemId.String, ItemId.String }, ItemId.WhiteWool, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_iron_block", 3, 3, new[] { ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot, ItemId.IronIngot }, ItemId.IronBlock, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_gold_block", 3, 3, new[] { ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot, ItemId.GoldIngot }, ItemId.GoldBlock, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_diamond_block", 3, 3, new[] { ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond, ItemId.Diamond }, ItemId.DiamondBlock, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_emerald_block", 3, 3, new[] { ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald }, ItemId.EmeraldBlock, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_coal_block", 3, 3, new[] { ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal }, ItemId.CoalBlock, 1));
+            book.AddShapedRecipe(new ShapedRecipe("shaped_tnt", 3, 3, new[] { ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder }, ItemId.Tnt, 1));
 
             return book;
         }

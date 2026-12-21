@@ -208,8 +208,8 @@ namespace Minecraft.Presentation.World
                     name = $"Atlas_{manifest.PackId}_{tileRes}x"
                 };
 
-                // Bước 1: Vẽ sẵn toàn bộ 24 ô (indices 0..23) bằng texture màu sắc đặc trưng của từng loại khối (Procedural Pixel-Art)
-                for (int tileIndex = 0; tileIndex < 24; tileIndex++)
+                // Bước 1: Vẽ sẵn toàn bộ 48 ô (indices 0..47) bằng texture màu sắc đặc trưng của từng loại khối (Procedural Pixel-Art)
+                for (int tileIndex = 0; tileIndex < 48; tileIndex++)
                 {
                     FillProceduralTile(atlas, tileIndex, tileRes);
                 }
@@ -246,6 +246,31 @@ namespace Minecraft.Presentation.World
                     TryLoadAndBlitTile(atlas, 21, Path.Combine(blockDir, "glowstone.png"), tileRes, Color.white);
                     TryLoadAndBlitTile(atlas, 22, Path.Combine(blockDir, "snow.png"), tileRes, Color.white);
                     TryLoadAndBlitTile(atlas, 23, Path.Combine(blockDir, "blue_ice.png"), tileRes, new Color(0.24f, 0.60f, 0.96f, 1f));
+                    // 20 khối mở rộng (v1.7.0 — tile indices 24..47)
+                    TryLoadAndBlitTile(atlas, 24, Path.Combine(blockDir, "obsidian.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 25, Path.Combine(blockDir, "stone_bricks.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 26, Path.Combine(blockDir, "mossy_cobblestone.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 27, Path.Combine(blockDir, "sandstone_top.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 28, Path.Combine(blockDir, "sandstone.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 29, Path.Combine(blockDir, "iron_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 30, Path.Combine(blockDir, "gold_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 31, Path.Combine(blockDir, "diamond_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 32, Path.Combine(blockDir, "emerald_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 33, Path.Combine(blockDir, "redstone_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 34, Path.Combine(blockDir, "coal_block.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 35, Path.Combine(blockDir, "tnt_top.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 36, Path.Combine(blockDir, "tnt_side.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 37, Path.Combine(blockDir, "pumpkin_top.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 38, Path.Combine(blockDir, "pumpkin_side.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 39, Path.Combine(blockDir, "melon_top.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 40, Path.Combine(blockDir, "melon_side.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 41, Path.Combine(blockDir, "spruce_planks.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 42, Path.Combine(blockDir, "birch_planks.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 43, Path.Combine(blockDir, "nether_bricks.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 44, Path.Combine(blockDir, "quartz_block_side.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 45, Path.Combine(blockDir, "white_wool.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 46, Path.Combine(blockDir, "red_wool.png"), tileRes, Color.white);
+                    TryLoadAndBlitTile(atlas, 47, Path.Combine(blockDir, "blue_wool.png"), tileRes, Color.white);
                 }
 
                 atlas.Apply(updateMipmaps: false, makeNoLongerReadable: false);
@@ -568,6 +593,26 @@ namespace Minecraft.Presentation.World
                 case BlockId.Glowstone: return new Color(0.96f, 0.84f, 0.36f, 1f);
                 case BlockId.Snow: return new Color(0.95f, 0.97f, 0.99f, 1f);
                 case BlockId.Water: return new Color(0.20f, 0.52f, 0.92f, 0.75f);
+                case BlockId.Obsidian: return new Color(0.12f, 0.08f, 0.18f, 1f);
+                case BlockId.StoneBricks: return new Color(0.48f, 0.48f, 0.50f, 1f);
+                case BlockId.MossyCobblestone: return new Color(0.38f, 0.48f, 0.36f, 1f);
+                case BlockId.Sandstone: return new Color(0.84f, 0.78f, 0.58f, 1f);
+                case BlockId.IronBlock: return new Color(0.86f, 0.86f, 0.88f, 1f);
+                case BlockId.GoldBlock: return new Color(0.96f, 0.82f, 0.22f, 1f);
+                case BlockId.DiamondBlock: return new Color(0.32f, 0.88f, 0.90f, 1f);
+                case BlockId.EmeraldBlock: return new Color(0.18f, 0.80f, 0.36f, 1f);
+                case BlockId.RedstoneBlock: return new Color(0.76f, 0.14f, 0.12f, 1f);
+                case BlockId.CoalBlock: return new Color(0.14f, 0.14f, 0.16f, 1f);
+                case BlockId.Tnt: return new Color(0.82f, 0.24f, 0.18f, 1f);
+                case BlockId.Pumpkin: return new Color(0.86f, 0.50f, 0.14f, 1f);
+                case BlockId.Melon: return new Color(0.56f, 0.74f, 0.22f, 1f);
+                case BlockId.SprucePlanks: return new Color(0.46f, 0.33f, 0.19f, 1f);
+                case BlockId.BirchPlanks: return new Color(0.80f, 0.74f, 0.54f, 1f);
+                case BlockId.NetherBricks: return new Color(0.28f, 0.14f, 0.16f, 1f);
+                case BlockId.QuartzBlock: return new Color(0.92f, 0.90f, 0.86f, 1f);
+                case BlockId.WhiteWool: return new Color(0.93f, 0.93f, 0.93f, 1f);
+                case BlockId.RedWool: return new Color(0.72f, 0.18f, 0.16f, 1f);
+                case BlockId.BlueWool: return new Color(0.20f, 0.32f, 0.68f, 1f);
                 default: return new Color(0.50f, 0.50f, 0.50f, 1f);
             }
         }
@@ -599,6 +644,26 @@ namespace Minecraft.Presentation.World
                 case 21: return new Color(0.96f, 0.84f, 0.36f, 1f); // Glowstone
                 case 22: return new Color(0.95f, 0.97f, 0.99f, 1f); // Snow
                 case 23: return new Color(0.20f, 0.52f, 0.92f, 1f); // Water
+                case 24: return new Color(0.12f, 0.08f, 0.18f, 1f); // Obsidian
+                case 25: return new Color(0.48f, 0.48f, 0.50f, 1f); // Stone Bricks
+                case 26: return new Color(0.38f, 0.48f, 0.36f, 1f); // Mossy Cobblestone
+                case 27: case 28: return new Color(0.84f, 0.78f, 0.58f, 1f); // Sandstone
+                case 29: return new Color(0.86f, 0.86f, 0.88f, 1f); // Iron Block
+                case 30: return new Color(0.96f, 0.82f, 0.22f, 1f); // Gold Block
+                case 31: return new Color(0.32f, 0.88f, 0.90f, 1f); // Diamond Block
+                case 32: return new Color(0.18f, 0.80f, 0.36f, 1f); // Emerald Block
+                case 33: return new Color(0.76f, 0.14f, 0.12f, 1f); // Redstone Block
+                case 34: return new Color(0.14f, 0.14f, 0.16f, 1f); // Coal Block
+                case 35: case 36: return new Color(0.82f, 0.24f, 0.18f, 1f); // TNT
+                case 37: case 38: return new Color(0.86f, 0.50f, 0.14f, 1f); // Pumpkin
+                case 39: case 40: return new Color(0.56f, 0.74f, 0.22f, 1f); // Melon
+                case 41: return new Color(0.46f, 0.33f, 0.19f, 1f); // Spruce Planks
+                case 42: return new Color(0.80f, 0.74f, 0.54f, 1f); // Birch Planks
+                case 43: return new Color(0.28f, 0.14f, 0.16f, 1f); // Nether Bricks
+                case 44: return new Color(0.92f, 0.90f, 0.86f, 1f); // Quartz Block
+                case 45: return new Color(0.93f, 0.93f, 0.93f, 1f); // White Wool
+                case 46: return new Color(0.72f, 0.18f, 0.16f, 1f); // Red Wool
+                case 47: return new Color(0.20f, 0.32f, 0.68f, 1f); // Blue Wool
                 default: return new Color(0.50f, 0.50f, 0.50f, 1f);
             }
         }

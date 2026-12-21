@@ -171,5 +171,31 @@ namespace Minecraft.Domain.Tests
             Assert.That(player.Health.Current, Is.EqualTo(18));
             Assert.That(player.Hunger.Current, Is.EqualTo(18));
         }
+
+        [Test]
+        public void BlockRegistry_RegistersEveryBlockIdAndCraftsNewBlocks()
+        {
+            int blockCount = 0;
+            foreach (BlockId id in System.Enum.GetValues(typeof(BlockId)))
+            {
+                Assert.That(_blocks.Contains(id), Is.True, $"Thiếu đăng ký BlockId.{id} trong BlockRegistry!");
+                blockCount++;
+            }
+            Assert.That(blockCount, Is.GreaterThanOrEqualTo(41)); // Air + 40 blocks
+
+            // Chế tạo 4 StoneBricks trên lưới 2×2
+            var inv = new Inventory();
+            var g2 = new CraftingGrid(2);
+            for (int i = 0; i < 4; i++) g2.SetCell(i, new ItemStack(_items.Get(ItemId.Stone), 1));
+            Assert.That(_crafting.TryCraftShaped(g2, _recipes, inv, out Item bricks), Is.True);
+            Assert.That(bricks.Id, Is.EqualTo(ItemId.StoneBricks));
+            Assert.That(inv.CountItem(ItemId.StoneBricks), Is.EqualTo(4));
+
+            // Chế tạo DiamondBlock trên lưới 3×3
+            var g3 = new CraftingGrid(3);
+            for (int i = 0; i < 9; i++) g3.SetCell(i, new ItemStack(_items.Get(ItemId.Diamond), 1));
+            Assert.That(_crafting.TryCraftShaped(g3, _recipes, inv, out Item dBlock), Is.True);
+            Assert.That(dBlock.Id, Is.EqualTo(ItemId.DiamondBlock));
+        }
     }
 }

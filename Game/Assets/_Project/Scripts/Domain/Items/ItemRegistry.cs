@@ -104,6 +104,26 @@ namespace Minecraft.Domain.Items
             registry.Register(new BlockItem(ItemId.Glowstone, "Glowstone", BlockId.Glowstone));
             registry.Register(new BlockItem(ItemId.Snow, "Snow Block", BlockId.Snow));
             registry.Register(new BlockItem(ItemId.Water, "Water", BlockId.Water));
+            registry.Register(new BlockItem(ItemId.Obsidian, "Obsidian", BlockId.Obsidian));
+            registry.Register(new BlockItem(ItemId.StoneBricks, "Stone Bricks", BlockId.StoneBricks));
+            registry.Register(new BlockItem(ItemId.MossyCobblestone, "Mossy Cobblestone", BlockId.MossyCobblestone));
+            registry.Register(new BlockItem(ItemId.Sandstone, "Sandstone", BlockId.Sandstone));
+            registry.Register(new BlockItem(ItemId.IronBlock, "Block of Iron", BlockId.IronBlock));
+            registry.Register(new BlockItem(ItemId.GoldBlock, "Block of Gold", BlockId.GoldBlock));
+            registry.Register(new BlockItem(ItemId.DiamondBlock, "Block of Diamond", BlockId.DiamondBlock));
+            registry.Register(new BlockItem(ItemId.EmeraldBlock, "Block of Emerald", BlockId.EmeraldBlock));
+            registry.Register(new BlockItem(ItemId.RedstoneBlock, "Block of Redstone", BlockId.RedstoneBlock));
+            registry.Register(new BlockItem(ItemId.CoalBlock, "Block of Coal", BlockId.CoalBlock));
+            registry.Register(new BlockItem(ItemId.Tnt, "TNT", BlockId.Tnt));
+            registry.Register(new BlockItem(ItemId.Pumpkin, "Pumpkin", BlockId.Pumpkin));
+            registry.Register(new BlockItem(ItemId.Melon, "Melon", BlockId.Melon));
+            registry.Register(new BlockItem(ItemId.SprucePlanks, "Spruce Planks", BlockId.SprucePlanks));
+            registry.Register(new BlockItem(ItemId.BirchPlanks, "Birch Planks", BlockId.BirchPlanks));
+            registry.Register(new BlockItem(ItemId.NetherBricks, "Nether Bricks", BlockId.NetherBricks));
+            registry.Register(new BlockItem(ItemId.QuartzBlock, "Block of Quartz", BlockId.QuartzBlock));
+            registry.Register(new BlockItem(ItemId.WhiteWool, "White Wool", BlockId.WhiteWool));
+            registry.Register(new BlockItem(ItemId.RedWool, "Red Wool", BlockId.RedWool));
+            registry.Register(new BlockItem(ItemId.BlueWool, "Blue Wool", BlockId.BlueWool));
 
             // 2. Đăng ký nguyên liệu và công cụ (dải ID 100..199)
             registry.Register(new MaterialItem(ItemId.Stick, "Stick", maxStackSize: 64));
