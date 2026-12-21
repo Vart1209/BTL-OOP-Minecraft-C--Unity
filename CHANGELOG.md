@@ -5,6 +5,24 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.5.2] - 2026-12-22 02:38 (+07:00) — Bổ sung cơ chế trừ độ đói tự nhiên (90s/1 điểm) và trừ thêm khi đang hồi máu
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Survival (B)
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `Game/Assets/_Project/Scripts/Domain/Entities/Hunger.cs` — Thêm hằng `PassiveDrainIntervalSeconds = 90.0f` và bộ đếm `_drainTimer` (được reset trong `ResetToMax()`). Trong `Tick()` ở chế độ Survival: tự động trừ 1 điểm đói mỗi 90 giây; khi đang hồi máu (`Current >= 18` và `Health.Current < Health.Max`) mỗi chu kỳ 4s vừa hồi 1 máu vừa trừ thêm 1 điểm đói. Chế độ Creative vẫn miễn trừ.
+  - `Game/Assets/_Project/Tests/EditMode/SurvivalAndCraftingTests.cs` — Thêm 3 unit test kiểm chứng trừ đói tự nhiên 90s/1 điểm, trừ thêm khi hồi máu và không trừ ở chế độ Creative.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **102/102 Passed, 0 Failed (177 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - **Đóng gói nghiệp vụ tại Domain (`Hunger`):** Toàn bộ quy luật sinh tồn (đói tự nhiên, tiêu hao khi hồi máu, sát thương khi đói = 0) được đóng gói trong `Hunger.Tick(...)` thuần C#, dễ unit test không cần Unity và tự động cập nhật UI qua sự kiện Observer `HungerChanged`.
+
+---
+
 ## [v1.5.1] - 2026-12-22 02:36 (+07:00) — Sửa lỗi vật phẩm 2D (kiếm, táo, dụng cụ, thỏi sắt) bị kéo dãn/cắt mép khi cầm tay và rơi
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Presentation (Shared)

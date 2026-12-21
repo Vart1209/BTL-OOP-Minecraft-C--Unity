@@ -178,5 +178,47 @@ namespace Minecraft.Domain.Tests
             Assert.That(player.Hunger.Current, Is.EqualTo(14)); // 10 + 4 = 14
             Assert.That(player.Inventory.CountItem(ItemId.Apple), Is.EqualTo(2)); // 3 - 1 = 2
         }
+
+        [Test]
+        public void Hunger_PassiveDrain_ReducesOnePointEvery90Seconds_InSurvival()
+        {
+            Health health = new Health(maxHealth: 20);
+            Hunger hunger = new Hunger(maxHunger: 20);
+            TestGameMode survival = new TestGameMode { CanTakeDamage = true };
+
+            hunger.Tick(89.0f, health, survival);
+            Assert.That(hunger.Current, Is.EqualTo(20));
+
+            hunger.Tick(1.0f, health, survival);
+            Assert.That(hunger.Current, Is.EqualTo(19));
+
+            hunger.Tick(180.0f, health, survival);
+            Assert.That(hunger.Current, Is.EqualTo(17));
+        }
+
+        [Test]
+        public void Hunger_HealingConsumesExtraHunger_FasterThanPassiveDrain()
+        {
+            Health health = new Health(maxHealth: 20);
+            TestGameMode survival = new TestGameMode { CanTakeDamage = true };
+            health.TakeDamage(5, survival); // 15/20 HP
+            Hunger hunger = new Hunger(maxHunger: 20);
+
+            // Sau 1 chu kỳ 4s khi máu chưa đầy và đói >= 18: hồi 1 máu và trừ thêm 1 độ đói
+            hunger.Tick(4.0f, health, survival);
+            Assert.That(health.Current, Is.EqualTo(16));
+            Assert.That(hunger.Current, Is.EqualTo(19));
+        }
+
+        [Test]
+        public void Hunger_InCreative_DoesNotDrain()
+        {
+            Health health = new Health(maxHealth: 20);
+            Hunger hunger = new Hunger(maxHunger: 20);
+            TestGameMode creative = new TestGameMode { CanTakeDamage = false };
+
+            hunger.Tick(200.0f, health, creative);
+            Assert.That(hunger.Current, Is.EqualTo(20));
+        }
     }
 }

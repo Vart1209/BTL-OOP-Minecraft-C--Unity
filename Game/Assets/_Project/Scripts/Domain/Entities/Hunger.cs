@@ -19,9 +19,13 @@ namespace Minecraft.Domain.Entities
         /// <summary>Chu kỳ kiểm tra hiệu ứng đói/hồi phục tính bằng giây.</summary>
         public const float HungerIntervalSeconds = 4.0f;
 
+        /// <summary>Chu kỳ trừ tự nhiên 1 điểm độ đói ở chế độ Survival (giây).</summary>
+        public const float PassiveDrainIntervalSeconds = 90.0f;
+
         private int _current;
         private readonly int _max;
         private float _tickTimer;
+        private float _drainTimer;
 
         /// <summary>Chỉ số điểm đói hiện tại (0..Max).</summary>
         public int Current => _current;
@@ -109,6 +113,7 @@ namespace Minecraft.Domain.Entities
         {
             _current = _max;
             _tickTimer = 0f;
+            _drainTimer = 0f;
             HungerChanged?.Invoke(_current, _max);
         }
 
@@ -131,6 +136,21 @@ namespace Minecraft.Domain.Entities
                 return;
             }
 
+            // Giảm độ đói tự nhiên theo thời gian (mặc định 90s / 1 điểm)
+            if (_current > 0)
+            {
+                _drainTimer += deltaTime;
+                while (_drainTimer >= PassiveDrainIntervalSeconds && _current > 0)
+                {
+                    _drainTimer -= PassiveDrainIntervalSeconds;
+                    Reduce(1);
+                }
+            }
+            else
+            {
+                _drainTimer = 0f;
+            }
+
             _tickTimer += deltaTime;
             if (_tickTimer >= HungerIntervalSeconds)
             {
@@ -141,10 +161,11 @@ namespace Minecraft.Domain.Entities
                 {
                     playerHealth?.TakeDamage(1, gameMode);
                 }
-                // Quy tắc R8: Đói >= 18 thì hồi 1 máu
+                // Quy tắc R8: Đói >= 18 thì hồi 1 máu và tiêu hao thêm 1 điểm độ đói
                 else if (_current >= 18 && playerHealth != null && playerHealth.Current < playerHealth.Max)
                 {
                     playerHealth.Heal(1);
+                    Reduce(1);
                 }
             }
         }
