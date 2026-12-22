@@ -5,6 +5,20 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.3] - 2026-12-22 07:35 (+07:00) — Đẩy Sơ đồ UML HTML tương tác, viết lại `README.md` chuẩn `v1.9.2` & Đóng gói phát hành GitHub Release
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup
+- **Thêm mới (Added):**
+  - `docs/uml/So_Do_UML_Tong_The_v1.5.3.html` — Đẩy sơ đồ UML tổng thể dạng HTML tương tác (kéo thả, zoom, lọc Phân hệ A/B, lọc 5 Design Pattern, xuất SVG) lên kho lưu trữ GitHub.
+- **Chỉnh sửa (Changed):**
+  - `README.md` — Viết lại toàn bộ theo mốc `v1.9.2` (95 tệp C#, 41 Block, 96 Item, 46 công thức theo hình, 8 công thức Lò nung, 4 Độ khó, Menu Đa Thế giới, 112/112 Unit Tests, link Sơ đồ UML HTML và link tải bản đóng gói `.app` / `.exe` / mã nguồn sạch trên GitHub Releases).
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Đóng gói tài nguyên thực thi (`.app` / `.zip` mã nguồn sạch không chứa `Library/`/`Temp/`) qua **GitHub Releases** giúp repository Git nhẹ, đúng chuẩn công nghiệp và tránh vượt giới hạn 100 MB/file của Git.
+
+---
+
 ## [v1.9.2] - 2026-12-22 06:32 (+07:00) — Tự động phóng to (HiDPI / Retina Scaling) cho Menu Chính, Pause Menu, HUD & Túi đồ
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Presentation (Shared)

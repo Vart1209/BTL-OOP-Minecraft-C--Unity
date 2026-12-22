@@ -1,113 +1,119 @@
-# Minecraft Voxel Survival & Creative – Bài Tập Lớn Lập Trình Hướng Đối Tượng (OOP) `v1.5.3`
+# Minecraft Voxel Survival & Creative — Bài Tập Lớn OOP (MI4090 • Nhóm 103) `v1.9.2`
 
-Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ 3 chế độ **Survival**, **Creative**, **Adventure**) xây dựng bằng **C# trên Unity 6 (`6000.6.8f1`)**, thiết kế theo kiến trúc phân tầng Clean Architecture 4 Assembly (`Domain` / `Application` / `Infrastructure` / `Presentation`) bám sát 100% **20/20 tiêu chí Barem chấm điểm nhóm 2 người ([S2])**.
+Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ **Menu Đa Thế giới**, **4 Độ khó `Peaceful–Hard`**, **3 Chế độ chơi `Survival` / `Creative` / `Adventure`**, **Phá khối chuẩn Minecraft 1.8**, **Chế tạo 2×2 / Bàn 3×3**, **Lò nung**, **Trứng sinh quái** & **Mob Pixel-Art 16×16**) xây dựng bằng **C# trên Unity 6**, thiết kế theo **Clean Architecture 4 Assembly** (`Domain` / `Application` / `Infrastructure` / `Presentation`) bám sát **20/20 tiêu chí Barem [S2]**.
+
+- **Nhóm thực hiện:** Nhóm 103 — **Ngô Ngọc Thái** (`202418984`, Phân hệ A: Thế giới & Hạ tầng) & **Trần Vũ Anh** (`202418840`, Phân hệ B: Người chơi, Chế tạo & Sinh tồn).
 
 ---
 
-## 📊 Thống kê Tổng quan Dự án (`v1.5.3`)
+## 📦 Tải Bản Chạy & Mã Nguồn Đóng Gói (GitHub Releases)
+
+👉 **Tải trực tiếp tại trang phát hành:** [GitHub Releases — `v1.9.2`](https://github.com/Vart1209/BTL-OOP-Minecraft-C--Unity/releases/tag/v1.9.2)
+
+| Gói tải về | Mô tả | Cách chạy |
+| :--- | :--- | :--- |
+| **`ProjectMinecraftOPP_macOS.app.zip`** | Bản thực thi **macOS (`.app`)** đã đóng gói đầy đủ `StreamingAssets` (`HyperRealistic`, `OptimumRealism_64x`, `config.json`) | Giải nén → mở `ProjectMinecraftOPP.app` *(nếu macOS chặn Gatekeeper: chuột phải → Open)* |
+| **`ProjectMinecraftOPP_Windows.zip`** | Bản thực thi **Windows 64-bit (`.exe`)** *(được bổ sung ngay khi build Windows hoàn tất)* | Giải nén cả thư mục → chạy `ProjectMinecraftOPP.exe` |
+| **`Minecraft_Voxel_OOP_Source_v1.9.2.zip`** | **1 thư mục mã nguồn sạch** (`Game/`, `docs/`, `README.md`, `CHANGELOG.md`, không dính `Library/`/`Temp/`) | Giải nén → mở thư mục `Game` bằng **Unity Hub (Unity 6)** |
+
+---
+
+## 📊 Thống kê Tổng quan Dự án (`v1.9.2`)
 
 | Hạng mục | Chỉ số Đạt được | Yêu cầu Barem [S2] |
 | :--- | :--- | :--- |
-| **Phiên bản phát hành** | **`v1.5.3`** (`HyperRealistic` mặc định, chế tạo 2×2/3×3, combat i-frame, hunger 90s/1) | Hoàn chỉnh, chạy ổn định |
-| **Kiến trúc Phân tầng (`.asmdef`)** | **4 tầng độc lập** (`Domain` & `Application` bật `noEngineReferences: true`) | $\ge 3$ tầng (Tiêu chí 8) |
-| **Tổng số file mã nguồn C#** | **92 files `.cs`** (`Domain` 63, `Application` 11, `Infrastructure` 4, `Presentation` 14) + **18 files Unit Test** | Mỗi lớp 1 file `.cs` riêng |
-| **Số lượng Use Case** | **12 Use Cases** (6 UC Thành viên A + 6 UC Thành viên B) | $\ge 8$ Use Cases (Tiêu chí 1) |
-| **Dữ liệu mặc định** | **20 loại khối** (ngoài `Air`), **31 loại vật phẩm** (ngoài `None`), **13 công thức danh sách + 14 công thức theo hình** | $\ge 15$ lớp (Tiêu chí 2) |
-| **Quy tắc nghiệp vụ** | **12 quy tắc (R1–R12)** trải đều cả 2 phân hệ | $\ge 8$ quy tắc (Tiêu chí 3) |
-| **Design Patterns áp dụng** | **5 Patterns**: Strategy, Observer, State, Factory, Repository (0 Singleton) | $\ge 3$ Patterns (Tiêu chí 9–12) |
-| **Kiểm thử tự động (NUnit)** | **102/102 EditMode PASS, 0 Failed** (`dotnet test`, ghi nhận từ `v1.5.2`; `v1.5.3` chỉ bổ sung tài nguyên & `.meta`) | $\ge 20$ Test Cases (Tiêu chí 18) |
+| **Kiến trúc Phân tầng (`.asmdef`)** | **4 tầng độc lập** (`Domain` & `Application` bật `noEngineReferences: true`, 0 `using UnityEngine`) | $\ge 3$ tầng (TC 8) |
+| **Tổng số file mã nguồn C#** | **95 tệp `.cs`** (`Domain` 64, `Application` 12, `Infrastructure` 4, `Presentation` 15) + **18 tệp kiểm thử** | Mỗi lớp 1 tệp riêng |
+| **Số lượng Use Case** | **12 Use Cases** (6 UC Phân hệ A + 6 UC Phân hệ B) | $\ge 8$ Use Cases (TC 1) |
+| **Nội dung trong game** | **41 loại khối** (ngoài `Air`), **96 vật phẩm**, **46 công thức theo hình (2×2/3×3)**, **8 công thức Lò nung**, **4 độ khó**, **2 Trứng sinh Mob** | $\ge 15$ lớp (TC 2) |
+| **Quy tắc nghiệp vụ** | **12 quy tắc (R1–R12)** + công thức phá khối chuẩn **Minecraft 1.8 Wiki** | $\ge 8$ quy tắc (TC 3) |
+| **Design Patterns áp dụng** | **5 Patterns**: Strategy, Observer, State, Factory, Repository (**0 Singleton**) | $\ge 3$ Patterns (TC 9–12) |
+| **Kiểm thử tự động (NUnit)** | **112/112 EditMode PASS, 0 Failed (`0.174s` trên Unity 6 Test Runner)** | $\ge 20$ Test Cases (TC 18) |
 
 ---
 
-## 📚 Hồ sơ Tài liệu, Sơ đồ UML & Cẩm nang Vấn đáp
+## 🗺️ Sơ đồ UML Tương tác & Tài liệu Dự án
 
-1. **Kế hoạch & Thiết kế tổng thể:** [`docs/brainstorm.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/docs/brainstorm.md)
-2. **Sơ đồ Use Case & Đặc tả 12 Use Case (Tiêu chí 1 & 4):** [`docs/uml/use-case-diagram.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/docs/uml/use-case-diagram.md)
-3. **Sơ đồ Lớp UML Tổng thể & 5 Mối Quan hệ OOP (Tiêu chí 2, 5, 6):** [`docs/uml/class-diagram.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/docs/uml/class-diagram.md)
-4. **Bộ 4 Sơ đồ Tuần tự — Sequence Diagrams (Tiêu chí 7):** [`docs/uml/sequence-diagrams.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/docs/uml/sequence-diagrams.md)
-5. **Cẩm nang Bảo vệ, Ánh xạ 20 Tiêu chí, 3 Bài Mở rộng & 10 Câu hỏi Vấn đáp:** [`docs/defense-guide.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/docs/defense-guide.md)
-6. **Nhật ký Phiên bản Tự động (`v0.1.0` $\rightarrow$ `v1.5.3`):** [`CHANGELOG.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/CHANGELOG.md)
-7. **Quy tắc Kiến trúc & OOP của Dự án:** [`AGENTS.md`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/AGENTS.md)
-8. **Barem chấm điểm gốc:** [`Barem cham diem/Checklist_BTL_LTHDT_v2.xlsx`](file:///Users/admin/Documents/CodeProJect/MINECRAFT/Barem%20cham%20diem/Checklist_BTL_LTHDT_v2.xlsx)
-
----
-
-## 🚀 Hướng dẫn Mở Dự án & Chơi Ngay Trong 1 Click (Unity 6)
-
-Dự án trang bị sẵn công cụ Editor tự động dựng toàn bộ Scene và kết nối Dependency Injection chỉ với **1 cú nhấp chuột**:
-
-1. Mở **Unity Hub** $\rightarrow$ **Add project from disk** $\rightarrow$ chọn thư mục `MINECRAFT/Game` (sử dụng **Unity 6 `6000.6.8f1`** hoặc bản Unity 6 tương đương).
-2. Trên thanh Menu trên cùng của Unity Editor, chọn:
-   - **`Minecraft OOP -> 1. Auto-Setup Playable Game Scene`**: Tự động tạo `Directional Light` (`DayNightView`, `AtmosphereFogView`), `WorldRoot` (`WorldView`, `ResourcePackView`), `Player` tại `(0, 42, 0)` (`FirstPersonPlayerController`, `PlayerInteractionController`, `Main Camera`), `HUD` (`SandboxHudView`) và nối toàn bộ tham chiếu vào `GameBootstrap`.
-   - *(Tùy chọn)* **`Minecraft OOP -> 2. Generate All 4 Scenes (MainMenu, Game, Sandbox_A, Sandbox_B)`**: Tự động khởi tạo và lưu đủ 4 file `.unity` vào `Assets/_Project/Scenes/`.
-3. Nhấn nút **Play (▶)** trong Unity Editor để chơi ngay lập tức!
+- 🌐 **Sơ đồ UML Tổng thể Tương tác (HTML — kéo thả, zoom, lọc Phân hệ A/B, lọc 5 Design Pattern, xuất SVG):**
+  [`docs/uml/So_Do_UML_Tong_The_v1.5.3.html`](docs/uml/So_Do_UML_Tong_The_v1.5.3.html) *(tải về hoặc mở trực tiếp bằng trình duyệt)*
+- 📐 **Sơ đồ Use Case & Đặc tả 12 Use Case:** [`docs/uml/use-case-diagram.md`](docs/uml/use-case-diagram.md)
+- 🏗️ **Sơ đồ Lớp UML & 5 Mối quan hệ OOP:** [`docs/uml/class-diagram.md`](docs/uml/class-diagram.md)
+- 🔄 **Bộ 4 Sơ đồ Tuần tự (Sequence Diagrams A1, A2, B1, B2):** [`docs/uml/sequence-diagrams.md`](docs/uml/sequence-diagrams.md)
+- 🛡️ **Cẩm nang Bảo vệ & Ánh xạ 20 Tiêu chí:** [`docs/defense-guide.md`](docs/defense-guide.md)
+- 📝 **Nhật ký Phiên bản Tự động (`v0.1.0` → `v1.9.2`):** [`CHANGELOG.md`](CHANGELOG.md)
+- 📋 **Barem chấm điểm:** [`Barem cham diem/Checklist_BTL_LTHDT_v2.xlsx`](Barem%20cham%20diem/Checklist_BTL_LTHDT_v2.xlsx)
 
 ---
 
-## 🎮 Bảng Phím Tắt Điều Khiển Trong Game
+## 🚀 Hướng dẫn Mở Mã nguồn & Chạy trong Unity 6
 
-| Phím / Thao tác | Chức năng trong Game | Use Case / Quy tắc Minh chứng |
-| :--- | :--- | :--- |
-| **`W`, `A`, `S`, `D`** | Di chuyển nhân vật theo hướng nhìn Camera | UC07 — Di chuyển FPS |
-| **`Chuột (Mouse X/Y)`** | Xoay góc nhìn thứ nhất 360 độ | UC07 — Điều khiển Camera |
-| **`Space`** | Nhảy (ở Survival) / Bay lên cao (ở Creative) | UC07, Quy tắc R12 (`IGameMode.CanFly`) |
-| **`Left Shift`** | Hạ độ cao khi đang bay (ở Creative) | UC07, Quy tắc R12 |
-| **`Chuột trái (LMB)`** | Phá hủy khối đang nhắm tới (tầm với $\le 5$ block) | UC03, Quy tắc R1, R3, R4, R5, R7 |
-| **`Chuột phải (RMB)`** | Ăn thức ăn đang cầm (`Apple`) hoặc Đặt khối vào ô liền kề | UC10 (Ăn), UC04 (Đặt khối), Quy tắc R2, R3 |
-| **`Phím số 1 .. 9` / `Con lăn`** | Chọn ô vật phẩm trên thanh Hotbar khi túi đồ đóng | UC08 — Quản lý Hotbar |
-| **`Phím E` hoặc `Tab`** | Bật/tắt **Túi đồ 36 ô** + lưới chế tạo **2×2**; click nhấc/đặt/đổi, giữ kéo trái chia đều, click/kéo phải thả 1, Shift+nhấp chuyển nhanh | UC08, UC09 — Inventory & Shaped Crafting |
-| **`Phím C` / chuột phải Bàn chế tạo** | Bật/tắt **Bàn chế tạo 3×3** (14 công thức theo hình) & danh sách 13 công thức; Creative có catalog vật phẩm | UC09 — Chế tạo atomic, kiểm tra sức chứa đầu ra |
-| **`Phím F1`** | Chuyển đổi xoay vòng chế độ chơi: **Survival $\rightarrow$ Creative $\rightarrow$ Adventure** | UC11 — State Pattern (`IGameMode`) |
-| **`Phím F2`** | Đổi nóng Gói Tài nguyên (Resource Pack): **`HyperRealistic` $\rightarrow$ `OptimumRealism_64x` $\rightarrow$ `default`** (đồng bộ địa hình, UI, tay cầm & vật phẩm rơi) | UC06 — Strategy + Observer Pattern |
-| **`Phím F5`** | **Lưu nhanh thế giới (Quick Save)** ra `persistentDataPath/quicksave.json` | UC05 — Repository Pattern + `try-catch` |
-| **`Phím F9`** | **Tải nhanh thế giới (Quick Load)** từ `persistentDataPath/quicksave.json` | UC05 — Khôi phục Thế giới & Người chơi |
+1. Mở **Unity Hub** → **Add project from disk** → chọn thư mục **`Game`** (khuyến nghị **Unity 6 `6000.6.x`**).
+2. Mở Scene `Assets/_Project/Scenes/Game.unity` (hoặc vào menu **`Minecraft OOP → 1. Auto-Setup Playable Game Scene`** để tự động nối toàn bộ Dependency Injection vào `GameBootstrap`).
+3. Nhấn **Play (▶)** — **Menu Chính** sẽ hiện lên cho phép **Tạo thế giới mới** (tùy chọn Seed ngẫu nhiên, GameMode, 4 Độ khó), **Tải / Xóa thế giới đã lưu** hoặc **Chơi nhanh (Seed gốc `20261107`)**.
 
 ---
 
-## 🗂️ Cấu trúc Thư mục Dự án
+## 🎮 Phím tắt & Tính năng Chính
+
+| Phím / Thao tác | Chức năng trong Game |
+| :--- | :--- |
+| **`W, A, S, D` + `Chuột`** | Di chuyển góc nhìn thứ nhất (`Space`: Nhảy / Bay ở Creative; `Left Shift`: Hạ độ cao) |
+| **`Giữ Chuột trái (LMB)`** | Đánh Mob (có i-frame 1s, nháy đỏ) hoặc **Giữ để đào khối** theo thời gian & tier chuẩn **Minecraft 1.8** (thanh tiến độ dưới tâm ngắm) |
+| **`Chuột phải (RMB)`** | Ăn thức ăn / Dùng **Trứng sinh quái** (`Zombie`, `Cow`) / Mở **Bàn chế tạo 3×3** hoặc **Lò nung** / Đặt khối |
+| **`Phím 1 .. 9` / `Con lăn`** | Chọn ô trên thanh Hotbar |
+| **`E` hoặc `Tab`** | Mở **Túi đồ 36 ô** + lưới chế tạo **2×2** (kéo thả chia đều, chuột phải thả 1, Shift+click chuyển nhanh; Creative có Kho sáng tạo) |
+| **`C`** | Mở **Sổ công thức** (tra cứu công thức; chế tạo 3×3 bắt buộc đặt & chuột phải vào **Crafting Table**) |
+| **`Esc`** | Mở **Menu Tạm dừng**: Tiếp tục, đổi **Độ khó** trực tiếp (`Peaceful`/`Easy`/`Normal`/`Hard`), Lưu thế giới, Lưu & Về Menu chính |
+| **`F1` / `F2` / `F5` / `F9`** | Đổi GameMode (`Survival → Creative → Adventure`) / Đổi Resource Pack (`HyperRealistic → OptimumRealism_64x → default`) / Lưu nhanh / Tải nhanh |
+
+---
+
+## 🧪 Kiểm thử Tự động (112/112 EditMode Tests PASS)
+
+Toàn bộ **112 ca kiểm thử** nằm trong **18 tệp NUnit** tại [`Game/Assets/_Project/Tests/EditMode/`](Game/Assets/_Project/Tests/EditMode/):
+
+| Nhóm kiểm thử | Số tệp | Số ca | Phạm vi kiểm chứng |
+| :--- | :---: | :---: | :--- |
+| **1. Thế giới, Voxel & Phá khối (Phân hệ A)** | 4 | **30** | `DomainContractsTests`, `WorldDomainTests`, `VoxelInteractionTests`, `TieredMiningAndDurabilityApplicationTests` |
+| **2. Lưu/Tải, Cấu hình & Môi trường (Phân hệ A)** | 4 | **15** | `PersistenceTests`, `ResourcePackTests`, `ConfigLoaderTests`, `DayNightCycleTests` |
+| **3. Túi đồ, Chế tạo 2×2/3×3 & Lò nung (Phân hệ B)** | 5 | **34** | `CraftingGridTests`, `SurvivalAndCraftingTests`, `BagTransferTests`, `InventoryAndItemsTests`, `ToolDurabilityAndTierDomainTests` |
+| **4. Mob, Chiến đấu, Độ khó & GameMode (Phân hệ B)** | 5 | **33** | `MobCombatAndGameModeServiceTests`, `MobHierarchyTests`, `MobSpawnerTests`, `DeathDropAndAtmosphereTests`, `GameModeTests` (+4 `[TestCase]`) |
+| **Tổng cộng** | **18** | **112** | **112/112 PASS • 0 Failed • 0.174s (Unity 6 EditMode)** |
+
+- **Cách chạy:** Trong Unity Editor chọn **Window → General → Test Runner → EditMode → Run All**.
+
+---
+
+## 🗂️ Cấu trúc Thư mục
 
 ```text
 MINECRAFT/
-├── AGENTS.md                        # Quy tắc kiến trúc OOP & tự động ghi CHANGELOG.md
-├── CHANGELOG.md                     # Nhật ký phiên bản tự động (v0.1.0 -> v1.5.3)
-├── README.md                        # Tài liệu hướng dẫn cài đặt, điều khiển & tổng quan
+├── README.md                                 # Hướng dẫn cài đặt, tải bản chạy, điều khiển & tổng quan
+├── CHANGELOG.md                              # Nhật ký phiên bản tự động (v0.1.0 -> v1.9.2)
+├── AGENTS.md                                 # Quy tắc kiến trúc OOP & quy chuẩn nhóm
 ├── docs/
-│   ├── brainstorm.md                # Tài liệu phân tích & thiết kế ban đầu
-│   ├── defense-guide.md             # Cẩm nang bảo vệ 20 tiêu chí, 3 bài mở rộng & câu hỏi vấn đáp
-│   ├── superpowers/plans/           # Kế hoạch triển khai chi tiết từng tuần (T0 -> T5)
+│   ├── defense-guide.md                      # Cẩm nang bảo vệ & ánh xạ 20 tiêu chí
 │   └── uml/
-│       ├── use-case-diagram.md      # Sơ đồ Use Case & đặc tả 12 Use Cases (Tiêu chí 1, 4)
-│       ├── class-diagram.md         # Sơ đồ lớp 35 classes, 22 thực thể & 5 quan hệ (Tiêu chí 2, 5, 6)
-│       └── sequence-diagrams.md     # 4 Sơ đồ tuần tự của A và B (Tiêu chí 7)
-└── Game/                            # Thư mục gốc của Unity 6 Project
+│       ├── So_Do_UML_Tong_The_v1.5.3.html    # Sơ đồ UML tổng thể tương tác (HTML offline)
+│       ├── use-case-diagram.md               # Sơ đồ Use Case & đặc tả 12 UC
+│       ├── class-diagram.md                  # Sơ đồ Lớp UML
+│       └── sequence-diagrams.md              # 4 Sơ đồ Tuần tự (A1, A2, B1, B2)
+└── Game/                                     # Unity 6 Project
     └── Assets/
         ├── _Project/
         │   ├── Scripts/
-        │   │   ├── Domain/          # Minecraft.Domain.asmdef (C# thuần 100%, noEngineReferences: true)
-        │   │   ├── Application/     # Minecraft.Application.asmdef (11 Services điều phối 12 Use Cases)
-        │   │   ├── Infrastructure/  # Minecraft.Infrastructure.asmdef (JSON Save/Load, Config, ResourcePack)
-        │   │   └── Presentation/    # Minecraft.Presentation.asmdef (Views, Controllers, GameBootstrap, EditorSceneSetup)
-        │   ├── Art/                 # Materials & Textures mặc định
-        │   ├── Scenes/              # MainMenu, Game, Sandbox_A, Sandbox_B
-        │   └── Tests/EditMode/      # 18 file NUnit EditMode Test (102/102 PASS)
+        │   │   ├── Domain/                   # 64 tệp C# thuần (noEngineReferences: true)
+        │   │   ├── Application/              # 12 tệp Services (noEngineReferences: true)
+        │   │   ├── Infrastructure/           # 4 tệp JSON Save/Load, Config, ResourcePack
+        │   │   └── Presentation/             # 15 tệp Views, Controllers, Menu, Bootstrap
+        │   ├── Scenes/                       # Game.unity & các Scene sandbox
+        │   └── Tests/EditMode/               # 18 tệp NUnit (112/112 PASS)
         └── StreamingAssets/
-            ├── config.json          # Cấu hình Seed, RenderDistance, MaxHealth/Hunger, activePack ngoài code
-            └── ResourcePacks/
-                ├── HyperRealistic/      # Gói tài nguyên mặc định (đầy đủ 23/23 block & 11/11 item)
-                └── OptimumRealism_64x/  # Gói tài nguyên 64x64 kèm pack.mcmeta & textures
+            ├── config.json
+            └── ResourcePacks/                # HyperRealistic (mặc định) & OptimumRealism_64x
 ```
 
 ---
 
-## 🧪 Hướng dẫn Chạy Kiểm thử Tự động (102 EditMode Tests)
-
-- **Cách 1 (Trong Unity Editor):** Mở **Window $\rightarrow$ General $\rightarrow$ Test Runner** $\rightarrow$ chọn tab **EditMode** $\rightarrow$ bấm **Run All**.
-- **Cách 2 (Qua .NET CLI):** Chạy `dotnet test` trên project kiểm thử thuần C# (kết quả ghi nhận ở `v1.5.2`: **102/102 PASS, 0 Failed**; `v1.5.3` chỉ bổ sung tài nguyên `HyperRealistic` và `.meta`).
-- **Phạm vi chính:** `BagTransferTests`, `CraftingGridTests` (2×2 & 3×3 shaped), `MobCombatAndGameModeServiceTests` (i-frame 1s, miễn nhiễm hồi sinh 2s, đánh cận chiến), `SurvivalAndCraftingTests` (trừ đói 90s/1 & khi hồi máu), `PersistenceTests` (lưu/tải kèm độ bền công cụ).
-
----
-
-## 📜 Giấy phép & Ghi nhận Tài nguyên (Credits)
-
-- Các gói tài nguyên mẫu trong `Game/Assets/StreamingAssets/ResourcePacks/` (`HyperRealistic/`, `OptimumRealism_64x/`) được tích hợp phục vụ mục đích học tập và minh họa cơ chế nạp gói tài nguyên động (`FolderResourcePackProvider`).
-- Mã nguồn dự án được phát triển phục vụ học phần **Lập trình Hướng Đối tượng (OOP)**.
+## 📜 Ghi nhận Tài nguyên
+- Các gói tài nguyên mẫu (`HyperRealistic/`, `OptimumRealism_64x/`) được tích hợp phục vụ mục đích học tập cho học phần **Lập trình Hướng Đối tượng (MI4090 — ĐHBK Hà Nội)**.

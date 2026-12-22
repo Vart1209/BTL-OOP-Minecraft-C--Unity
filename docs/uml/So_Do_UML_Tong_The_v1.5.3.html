@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sơ đồ UML Tổng thể Hệ thống — Minecraft Voxel OOP (v1.5.3)</title>
+<style>
+  :root {
+    --hust-navy: #00376f;
+    --hust-red: #c00000;
+    --hust-gold: #f3c309;
+    --teal: #0d7a5f;
+    --slate: #475569;
+    --bg: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    user-select: none;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    background: var(--hust-navy); color: #fff;
+    border-bottom: 3px solid var(--hust-red);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  }
+  .topbar-row1 {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 14px; gap: 10px; flex-wrap: nowrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-badge {
+    background: var(--hust-red); color: #fff; font-weight: 800; white-space: nowrap;
+    font-size: 11px; padding: 3px 8px; border-radius: 5px; letter-spacing: .4px;
+  }
+  .brand h1 {
+    font-size: 15px; font-weight: 700; color: var(--hust-gold);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand small {
+    font-size: 11.5px; color: #cbd5e1; font-weight: 400; white-space: nowrap;
+  }
+
+  .search-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .search-input {
+    width: 190px; padding: 4px 9px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,.28);
+    background: rgba(255,255,255,.12); color: #fff;
+    font-size: 12.5px; outline: none;
+  }
+  .search-input::placeholder { color: #cbd5e1; }
+  .search-input:focus { background: rgba(255,255,255,.2); border-color: var(--hust-gold); }
+
+  .zoom-controls { display: flex; align-items: center; gap: 4px; }
+  .btn {
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12); color: #fff; white-space: nowrap;
+    padding: 4px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .btn:hover { background: rgba(255,255,255,.24); }
+  .btn.accent { background: var(--hust-gold); color: #0f172a; border-color: var(--hust-gold); }
+  .btn.accent:hover { background: #ffd43b; }
+  .zoom-readout { min-width: 44px; text-align: center; font-size: 11.5px; font-weight: 700; color: #e2e8f0; }
+
+  /* Filter bar */
+  .topbar-row2 {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto;
+    padding: 6px 14px; background: #0a2540;
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .filter-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px;
+    color: #94a3b8; font-weight: 700; white-space: nowrap;
+  }
+  .pill {
+    border: 1px solid rgba(255,255,255,.2); white-space: nowrap;
+    background: transparent; color: #e2e8f0;
+    padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .pill:hover { background: rgba(255,255,255,.14); }
+  .pill.active { background: var(--hust-gold); color: #0f172a; border-color: var(--hust-gold); }
+  .pill.pat.active { background: #10b981; color: #fff; border-color: #10b981; }
+  .pill.bridge.active { background: var(--hust-red); color: #fff; border-color: var(--hust-red); }
+  .sep { width: 1px; height: 16px; background: rgba(255,255,255,.18); flex-shrink: 0; }
+
+  /* Viewport */
+  #viewport {
+    position: fixed; top: 78px; left: 0; right: 0; bottom: 44px;
+    overflow: hidden; cursor: grab;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-color: #f8fafc;
+  }
+  #viewport.dragging { cursor: grabbing; }
+  #umlSvg { width: 100%; height: 100%; display: block; }
+
+  /* SVG UML styles */
+  .layer-band { rx: 14; ry: 14; stroke-width: 2; stroke-dasharray: 10 6; }
+  .layer-title { font-size: 18px; font-weight: 800; letter-spacing: .3px; }
+  .layer-sub { font-size: 12.5px; font-weight: 600; opacity: .82; }
+
+  .uml-node { cursor: pointer; transition: opacity .18s ease; }
+  .uml-node.dimmed { opacity: 0.13; }
+  .uml-node.selected .node-bg { stroke: #f59e0b; stroke-width: 3.5; filter: drop-shadow(0 6px 14px rgba(245, 158, 11, .35)); }
+  .uml-node:hover .node-bg { stroke: #0f172a; stroke-width: 2.5; filter: drop-shadow(0 6px 14px rgba(15, 23, 42, .18)); }
+  .node-bg { fill: #ffffff; stroke: #334155; stroke-width: 1.6; rx: 8; ry: 8; }
+  .node-hdr { rx: 8; ry: 8; }
+  .node-stereo { font-size: 10.5px; font-weight: 700; fill: #e2e8f0; text-anchor: middle; }
+  .node-name { font-size: 13.5px; font-weight: 800; fill: #ffffff; text-anchor: middle; }
+  .node-name.italic { font-style: italic; }
+  .node-divider { stroke: #cbd5e1; stroke-width: 1; }
+  .node-member { font-size: 11.5px; fill: #1e293b; font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+  .node-tag { font-size: 9.5px; font-weight: 800; }
+
+  .uml-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .18s ease, stroke-width .15s; pointer-events: stroke; }
+  .uml-edge.dimmed { opacity: 0.06; }
+  .uml-edge.highlighted { stroke-width: 3 !important; opacity: 1 !important; }
+  .edge-label-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 0.9; rx: 4; ry: 4; }
+  .edge-label { font-size: 10.5px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+  .edge-label-group { transition: opacity .18s ease; }
+  .edge-label-group.dimmed { opacity: 0.05; }
+
+  /* Inspector Drawer */
+  #inspector {
+    position: fixed; top: 92px; right: 16px; width: 325px; max-height: calc(100vh - 154px);
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15,23,42,.18); z-index: 25;
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  #inspector.open { display: flex; }
+  .insp-hdr {
+    padding: 12px 14px; background: var(--hust-navy); color: #fff;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .insp-hdr h2 { font-size: 15px; font-weight: 800; }
+  .insp-hdr span { font-size: 11px; color: #cbd5e1; display: block; margin-top: 2px; }
+  .insp-close { background: transparent; border: none; color: #cbd5e1; font-size: 18px; cursor: pointer; line-height: 1; }
+  .insp-close:hover { color: #fff; }
+  .insp-body { padding: 12px 14px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; }
+  .insp-section { margin-bottom: 10px; }
+  .insp-section h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 800; margin-bottom: 4px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
+  .badge.a { background: #dbeafe; color: #1e40af; }
+  .badge.b { background: #dcfce7; color: #166534; }
+  .badge.s { background: #fee2e2; color: #991b1b; }
+  .badge.pat { background: #fef3c7; color: #92400e; }
+  .rel-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .rel-list li {
+    padding: 4px 8px; border-radius: 6px; background: #f8fafc;
+    border: 1px solid #e2e8f0; cursor: pointer; font-size: 12px;
+  }
+  .rel-list li:hover { background: #eff6ff; border-color: #93c5fd; }
+
+  /* Bottom Legend Bar — single clean row */
+  .legendbar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 44px; z-index: 20;
+    background: #ffffff; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 11.5px; color: #1e293b; gap: 12px;
+    overflow-x: auto; white-space: nowrap;
+  }
+  .legend-items { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+  .hint { color: var(--muted); font-size: 11px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row1">
+    <div class="brand">
+      <span class="brand-badge">MI4090 • NHÓM 103</span>
+      <h1>Sơ đồ UML Tổng thể Minecraft Voxel OOP</h1>
+      <small>v1.5.3 • 4 Tầng • 64 Lớp &amp; Interface</small>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="Tìm lớp (Enter)..." />
+      <div class="zoom-controls">
+        <button class="btn" id="btnZoomOut">−</button>
+        <span class="zoom-readout" id="zoomReadout">100%</span>
+        <button class="btn" id="btnZoomIn">+</button>
+        <button class="btn accent" id="btnFit">Fit All</button>
+        <button class="btn" id="btnFocusA">Zoom A</button>
+        <button class="btn" id="btnFocusB">Zoom B</button>
+        <button class="btn" id="btnExport">Xuất SVG</button>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-row2">
+    <span class="filter-label">Lọc:</span>
+    <button class="pill active" data-filter="all">Tất cả (Full)</button>
+    <button class="pill" data-filter="sub-A">Phân hệ A (Thái • World)</button>
+    <button class="pill" data-filter="sub-B">Phân hệ B (Vũ Anh • Survival)</button>
+    <button class="pill bridge" data-filter="bridge">Điểm kết nối A ↔ B</button>
+    <span class="sep"></span>
+    <span class="filter-label">5 Patterns:</span>
+    <button class="pill pat" data-filter="pat-Strategy">Strategy</button>
+    <button class="pill pat" data-filter="pat-Observer">Observer</button>
+    <button class="pill pat" data-filter="pat-State">State</button>
+    <button class="pill pat" data-filter="pat-Factory">Factory</button>
+    <button class="pill pat" data-filter="pat-Repository">Repository</button>
+  </div>
+</header>
+
+<main id="viewport">
+  <svg id="umlSvg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Large, razor-sharp UML markers -->
+      <marker id="m-inherit" viewBox="0 0 18 16" refX="17" refY="8" markerWidth="15" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 1 L 17 8 L 1 15 Z" fill="#ffffff" stroke="#00376f" stroke-width="2" />
+      </marker>
+      <marker id="m-realize" viewBox="0 0 18 16" refX="17" refY="8" markerWidth="15" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 1 L 17 8 L 1 15 Z" fill="#ffffff" stroke="#0d7a5f" stroke-width="2" />
+      </marker>
+      <marker id="m-depend" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 1 L 13 6 L 1 11" fill="none" stroke="#475569" stroke-width="2" />
+      </marker>
+      <marker id="m-bridge" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="13" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 1 L 13 6 L 1 11" fill="none" stroke="#c00000" stroke-width="2.4" />
+      </marker>
+      <marker id="m-comp" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="18" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 6 L 10 1 L 19 6 L 10 11 Z" fill="#00376f" stroke="#00376f" stroke-width="1.4" />
+      </marker>
+      <marker id="m-aggr" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="18" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M 1 6 L 10 1 L 19 6 L 10 11 Z" fill="#ffffff" stroke="#00376f" stroke-width="1.8" />
+      </marker>
+    </defs>
+    <g id="canvasRoot">
+      <g id="bandsLayer"></g>
+      <g id="edgesLayer"></g>
+      <g id="nodesLayer"></g>
+    </g>
+  </svg>
+</main>
+
+<aside id="inspector">
+  <div class="insp-hdr">
+    <div>
+      <h2 id="inspTitle">ClassName</h2>
+      <span id="inspMeta">Layer • Assembly</span>
+    </div>
+    <button class="insp-close" id="inspClose">&times;</button>
+  </div>
+  <div class="insp-body">
+    <div class="insp-section">
+      <h3>Phân loại &amp; Mẫu thiết kế</h3>
+      <div class="badge-row" id="inspBadges"></div>
+    </div>
+    <div class="insp-section">
+      <h3>Vai trò trong hệ thống</h3>
+      <p id="inspDesc"></p>
+    </div>
+    <div class="insp-section">
+      <h3>Quan hệ kết nối (nhấp để nhảy tới)</h3>
+      <ul class="rel-list" id="inspRels"></ul>
+    </div>
+  </div>
+</aside>
+
+<footer class="legendbar">
+  <div class="legend-items">
+    <span class="legend-item">
+      <svg width="38" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#00376f" stroke-width="2"/><polygon points="23,1 36,7 23,13" fill="#fff" stroke="#00376f" stroke-width="1.8"/></svg>
+      Kế thừa (Inheritance)
+    </span>
+    <span class="legend-item">
+      <svg width="38" height="14"><line x1="2" y1="7" x2="24" y2="7" stroke="#0d7a5f" stroke-width="2" stroke-dasharray="5 3"/><polygon points="23,1 36,7 23,13" fill="#fff" stroke="#0d7a5f" stroke-width="1.8"/></svg>
+      Thực thi (Realization)
+    </span>
+    <span class="legend-item">
+      <svg width="38" height="14"><polygon points="1,7 9,2 17,7 9,12" fill="#00376f"/><line x1="17" y1="7" x2="36" y2="7" stroke="#00376f" stroke-width="2"/></svg>
+      Hợp thành (Composition)
+    </span>
+    <span class="legend-item">
+      <svg width="38" height="14"><polygon points="1,7 9,2 17,7 9,12" fill="#fff" stroke="#00376f" stroke-width="1.8"/><line x1="17" y1="7" x2="36" y2="7" stroke="#00376f" stroke-width="2"/></svg>
+      Kết tập (Aggregation)
+    </span>
+    <span class="legend-item">
+      <svg width="36" height="14"><line x1="2" y1="7" x2="30" y2="7" stroke="#475569" stroke-width="2" stroke-dasharray="5 3"/><polyline points="23,2 33,7 23,12" fill="none" stroke="#475569" stroke-width="2"/></svg>
+      Phụ thuộc (Dependency)
+    </span>
+    <span class="legend-item" style="color:#c00000;">
+      <svg width="36" height="14"><line x1="2" y1="7" x2="30" y2="7" stroke="#c00000" stroke-width="2.4" stroke-dasharray="6 3"/><polyline points="23,2 33,7 23,12" fill="none" stroke="#c00000" stroke-width="2.2"/></svg>
+      Kết nối A ↔ B
+    </span>
+  </div>
+  <span class="hint">Kéo để di chuyển • Cuộn để Zoom • Di chuột/nhấp vào lớp để làm nổi bật quan hệ</span>
+</footer>
+
+<script>
+// Generous whitespace layout: 3360 x 2140 — zero overlapping labels, wide routing corridors between bands & rows!
+const WORLD_W = 4780, WORLD_H = 3040;
+
+const BANDS = [
+  { id: 'pres', title: 'TẦNG 4 • PRESENTATION (Minecraft.Presentation.asmdef — 14 tệp C#)', sub: 'Unity MonoBehaviour, Views, Controllers & Composition Root (DI — Không Singleton)', x: 55, y: 145, w: 4700, h: 330, fill: '#eff6ff', stroke: '#2563eb', textColor: '#1e3a8a' },
+  { id: 'app',  title: 'TẦNG 3 • APPLICATION (Minecraft.Application.asmdef — 11 tệp C# • noEngineReferences: true)', sub: 'Điều phối 12 Use Cases — Trái: Phân hệ A (UC01–06)   |   Phải: Phân hệ B (UC07–12)', x: 55, y: 605, w: 4700, h: 330, fill: '#ecfdf5', stroke: '#059669', textColor: '#065f46' },
+  { id: 'dom',  title: 'TẦNG 1 & 2 • DOMAIN (Minecraft.Domain.asmdef — 63 tệp C# • C# thuần 100%, noEngineReferences: true)', sub: 'Contracts (Interfaces), Thực thể, Luật chơi R1–R12, Chiến lược địa hình, Túi đồ, Chế tạo 2×2/3×3 & Sinh vật', x: 55, y: 1294, w: 4700, h: 1590, fill: '#fefce8', stroke: '#d97706', textColor: '#92400e' },
+  { id: 'inf',  title: 'TẦNG INFRASTRUCTURE (Minecraft.Infrastructure.asmdef — 4 tệp C#)', sub: 'Lưu/tải JSON (try-catch), ConfigLoader & Nạp ResourcePack từ đĩa (HyperRealistic / OptimumRealism_64x / default)', x: 55, y: 2785, w: 4700, h: 310, fill: '#f1f5f9', stroke: '#475569', textColor: '#334155' }
+];
+
+const NODES = [
+  // ================= PRESENTATION (y: 110) =================
+  { id: 'WorldView', name: 'WorldView', kind: 'class', layer: 'Presentation', sub: 'A', patterns: ['Observer'],
+    x: 97, y: 145, w: 245,
+    fields: ['- _world: IWorldReader', '- _chunkViews: Dictionary'],
+    methods: ['+ LoadChunkView(ChunkCoord)', '+ UnloadChunkView(ChunkCoord)'],
+    desc: 'Lắng nghe sự kiện World.BlockChanged (Observer) để gọi ChunkMeshBuilder dựng lại mesh khi khối thay đổi.' },
+  { id: 'ChunkView', name: 'ChunkView', kind: 'class', layer: 'Presentation', sub: 'A', patterns: [],
+    x: 518, y: 145, w: 230,
+    fields: ['- _meshFilter: MeshFilter', '- _meshCollider: MeshCollider'],
+    methods: ['+ RenderMesh(ChunkMeshData)'],
+    desc: 'Chuyển ChunkMeshData thuần C# sang Unity Mesh để hiển thị và va chạm vật lý.' },
+  { id: 'ResourcePackView', name: 'ResourcePackView', kind: 'class', layer: 'Presentation', sub: 'A', patterns: ['Observer'],
+    x: 918, y: 145, w: 280,
+    fields: ['- _activeAtlasTexture: Texture2D', '- _itemTextures: Dictionary'],
+    methods: ['+ GetItemTexture(ItemId): Texture2D', '+ GetTileUvRect(int): Rect', '+ GetSharedDoubleSidedQuadMesh()'],
+    desc: 'Observer của ResourcePackService: dựng Texture Atlas 16×16 và nạp 11 ảnh item/ thật (HyperRealistic), cấp UV & Double-Sided Quad dùng chung.' },
+  { id: 'GameBootstrap', name: 'GameBootstrap', kind: 'class', layer: 'Presentation', sub: 'Shared', patterns: ['Observer'], bridge: true,
+    x: 1677, y: 145, w: 325,
+    fields: ['- _world: World', '- _player: Player', '- _services... (Pure DI)'],
+    methods: ['+ Awake() / InitializeApplication()', '+ Update() / HandleDevHotkeys()'],
+    desc: 'Composition Root duy nhất (KHÔNG Singleton): khởi tạo và tiêm phụ thuộc cho cả 4 tầng, nối phân hệ A ↔ B, xử lý hồi sinh & phím tắt F1/F2/F5/F9.' },
+  { id: 'FirstPersonPlayerController', name: 'FirstPersonPlayerController', kind: 'class', layer: 'Presentation', sub: 'B', patterns: [],
+    x: 2713, y: 145, w: 285,
+    fields: ['- _gameMode: IGameMode', '+ IsUiOpen: bool'],
+    methods: ['+ Initialize(IGameMode, Inventory)', '+ TeleportTo(Vector3)'],
+    desc: 'Điều khiển WASD/chuột/nhảy/bay theo IGameMode.CanFly, hỗ trợ dịch chuyển an toàn TeleportTo khi hồi sinh.' },
+  { id: 'PlayerInteractionController', name: 'PlayerInteractionController', kind: 'class', layer: 'Presentation', sub: 'Shared', patterns: [], bridge: true,
+    x: 3175, y: 145, w: 280,
+    fields: ['- _raycaster: VoxelRaycaster', '+ CraftingTableOpened: event'],
+    methods: ['+ Update()', '- TryAttackTargetedMob(): bool'],
+    desc: 'Nhận chuột trái/phải, dò tia Voxel, gọi BlockInteractionService/MobCombatService/SurvivalService và hiển thị vật phẩm cầm tay.' },
+  { id: 'SandboxHudView', name: 'SandboxHudView', kind: 'class', layer: 'Presentation', sub: 'B', patterns: ['Observer'],
+    x: 3631, y: 145, w: 270,
+    fields: ['- _cursor: ItemStack', '- _grid2x2 / _grid3x3'],
+    methods: ['+ OpenCrafting()', '- HandleUnifiedSlotInput(...)'],
+    desc: 'Hiển thị HUD máu/đói/Hotbar, Túi 36 ô + lưới 2×2 [E], Bàn 3×3 [C], Cursor Stack kéo chia đều và lấy texture từ ResourcePackView.' },
+  { id: 'MobView', name: 'MobView', kind: 'class', layer: 'Presentation', sub: 'B', patterns: [],
+    x: 4072, y: 145, w: 210,
+    fields: ['- _mobModel: Mob', '- _hitFlashTimer: float'],
+    methods: ['+ Initialize(Mob)', '- BuildVoxelMobVisuals()'],
+    desc: 'Hiển thị mô hình 3D cho Zombie/Cow/Skeleton, nháy đỏ URP khi nhận sát thương.' },
+  { id: 'DroppedItemView', name: 'DroppedItemView', kind: 'class', layer: 'Presentation', sub: 'Shared', patterns: ['Observer'],
+    x: 4424, y: 145, w: 195,
+    fields: ['- _entity: DroppedItemEntity'],
+    methods: ['+ Initialize(...)'],
+    desc: 'Hiển thị vật phẩm rơi 3D/2D xoay tròn, hút nam châm về phía người chơi và tự đổi texture theo F2.' },
+
+  // ================= APPLICATION (y: 460) =================
+  { id: 'ChunkLoadService', name: 'ChunkLoadService', kind: 'class', layer: 'Application', sub: 'A', patterns: [],
+    x: 103, y: 605, w: 270,
+    fields: ['- _world: World', '- _renderDistance: int'],
+    methods: ['+ UpdateActiveChunks(ChunkCoord)', '  : ChunkLoadResult'],
+    desc: 'UC02: Tính tập vùng 9×9 cần nạp quanh người chơi và gỡ các vùng vượt bán kính để tiết kiệm RAM.' },
+  { id: 'BlockInteractionService', name: 'BlockInteractionService', kind: 'class', layer: 'Application', sub: 'A', patterns: [], bridge: true,
+    x: 538, y: 605, w: 305,
+    fields: ['- _reader: IWorldReader', '- _writer: IWorldWriter'],
+    methods: ['+ TryBreakBlock(..., Inventory, IGameMode)', '+ TryPlaceBlock(..., Inventory, IGameMode)'],
+    desc: 'UC03–04: Điểm giao tiếp chính giữa A và B. Kiểm tra quyền phá/đặt (R1–R5), cấp cuốc (ToolTier), độ bền và gọi DeathDropService.SpawnDrop.' },
+  { id: 'WorldPersistenceService', name: 'WorldPersistenceService', kind: 'class', layer: 'Application', sub: 'A', patterns: ['Repository'],
+    x: 1021, y: 605, w: 290,
+    fields: ['- _repository: IWorldRepository', '- _itemRegistry: ItemRegistry'],
+    methods: ['+ SaveGame(...): bool', '+ LoadGame(...): bool'],
+    desc: 'UC05: Chuyển đổi trạng thái World & Player (kèm độ bền công cụ, GameMode) thành WorldSaveDto để lưu/tải qua IWorldRepository.' },
+  { id: 'ResourcePackService', name: 'ResourcePackService', kind: 'class', layer: 'Application', sub: 'A', patterns: ['Strategy', 'Observer'],
+    x: 1483, y: 605, w: 285,
+    fields: ['- _provider: ITextureAtlasProvider', '+ ResourcePackChanged: event'],
+    methods: ['+ SwitchPack(string): bool', '+ SetProvider(ITextureAtlasProvider)'],
+    desc: 'UC06: Điều phối đổi nóng Resource Pack lúc runtime (Strategy + Observer), phát sự kiện để ResourcePackView vẽ lại.' },
+
+  { id: 'CraftingService', name: 'CraftingService', kind: 'class', layer: 'Application', sub: 'B', patterns: [],
+    x: 2244, y: 605, w: 280,
+    fields: ['- _itemRegistry: ItemRegistry'],
+    methods: ['+ CanCraft(Recipe, Inventory): bool', '+ TryCraft(Recipe, Inventory): bool', '+ TryCraftShaped(CraftingGrid, ...)'],
+    desc: 'UC09: Chế tạo nguyên tử (R10) cho cả 13 công thức danh sách lẫn 14 công thức theo hình 2×2/3×3 — kiểm tra sức chứa trước khi trừ đồ.' },
+  { id: 'SurvivalService', name: 'SurvivalService', kind: 'class', layer: 'Application', sub: 'B', patterns: [],
+    x: 2692, y: 605, w: 245,
+    fields: [],
+    methods: ['+ TryEatSelectedFood(Player): bool', '+ TickPlayerSurvival(Player, dt)'],
+    desc: 'UC10: Xử lý ăn thức ăn (Apple/Beef) và cập nhật nhịp sinh học đói/hồi máu của người chơi.' },
+  { id: 'GameModeService', name: 'GameModeService', kind: 'class', layer: 'Application', sub: 'B', patterns: ['State', 'Observer'],
+    x: 3092, y: 605, w: 250,
+    fields: ['+ GameModeChanged: event'],
+    methods: ['+ SwitchToSurvival(Player)', '+ SwitchToCreative(Player)', '+ SwitchToAdventure(Player)'],
+    desc: 'UC11: Chuyển đổi State IGameMode của Player (F1) và phát sự kiện cập nhật quyền bay/phá khối.' },
+  { id: 'MobSpawnerService', name: 'MobSpawnerService', kind: 'class', layer: 'Application', sub: 'B', patterns: ['Factory'],
+    x: 3500, y: 605, w: 265,
+    fields: ['- _mobFactory: IMobFactory', '- _dayNightCycle: DayNightCycle'],
+    methods: ['+ TrySpawnZombie(...): bool', '+ Tick(dt, playerPos, targetable)'],
+    desc: 'UC12: Thực thi quy tắc R11 (chỉ sinh Zombie ban đêm, cách ≥24 ô, tối đa 10 quái) và gọi đa hình mob.UpdateAI().' },
+  { id: 'MobCombatService', name: 'MobCombatService', kind: 'class', layer: 'Application', sub: 'B', patterns: [],
+    x: 3927, y: 605, w: 260,
+    fields: ['- _attackCooldown: float (1.0s)', '- _playerHitCooldown: float'],
+    methods: ['+ ProcessHostileAttacks(mobs, p, dt)', '+ TryPlayerAttackMob(p, mob, dmg)', '+ GrantRespawnInvulnerability(2s)'],
+    desc: 'UC12: Chiến đấu cận chiến có hồi đòn/i-frame 1.0s (chống đánh dồn) và 2.0s miễn nhiễm sau hồi sinh.' },
+  { id: 'DeathDropService', name: 'DeathDropService', kind: 'class', layer: 'Application', sub: 'B', patterns: [], bridge: true,
+    x: 4348, y: 605, w: 245,
+    fields: ['- _activeDrops: List'],
+    methods: ['+ SpawnDrop(pos, stack)', '+ DropInventoryOnDeath(Player)', '+ CollectNearbyDrops(Player)'],
+    desc: 'UC03 & UC12: Quản lý vật phẩm rơi khi đập khối, đánh bò hoặc tử vong ở Survival (R9) và tự nhặt trong bán kính 2.0m.' },
+
+  // ================= DOMAIN — LEFT: SUBSYSTEM A (x: 75..1360, y: 840..1760) =================
+  { id: 'IWorldReader', name: 'IWorldReader', kind: 'interface', layer: 'Domain', sub: 'A', patterns: ['Observer'], bridge: true,
+    x: 103, y: 1125, w: 265,
+    fields: ['+ BlockChanged: event'],
+    methods: ['+ IsInBounds(BlockPos): bool', '+ GetBlock(BlockPos): BlockId'],
+    desc: 'Interface Segregation (ISP): Cung cấp quyền ĐỌC thế giới và sự kiện BlockChanged cho Raycaster & WorldView.' },
+  { id: 'IWorldWriter', name: 'IWorldWriter', kind: 'interface', layer: 'Domain', sub: 'A', patterns: [], bridge: true,
+    x: 552, y: 1125, w: 265,
+    fields: [],
+    methods: ['+ SetBlock(BlockPos, BlockId): bool'],
+    desc: 'Interface Segregation (ISP): Tách riêng quyền GHI thế giới cho BlockInteractionService.' },
+  { id: 'VoxelRaycaster', name: 'VoxelRaycaster', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 1000, y: 1125, w: 265,
+    fields: ['- _worldReader: IWorldReader'],
+    methods: ['+ Raycast(origin, dir, dist=5)', '  : VoxelRaycastHit'],
+    desc: 'Dò tia lưới Voxel theo thuật toán DDA (R7: tầm 5 block), chỉ phụ thuộc IWorldReader.' },
+  { id: 'ITerrainGenerator', name: 'ITerrainGenerator', kind: 'interface', layer: 'Domain', sub: 'A', patterns: ['Strategy'],
+    x: 1449, y: 1125, w: 280,
+    fields: [],
+    methods: ['+ GetBlockAt(BlockPos, seed)', '  : BlockId'],
+    desc: 'Strategy Interface: Hoán đổi thuật toán sinh địa hình mà không sửa lớp World.' },
+
+  { id: 'Chunk', name: 'Chunk', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 103, y: 1515, w: 255,
+    fields: ['- _blocks: BlockId[] (16×16×64)', '+ Coord: ChunkCoord'],
+    methods: ['+ GetBlock(x,y,z): BlockId', '+ SetBlock(x,y,z, BlockId)'],
+    desc: 'Đơn vị lưu trữ khối 16×16×64 (Y: 0..63), vòng đời thuộc về World (Composition).' },
+  { id: 'World', name: 'World', kind: 'class', layer: 'Domain', sub: 'A', patterns: ['Strategy', 'Observer'], bridge: true,
+    x: 538, y: 1515, w: 285,
+    fields: ['- _chunks: Dictionary', '- _generator: ITerrainGenerator', '+ Seed: int'],
+    methods: ['+ GenerateChunk(ChunkCoord)', '+ UnloadChunk(ChunkCoord)', '+ SetBlock / GetBlock'],
+    desc: 'Thực thể trung tâm phân hệ A: thực thi IWorldReader & IWorldWriter, quản lý Chunk, gọi ITerrainGenerator và phát BlockChanged.' },
+  { id: 'PerlinTerrainGenerator', name: 'PerlinTerrainGenerator', kind: 'class', layer: 'Domain', sub: 'A', patterns: ['Strategy'],
+    x: 1028, y: 1515, w: 265,
+    fields: ['- _scale: float', '- _minHeight / _maxHeight'],
+    methods: ['+ GetBlockAt(BlockPos, seed)'],
+    desc: 'ConcreteStrategy 1: Sinh địa hình đồi núi, cây cối và 4 loại quặng tự nhiên theo Perlin Noise.' },
+  { id: 'FlatTerrainGenerator', name: 'FlatTerrainGenerator', kind: 'class', layer: 'Domain', sub: 'A', patterns: ['Strategy'],
+    x: 1470, y: 1515, w: 265,
+    fields: ['- _groundHeight: int'],
+    methods: ['+ GetBlockAt(BlockPos, seed)'],
+    desc: 'ConcreteStrategy 2: Sinh địa hình phẳng dùng cho kiểm thử tự động & minh họa Strategy.' },
+
+  { id: 'BlockType', name: 'BlockType', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 103, y: 1919, w: 265,
+    fields: ['+ Id: BlockId', '+ RequiredToolTier: ToolTier', '+ DropItemId: ItemId', '+ SideTextureIndex: int'],
+    methods: [],
+    desc: 'Siêu dữ liệu của 20 loại khối (độ cứng, cấp cuốc tối thiểu, vật phẩm rơi R5, chỉ số texture atlas).' },
+  { id: 'BlockRegistry', name: 'BlockRegistry', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 552, y: 1919, w: 265,
+    fields: ['- _definitions: Dictionary'],
+    methods: ['+ Register(BlockType)', '+ Get(BlockId): BlockType', '+ CreateDefault(): BlockRegistry'],
+    desc: 'Sổ đăng ký tập trung 20 loại khối ngoài Air (Aggregation với BlockType).' },
+  { id: 'ChunkMeshBuilder', name: 'ChunkMeshBuilder', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 1000, y: 1919, w: 270,
+    fields: ['- _blockRegistry: BlockRegistry'],
+    methods: ['+ BuildMesh(Chunk, IWorldReader)', '  : ChunkMeshData'],
+    desc: 'Thuật toán Face Culling thuần C#: chỉ dựng mặt hở (2 khối kề chỉ dựng 10 mặt thay vì 12).' },
+  { id: 'ChunkMeshData', name: 'ChunkMeshData', kind: 'class', layer: 'Domain', sub: 'A', patterns: [],
+    x: 1456, y: 1919, w: 275,
+    fields: ['+ Vertices: IReadOnlyList<Vec3>', '+ Triangles: IReadOnlyList<int>', '+ UVs: IReadOnlyList<Vec2>'],
+    methods: [],
+    desc: 'DTO lưới bề mặt thuần C# truyền từ Domain sang ChunkView (Presentation).' },
+
+  // Contracts for Infrastructure (bottom row of Domain)
+  { id: 'IWorldRepository', name: 'IWorldRepository', kind: 'interface', layer: 'Domain', sub: 'A', patterns: ['Repository'],
+    x: 166, y: 2308, w: 300,
+    fields: [],
+    methods: ['+ Save(path, WorldSaveDto): bool', '+ Load(path, out WorldSaveDto): bool'],
+    desc: 'Repository Contract (DIP): Che giấu định dạng lưu trữ (JSON/Binary) khỏi tầng Application.' },
+  { id: 'IConfigLoader', name: 'IConfigLoader', kind: 'interface', layer: 'Domain', sub: 'Shared', patterns: [],
+    x: 690, y: 2308, w: 275,
+    fields: [],
+    methods: ['+ LoadConfig(path): GameConfigDto'],
+    desc: 'Hợp đồng nạp file cấu hình ngoài (config.json) tách khỏi mã nguồn.' },
+  { id: 'ITextureAtlasProvider', name: 'ITextureAtlasProvider', kind: 'interface', layer: 'Domain', sub: 'A', patterns: ['Strategy'],
+    x: 1187, y: 2308, w: 320,
+    fields: [],
+    methods: ['+ GetAvailablePacks(): IReadOnlyList', '+ LoadPack(id): ResourcePackManifest'],
+    desc: 'Strategy Contract: Cho phép đổi nguồn nạp Resource Pack (tích hợp sẵn hoặc thư mục ngoài đĩa).' },
+
+  // ================= DOMAIN — RIGHT: SUBSYSTEM B (x: 1470..3290, y: 840..1760) =================
+  { id: 'IGameMode', name: 'IGameMode', kind: 'interface', layer: 'Domain', sub: 'B', patterns: ['State'], bridge: true,
+    x: 2202, y: 1125, w: 265,
+    fields: ['+ CanFly / CanTakeDamage', '+ ConsumesItemsOnPlace'],
+    methods: ['+ CanBreakBlock(BlockId): bool'],
+    desc: 'State Interface (R1, R12): Quy định quyền hạn của người chơi theo chế độ Survival / Creative / Adventure.' },
+  { id: 'SurvivalMode', name: 'SurvivalMode', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['State'],
+    x: 2168, y: 1448, w: 155,
+    fields: ['CanFly=false', 'TakeDmg=true'],
+    methods: ['+ CanBreakBlock'],
+    desc: 'ConcreteState 1: Sinh tồn — không bay, nhận sát thương, cấm phá Bedrock, tiêu hao đồ & rơi đồ khi chết.' },
+  { id: 'CreativeMode', name: 'CreativeMode', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['State'],
+    x: 2402, y: 1448, w: 155,
+    fields: ['CanFly=true', 'TakeDmg=false'],
+    methods: ['+ CanBreakBlock'],
+    desc: 'ConcreteState 2: Sáng tạo — bay tự do, bất tử, phá tức thì, đặt khối không tốn đồ (R12).' },
+  { id: 'AdventureMode', name: 'AdventureMode', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['State'],
+    x: 2168, y: 1669, w: 165,
+    fields: ['CanFly=false', 'Break=false'],
+    methods: ['+ CanBreakBlock'],
+    desc: 'ConcreteState 3: Phiêu lưu — cấm phá mọi khối, chứng minh tính mở rộng State Pattern (TC12).' },
+
+  { id: 'Health', name: 'Health', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Observer'],
+    x: 2685, y: 1125, w: 245,
+    fields: ['- _current / _max: int', '+ HealthChanged / Died: event'],
+    methods: ['+ TakeDamage(amt, IGameMode)', '+ Heal(int) / ResetToMax()'],
+    desc: 'Đóng gói (private _current) & Observer: kiểm tra IGameMode.CanTakeDamage và phát Died khi máu về 0 (R9).' },
+  { id: 'Entity', name: 'Entity', kind: 'abstract', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3106, y: 1125, w: 240,
+    fields: ['+ Position: Vector3', '+ Health: Health', '+ IsAlive: bool'],
+    methods: ['+ MoveTo(Vector3)', '+ abstract Tick(float)'],
+    desc: 'Lớp cha trừu tượng cho mọi thực thể sống/vật phẩm rơi (Player, Mob, DroppedItemEntity).' },
+  { id: 'Player', name: 'Player', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['State'], bridge: true,
+    x: 2823, y: 1485, w: 265,
+    fields: ['+ Inventory: Inventory', '+ Hunger: Hunger', '+ CurrentGameMode: IGameMode'],
+    methods: ['+ SetGameMode(IGameMode)', '+ Respawn() / Tick(float)'],
+    desc: 'Context của State Pattern & Composition của Inventory, Hunger, Health (kế thừa Entity).' },
+  { id: 'Hunger', name: 'Hunger', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Observer'],
+    x: 2430, y: 1713, w: 245,
+    fields: ['- _current / _drainTimer', '+ HungerChanged: event'],
+    methods: ['+ Eat(int) / Reduce(int)', '+ Tick(dt, Health, IGameMode)'],
+    desc: 'R8: Trừ tự nhiên 90s/1 điểm ở Survival; đói ≥18 hồi 1 máu + trừ thêm 1 đói mỗi 4s; đói = 0 mất 1 máu/4s.' },
+
+  { id: 'Inventory', name: 'Inventory', kind: 'class', layer: 'Domain', sub: 'B', patterns: [], bridge: true,
+    x: 2823, y: 1889, w: 270,
+    fields: ['- _slots: ItemStack[36]', '+ SelectedHotbarIndex: int'],
+    methods: ['+ AddItem(Item, int): int', '+ TryMove / TryQuickMove', '+ TryExchange(...)'],
+    desc: 'Quản lý 36 ô (27 ô chính + 9 Hotbar, R6 max 64/stack hoặc 1 tool). Tham gia giao tiếp với BlockInteractionService.' },
+  { id: 'ItemStack', name: 'ItemStack', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3272, y: 1889, w: 245,
+    fields: ['+ Definition: Item', '+ Count / Durability: int'],
+    methods: ['+ TryDamageTool(int, out bool)', '+ Add / Remove / Clone'],
+    desc: 'Lưu số lượng và độ bền riêng cho từng chồng đồ/công cụ — 2 cuốc cùng loại mòn độc lập.' },
+
+  { id: 'Item', name: 'Item', kind: 'abstract', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3693, y: 1889, w: 235,
+    fields: ['+ Id: ItemId', '+ Name: string', '+ MaxStackSize: int'],
+    methods: ['+ virtual Use(ItemUseContext)'],
+    desc: 'Lớp cha trừu tượng của 31 loại vật phẩm, chia thành 4 lớp con kế thừa rõ ràng.' },
+  { id: 'BlockItem', name: 'BlockItem', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3389, y: 2286, w: 195,
+    fields: ['+ PlaceBlockId: BlockId'],
+    methods: ['+ override Use(...)'],
+    desc: 'Vật phẩm đại diện khối có thể đặt ra thế giới (R4).' },
+  { id: 'ToolItem', name: 'ToolItem', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3693, y: 2286, w: 215,
+    fields: ['+ Tier: ToolTier', '+ MaxDurability / AtkDmg'],
+    methods: ['+ override Use(...)'],
+    desc: 'Công cụ/vũ khí có độ bền, sát thương & cấp đào quặng (R5).' },
+  { id: 'FoodItem', name: 'FoodItem', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 4024, y: 2286, w: 195,
+    fields: ['+ HungerRestore: int', '+ HealthRestore: int'],
+    methods: ['+ override Use(...)'],
+    desc: 'Thức ăn (Apple, RawBeef, CookedBeef) hồi đói & máu (UC10).' },
+  { id: 'MaterialItem', name: 'MaterialItem', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 4328, y: 2286, w: 195,
+    fields: ['MaxStackSize = 64'],
+    methods: [],
+    desc: 'Nguyên liệu chế tạo (Stick, IronIngot).' },
+
+  { id: 'CraftingGrid', name: 'CraftingGrid', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 2189, y: 2272, w: 255,
+    fields: ['+ Size: int (2 hoặc 3)', '- _cells: ItemStack[]'],
+    methods: ['+ ConsumeOnePerOccupiedCell()', '+ ReturnAllToInventory(...)'],
+    desc: 'Lưới chế tạo vuông 2×2 (trong túi E) và 3×3 (trên Bàn chế tạo C), tự hoàn trả đồ khi đóng UI.' },
+  { id: 'RecipeBook', name: 'RecipeBook', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 2596, y: 2272, w: 255,
+    fields: ['+ Recipes (13)', '+ ShapedRecipes (14)'],
+    methods: ['+ FindMatchingShaped(grid)', '+ CreateDefault(): RecipeBook'],
+    desc: 'Lưu 13 công thức danh sách và 14 công thức theo hình chuẩn Minecraft 1.12.' },
+  { id: 'ShapedRecipe', name: 'ShapedRecipe', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 3003, y: 2272, w: 235,
+    fields: ['+ Width / Height', '+ OutputItemId / Count'],
+    methods: ['+ Matches(CraftingGrid): bool'],
+    desc: 'So khớp hình dạng tự cắt biên rỗng (trimmed bounding box) — xếp lệch ô vẫn nhận đúng công thức.' },
+
+  { id: 'Mob', name: 'Mob', kind: 'abstract', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 3541, y: 1125, w: 250,
+    fields: ['+ Type: MobType', '+ AttackDamage: int', '+ IsHostile: bool'],
+    methods: ['+ abstract UpdateAI(dt, pos, tgt)'],
+    desc: 'Lớp cơ sở trừu tượng (LSP & Đa hình): MobSpawnerService gọi UpdateAI() không cần biết loài cụ thể.' },
+  { id: 'Cow', name: 'Cow', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 3327, y: 1485, w: 155,
+    fields: ['Hostile=false', 'HP=10'],
+    methods: ['+ UpdateAI()'],
+    desc: 'Product 1: Sinh vật hiền lành, chết rơi 2 RawBeef.' },
+  { id: 'Zombie', name: 'Zombie', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 3575, y: 1485, w: 165,
+    fields: ['DefaultHealth=20', 'Atk=3, Stop=1.25'],
+    methods: ['+ UpdateAI()'],
+    desc: 'Product 2: Quái thù địch ban đêm, phát hiện 16 ô và đuổi theo người chơi.' },
+  { id: 'Skeleton', name: 'Skeleton', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 3838, y: 1485, w: 155,
+    fields: ['Hostile=true', 'HP=20'],
+    methods: ['+ UpdateAI()'],
+    desc: 'Product 3: Quái thù địch tầm xa (đã cài đặt lớp, sẵn sàng mở rộng vòng sinh).' },
+
+  { id: 'IMobFactory', name: 'IMobFactory', kind: 'interface', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 4024, y: 1125, w: 225,
+    fields: [],
+    methods: ['+ CreateMob(MobType, Vec3)', '  : Mob'],
+    desc: 'Factory Interface: Tách việc khởi tạo đối tượng sinh vật khỏi MobSpawnerService.' },
+  { id: 'MobFactory', name: 'MobFactory', kind: 'class', layer: 'Domain', sub: 'B', patterns: ['Factory'],
+    x: 4093, y: 1485, w: 225,
+    fields: [],
+    methods: ['+ CreateMob(MobType, Vec3)', '  : Mob'],
+    desc: 'ConcreteFactory: Tạo Cow, Zombie hoặc Skeleton theo MobType.' },
+  { id: 'DroppedItemEntity', name: 'DroppedItemEntity', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 4383, y: 1125, w: 220,
+    fields: ['+ Payload: ItemStack', '+ IsExpired: bool'],
+    methods: ['+ MarkCollected()', '+ override Tick(float)'],
+    desc: 'Thực thể vật phẩm rơi trên mặt đất (kế thừa Entity), tự hết hạn sau thời gian cấu hình.' },
+  { id: 'DayNightCycle', name: 'DayNightCycle', kind: 'class', layer: 'Domain', sub: 'B', patterns: [],
+    x: 4438, y: 1485, w: 185,
+    fields: ['+ IsNight: bool', '+ NormalizedTime'],
+    methods: ['+ Tick(dt) 240s'],
+    desc: 'Quản lý chu kỳ ngày/đêm 240 giây, xác định ban đêm (0.55..0.90) để sinh Zombie (R11).' },
+
+  // ================= INFRASTRUCTURE (y: 1955) =================
+  { id: 'JsonWorldRepository', name: 'JsonWorldRepository', kind: 'class', layer: 'Infrastructure', sub: 'A', patterns: ['Repository'],
+    x: 166, y: 2785, w: 300,
+    fields: ['+ LastError: string'],
+    methods: ['+ Save(path, WorldSaveDto): bool', '+ Load(path, out WorldSaveDto): bool'],
+    desc: 'ConcreteRepository: Đọc/ghi tệp quicksave.json có try-catch an toàn; file hỏng trả về false không crash game.' },
+  { id: 'ConfigLoader', name: 'ConfigLoader', kind: 'class', layer: 'Infrastructure', sub: 'Shared', patterns: [],
+    x: 690, y: 2785, w: 275,
+    fields: [],
+    methods: ['+ LoadConfig(path): GameConfigDto'],
+    desc: 'Đọc StreamingAssets/config.json có try-catch; tự fallback cấu hình mặc định nếu thiếu/lỗi.' },
+  { id: 'BuiltInAtlasProvider', name: 'BuiltInAtlasProvider', kind: 'class', layer: 'Infrastructure', sub: 'A', patterns: ['Strategy'],
+    x: 1173, y: 2785, w: 280,
+    fields: ['+ DefaultPackId = "default"'],
+    methods: ['+ LoadPack(id): ResourcePackManifest'],
+    desc: 'ConcreteStrategy 1: Gói texture mặc định 16×16 tích hợp trong mã nguồn, dùng làm fallback an toàn.' },
+  { id: 'FolderResourcePackProvider', name: 'FolderResourcePackProvider', kind: 'class', layer: 'Infrastructure', sub: 'A', patterns: ['Strategy'],
+    x: 1642, y: 2785, w: 315,
+    fields: ['- _fallbackProvider: ITextureAtlasProvider'],
+    methods: ['+ GetAvailablePacks()', '+ LoadPack(id): ResourcePackManifest'],
+    desc: 'ConcreteStrategy 2: Quét StreamingAssets/ResourcePacks (HyperRealistic, OptimumRealism_64x), tự động fallback nếu thiếu file.' }
+];
+
+// Clean, focused UML edges (explicit sides prevent messy overlaps!)
+const EDGES = [
+  // Presentation -> Application / Domain
+  { from: 'WorldView', to: 'ChunkView', type: 'comp', fromSide: 'right', toSide: 'left', label: 'tạo' },
+  { from: 'WorldView', to: 'IWorldReader', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'Observer', patterns: ['Observer'] },
+  { from: 'ResourcePackView', to: 'ResourcePackService', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'Observer', patterns: ['Observer'] },
+  { from: 'GameBootstrap', to: 'BlockInteractionService', type: 'bridge', bridge: true, fromSide: 'bottom', toSide: 'top', label: 'DI (A)' },
+  { from: 'GameBootstrap', to: 'CraftingService', type: 'bridge', bridge: true, fromSide: 'bottom', toSide: 'top', label: 'DI (B)' },
+  { from: 'GameBootstrap', to: 'WorldPersistenceService', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'GameBootstrap', to: 'ResourcePackService', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'FirstPersonPlayerController', to: 'IGameMode', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'PlayerInteractionController', to: 'BlockInteractionService', type: 'bridge', bridge: true, fromSide: 'bottom', toSide: 'top', label: 'phá/đặt' },
+  { from: 'PlayerInteractionController', to: 'MobCombatService', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'PlayerInteractionController', to: 'SurvivalService', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'SandboxHudView', to: 'CraftingService', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'MobView', to: 'Mob', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'DroppedItemView', to: 'DroppedItemEntity', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+
+  // Application -> Domain
+  { from: 'ChunkLoadService', to: 'World', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'BlockInteractionService', to: 'IWorldReader', type: 'depend', bridge: true, fromSide: 'bottom', toSide: 'top' },
+  { from: 'BlockInteractionService', to: 'IWorldWriter', type: 'depend', bridge: true, fromSide: 'bottom', toSide: 'top' },
+  { from: 'BlockInteractionService', to: 'IGameMode', type: 'bridge', bridge: true, fromSide: 'bottom', toSide: 'top', label: 'A → B (IGameMode)' },
+  { from: 'BlockInteractionService', to: 'Inventory', type: 'bridge', bridge: true, fromSide: 'bottom', toSide: 'left', label: 'A → B (Inventory)' },
+  { from: 'BlockInteractionService', to: 'DeathDropService', type: 'bridge', bridge: true, fromSide: 'top', toSide: 'top', label: 'SpawnDrop' },
+  { from: 'WorldPersistenceService', to: 'IWorldRepository', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'Repository', patterns: ['Repository'] },
+  { from: 'ResourcePackService', to: 'ITextureAtlasProvider', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'Strategy', patterns: ['Strategy'] },
+  { from: 'CraftingService', to: 'CraftingGrid', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'CraftingService', to: 'RecipeBook', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'CraftingService', to: 'Inventory', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'SurvivalService', to: 'Player', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'GameModeService', to: 'IGameMode', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'State', patterns: ['State'] },
+  { from: 'GameModeService', to: 'Player', type: 'depend', fromSide: 'bottom', toSide: 'top', patterns: ['State'] },
+  { from: 'MobSpawnerService', to: 'IMobFactory', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'Factory', patterns: ['Factory'] },
+  { from: 'MobSpawnerService', to: 'Mob', type: 'depend', fromSide: 'bottom', toSide: 'top', label: 'UpdateAI()' },
+  { from: 'MobCombatService', to: 'Mob', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'MobCombatService', to: 'Player', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+  { from: 'DeathDropService', to: 'DroppedItemEntity', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+
+  // Domain A relationships
+  { from: 'World', to: 'IWorldReader', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Observer'] },
+  { from: 'World', to: 'IWorldWriter', type: 'realize', fromSide: 'top', toSide: 'bottom' },
+  { from: 'World', to: 'Chunk', type: 'comp', fromSide: 'left', toSide: 'right' },
+  { from: 'World', to: 'ITerrainGenerator', type: 'depend', fromSide: 'top', toSide: 'bottom', label: 'Strategy', patterns: ['Strategy'] },
+  { from: 'PerlinTerrainGenerator', to: 'ITerrainGenerator', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Strategy'] },
+  { from: 'FlatTerrainGenerator', to: 'ITerrainGenerator', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Strategy'] },
+  { from: 'VoxelRaycaster', to: 'IWorldReader', type: 'depend', fromSide: 'left', toSide: 'right' },
+  { from: 'BlockRegistry', to: 'BlockType', type: 'aggr', fromSide: 'left', toSide: 'right' },
+  { from: 'ChunkMeshBuilder', to: 'BlockRegistry', type: 'depend', fromSide: 'left', toSide: 'right' },
+  { from: 'ChunkMeshBuilder', to: 'ChunkMeshData', type: 'depend', fromSide: 'right', toSide: 'left' },
+
+  // Domain B relationships
+  { from: 'SurvivalMode', to: 'IGameMode', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['State'] },
+  { from: 'CreativeMode', to: 'IGameMode', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['State'] },
+  { from: 'AdventureMode', to: 'IGameMode', type: 'realize', fromSide: 'left', toSide: 'left', patterns: ['State'] },
+  { from: 'Entity', to: 'Health', type: 'comp', fromSide: 'left', toSide: 'right', patterns: ['Observer'] },
+  { from: 'Player', to: 'Entity', type: 'inherit', fromSide: 'top', toSide: 'bottom' },
+  { from: 'Mob', to: 'Entity', type: 'inherit', fromSide: 'left', toSide: 'right' },
+  { from: 'DroppedItemEntity', to: 'Entity', type: 'inherit', fromSide: 'top', toSide: 'top' },
+  { from: 'Player', to: 'Hunger', type: 'comp', fromSide: 'left', toSide: 'right', patterns: ['Observer'] },
+  { from: 'Player', to: 'Inventory', type: 'comp', fromSide: 'bottom', toSide: 'top' },
+  { from: 'Player', to: 'IGameMode', type: 'depend', fromSide: 'left', toSide: 'right', label: 'Context→State', patterns: ['State'] },
+  { from: 'Inventory', to: 'ItemStack', type: 'aggr', fromSide: 'right', toSide: 'left' },
+  { from: 'ItemStack', to: 'Item', type: 'depend', fromSide: 'right', toSide: 'left' },
+  { from: 'BlockItem', to: 'Item', type: 'inherit', fromSide: 'top', toSide: 'bottom' },
+  { from: 'ToolItem', to: 'Item', type: 'inherit', fromSide: 'top', toSide: 'bottom' },
+  { from: 'FoodItem', to: 'Item', type: 'inherit', fromSide: 'top', toSide: 'bottom' },
+  { from: 'MaterialItem', to: 'Item', type: 'inherit', fromSide: 'top', toSide: 'bottom' },
+  { from: 'RecipeBook', to: 'ShapedRecipe', type: 'aggr', fromSide: 'right', toSide: 'left' },
+  { from: 'ShapedRecipe', to: 'CraftingGrid', type: 'depend', fromSide: 'bottom', toSide: 'bottom' },
+  { from: 'Cow', to: 'Mob', type: 'inherit', fromSide: 'top', toSide: 'bottom', patterns: ['Factory'] },
+  { from: 'Zombie', to: 'Mob', type: 'inherit', fromSide: 'top', toSide: 'bottom', patterns: ['Factory'] },
+  { from: 'Skeleton', to: 'Mob', type: 'inherit', fromSide: 'top', toSide: 'bottom', patterns: ['Factory'] },
+  { from: 'MobFactory', to: 'IMobFactory', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Factory'] },
+  { from: 'MobFactory', to: 'Mob', type: 'depend', fromSide: 'left', toSide: 'right', label: 'tạo', patterns: ['Factory'] },
+  { from: 'MobSpawnerService', to: 'DayNightCycle', type: 'depend', fromSide: 'bottom', toSide: 'top' },
+
+  // Infrastructure -> Domain Contracts
+  { from: 'JsonWorldRepository', to: 'IWorldRepository', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Repository'] },
+  { from: 'ConfigLoader', to: 'IConfigLoader', type: 'realize', fromSide: 'top', toSide: 'bottom' },
+  { from: 'BuiltInAtlasProvider', to: 'ITextureAtlasProvider', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Strategy'] },
+  { from: 'FolderResourcePackProvider', to: 'ITextureAtlasProvider', type: 'realize', fromSide: 'top', toSide: 'bottom', patterns: ['Strategy'] }
+];
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('umlSvg');
+const canvasRoot = document.getElementById('canvasRoot');
+const bandsLayer = document.getElementById('bandsLayer');
+const edgesLayer = document.getElementById('edgesLayer');
+const nodesLayer = document.getElementById('nodesLayer');
+const viewport = document.getElementById('viewport');
+const zoomReadout = document.getElementById('zoomReadout');
+
+const nodeMap = new Map();
+const nodeDomMap = new Map();
+const edgeEntries = [];
+
+function el(tag, attrs = {}, text = null) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== null) n.textContent = text;
+  return n;
+}
+
+function headerColor(node) {
+  if (node.kind === 'interface') return '#0d7a5f';
+  if (node.kind === 'abstract') return '#b91c1c';
+  if (node.layer === 'Presentation') return '#00376f';
+  if (node.layer === 'Application') return '#0f5132';
+  if (node.layer === 'Infrastructure') return '#475569';
+  return '#1d4ed8';
+}
+
+function computeNodeHeight(n) {
+  const hdrH = (n.kind === 'interface' || n.kind === 'abstract') ? 40 : 30;
+  const fH = n.fields.length ? n.fields.length * 16 + 10 : 0;
+  const mH = n.methods.length ? n.methods.length * 16 + 10 : 0;
+  return hdrH + fH + mH + 8;
+}
+
+// 1. Render Bands (titles neatly stacked with zero overlap)
+BANDS.forEach(b => {
+  const g = el('g');
+  g.appendChild(el('rect', { class: 'layer-band', x: b.x, y: b.y, width: b.w, height: b.h, fill: b.fill, stroke: b.stroke }));
+  g.appendChild(el('text', { class: 'layer-title', x: b.x + 22, y: b.y + 30, fill: b.textColor }, b.title));
+  g.appendChild(el('text', { class: 'layer-sub', x: b.x + 22, y: b.y + 52, fill: b.textColor }, b.sub));
+  bandsLayer.appendChild(g);
+});
+
+// Clean A | B divider inside Domain & Application — well below band headers!
+const DIV_X = 2045;
+bandsLayer.appendChild(el('line', { x1: DIV_X, y1: 575, x2: DIV_X, y2: 2530, stroke: '#c00000', 'stroke-width': 2.2, 'stroke-dasharray': '10 6', opacity: 0.4 }));
+// Pill badges for Subsystem A & B headers (placed at y=795, completely clear of y=772 subtext and y=845 nodes!)
+function drawSubPill(x, y, w, text, bg, fg) {
+  bandsLayer.appendChild(el('rect', { x, y, width: w, height: 28, rx: 6, fill: bg, stroke: fg, 'stroke-width': 1.2 }));
+  bandsLayer.appendChild(el('text', { x: x + w / 2, y: y + 18.5, 'text-anchor': 'middle', fill: fg, 'font-size': 13, 'font-weight': 800 }, text));
+}
+drawSubPill(100, 1042, 480, '◀ PHÂN HỆ A • THẾ GIỚI & HẠ TẦNG (Ngô Ngọc Thái)', '#dbeafe', '#1e40af');
+drawSubPill(2110, 1042, 560, 'PHÂN HỆ B • NGƯỜI CHƠI, TÚI ĐỒ, CHẾ TẠO & SINH TỒN (Trần Vũ Anh) ▶', '#dcfce7', '#166534');
+
+// 2. Render Nodes
+NODES.forEach(n => {
+  n.h = computeNodeHeight(n);
+  nodeMap.set(n.id, n);
+
+  const g = el('g', { class: 'uml-node', 'data-id': n.id, transform: `translate(${n.x}, ${n.y})` });
+  g.appendChild(el('rect', { class: 'node-bg', x: 0, y: 0, width: n.w, height: n.h }));
+
+  const hdrH = (n.kind === 'interface' || n.kind === 'abstract') ? 40 : 30;
+  const col = headerColor(n);
+  g.appendChild(el('rect', { class: 'node-hdr', x: 0, y: 0, width: n.w, height: hdrH, fill: col }));
+  g.appendChild(el('rect', { x: 0, y: hdrH - 8, width: n.w, height: 8, fill: col }));
+
+  if (n.kind === 'interface') {
+    g.appendChild(el('text', { class: 'node-stereo', x: n.w / 2, y: 14 }, '«interface»'));
+    g.appendChild(el('text', { class: 'node-name', x: n.w / 2, y: 31 }, n.name));
+  } else if (n.kind === 'abstract') {
+    g.appendChild(el('text', { class: 'node-stereo', x: n.w / 2, y: 14 }, '«abstract»'));
+    g.appendChild(el('text', { class: 'node-name italic', x: n.w / 2, y: 31 }, n.name));
+  } else {
+    g.appendChild(el('text', { class: 'node-name', x: n.w / 2, y: 20 }, n.name));
+  }
+
+  const subCol = n.sub === 'A' ? '#dbeafe' : n.sub === 'B' ? '#dcfce7' : '#fee2e2';
+  const subTxt = n.sub === 'A' ? '#1e40af' : n.sub === 'B' ? '#166534' : '#991b1b';
+  const tagW = n.sub === 'Shared' ? 28 : 18;
+  g.appendChild(el('rect', { x: n.w - tagW - 6, y: 5, width: tagW, height: 15, rx: 4, fill: subCol }));
+  g.appendChild(el('text', { class: 'node-tag', x: n.w - tagW / 2 - 6, y: 16, 'text-anchor': 'middle', fill: subTxt }, n.sub === 'Shared' ? 'A↔B' : n.sub));
+
+  let cy = hdrH + 16;
+  n.fields.forEach(f => {
+    g.appendChild(el('text', { class: 'node-member', x: 10, y: cy }, f));
+    cy += 16;
+  });
+
+  if (n.fields.length && n.methods.length) {
+    g.appendChild(el('line', { class: 'node-divider', x1: 0, y1: cy - 8, x2: n.w, y2: cy - 8 }));
+    cy += 4;
+  }
+
+  n.methods.forEach(m => {
+    g.appendChild(el('text', { class: 'node-member', x: 10, y: cy }, m));
+    cy += 16;
+  });
+
+  g.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectNode(n.id);
+  });
+  g.addEventListener('mouseenter', () => {
+    if (!selectedId && activeFilter === 'all') highlightNeighborhood(n.id);
+  });
+  g.addEventListener('mouseleave', () => {
+    if (!selectedId && activeFilter === 'all') clearHoverHighlight();
+  });
+
+  nodesLayer.appendChild(g);
+  nodeDomMap.set(n.id, g);
+});
+
+// 3. Distributed Port Allocation + Clean Orthogonal Rounded Routing
+// Group all port usages per (nodeId, side) and sort by the opposite node's coordinate so wires never cross unnecessarily!
+const portBuckets = new Map();
+function addPort(nodeId, side, edgeIdx, isStart, otherCenter) {
+  const key = `${nodeId}:${side}`;
+  if (!portBuckets.has(key)) portBuckets.set(key, []);
+  portBuckets.get(key).push({ edgeIdx, isStart, otherCenter });
+}
+
+EDGES.forEach((edge, idx) => {
+  const a = nodeMap.get(edge.from), b = nodeMap.get(edge.to);
+  if (!a || !b) return;
+  const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+  const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+  addPort(edge.from, edge.fromSide, idx, true, (edge.fromSide === 'top' || edge.fromSide === 'bottom') ? bcx : bcy);
+  addPort(edge.to, edge.toSide, idx, false, (edge.toSide === 'top' || edge.toSide === 'bottom') ? acx : acy);
+});
+
+const edgeCoords = EDGES.map(() => ({ x1: 0, y1: 0, x2: 0, y2: 0 }));
+
+portBuckets.forEach((list, key) => {
+  const [nodeId, side] = key.split(':');
+  const n = nodeMap.get(nodeId);
+  list.sort((u, v) => u.otherCenter - v.otherCenter);
+  const count = list.length;
+  list.forEach((item, i) => {
+    const frac = (i + 1) / (count + 1);
+    const padX = Math.min(26, n.w * 0.14);
+    const padY = Math.min(18, n.h * 0.18);
+    let px, py;
+    if (side === 'top')    { px = n.x + padX + (n.w - 2 * padX) * frac; py = n.y; }
+    if (side === 'bottom') { px = n.x + padX + (n.w - 2 * padX) * frac; py = n.y + n.h; }
+    if (side === 'left')   { px = n.x; py = n.y + padY + (n.h - 2 * padY) * frac; }
+    if (side === 'right')  { px = n.x + n.w; py = n.y + padY + (n.h - 2 * padY) * frac; }
+    if (item.isStart) { edgeCoords[item.edgeIdx].x1 = px; edgeCoords[item.edgeIdx].y1 = py; }
+    else              { edgeCoords[item.edgeIdx].x2 = px; edgeCoords[item.edgeIdx].y2 = py; }
+  });
+});
+
+// Build orthogonal rounded polyline path
+function roundedOrthoPath(pts, r = 10) {
+  if (pts.length < 2) return '';
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    const d1 = Math.hypot(x1 - x0, y1 - y0);
+    const d2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    if (rr < 1) {
+      d += ` L ${x1} ${y1}`;
+      continue;
+    }
+    const sx = x1 - (x1 - x0) / d1 * rr;
+    const sy = y1 - (y1 - y0) / d1 * rr;
+    const ex = x1 + (x2 - x1) / d2 * rr;
+    const ey = y1 + (y2 - y1) / d2 * rr;
+    d += ` L ${sx} ${sy} Q ${x1} ${y1} ${ex} ${ey}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last[0]} ${last[1]}`;
+  return d;
+}
+
+EDGES.forEach((edge, idx) => {
+  const a = nodeMap.get(edge.from), b = nodeMap.get(edge.to);
+  if (!a || !b) return;
+  const { x1, y1, x2, y2 } = edgeCoords[idx];
+  const laneShift = ((idx % 9) - 4) * 14; // separates parallel horizontal/vertical channels cleanly
+  let pts;
+  let lx, ly;
+
+  if (edge.fromSide === 'bottom' && edge.toSide === 'top') {
+    const midY = (y1 + y2) / 2 + laneShift;
+    pts = [[x1, y1], [x1, midY], [x2, midY], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = midY;
+  } else if (edge.fromSide === 'top' && edge.toSide === 'bottom') {
+    const midY = (y1 + y2) / 2 + laneShift;
+    pts = [[x1, y1], [x1, midY], [x2, midY], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = midY;
+  } else if (edge.fromSide === 'right' && edge.toSide === 'left') {
+    const midX = (x1 + x2) / 2 + laneShift * 0.5;
+    pts = [[x1, y1], [midX, y1], [midX, y2], [x2, y2]];
+    lx = midX; ly = (y1 + y2) / 2;
+  } else if (edge.fromSide === 'left' && edge.toSide === 'right') {
+    const midX = (x1 + x2) / 2 + laneShift * 0.5;
+    pts = [[x1, y1], [midX, y1], [midX, y2], [x2, y2]];
+    lx = midX; ly = (y1 + y2) / 2;
+  } else if (edge.fromSide === 'top' && edge.toSide === 'top') {
+    const topY = Math.min(y1, y2) - 52 - (idx % 4) * 16;
+    pts = [[x1, y1], [x1, topY], [x2, topY], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = topY;
+  } else if (edge.fromSide === 'bottom' && edge.toSide === 'bottom') {
+    const botY = Math.max(y1, y2) + 52;
+    pts = [[x1, y1], [x1, botY], [x2, botY], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = botY;
+  } else if (edge.fromSide === 'left' && edge.toSide === 'left') {
+    const leftX = Math.min(x1, x2) - 48;
+    pts = [[x1, y1], [leftX, y1], [leftX, y2], [x2, y2]];
+    lx = leftX; ly = (y1 + y2) / 2;
+  } else if (edge.fromSide === 'bottom' && edge.toSide === 'left') {
+    const midY = Math.min(y2, y1 + 85);
+    pts = [[x1, y1], [x1, midY], [x2 - 28, midY], [x2 - 28, y2], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = midY;
+  } else {
+    pts = [[x1, y1], [x1, y2], [x2, y2]];
+    lx = (x1 + x2) / 2; ly = y2;
+  }
+
+  const attrs = { class: 'uml-edge', d: roundedOrthoPath(pts, 14), 'stroke-width': 1.9 };
+  if (edge.type === 'inherit') {
+    attrs.stroke = '#00376f'; attrs['marker-end'] = 'url(#m-inherit)';
+  } else if (edge.type === 'realize') {
+    attrs.stroke = '#0d7a5f'; attrs['stroke-dasharray'] = '6 4'; attrs['marker-end'] = 'url(#m-realize)';
+  } else if (edge.type === 'comp') {
+    attrs.stroke = '#00376f'; attrs['marker-start'] = 'url(#m-comp)';
+  } else if (edge.type === 'aggr') {
+    attrs.stroke = '#00376f'; attrs['marker-start'] = 'url(#m-aggr)';
+  } else if (edge.type === 'bridge' || edge.bridge) {
+    attrs.stroke = '#c00000'; attrs['stroke-width'] = 2.3; attrs['stroke-dasharray'] = '7 4'; attrs['marker-end'] = 'url(#m-bridge)';
+  } else {
+    attrs.stroke = '#64748b'; attrs['stroke-dasharray'] = '5 4'; attrs['marker-end'] = 'url(#m-depend)';
+  }
+
+  const path = el('path', attrs);
+  edgesLayer.appendChild(path);
+
+  let lblGroup = null;
+  if (edge.label) {
+    lblGroup = el('g', { class: 'edge-label-group' });
+    const tw = edge.label.length * 6.4 + 14;
+    lblGroup.appendChild(el('rect', { class: 'edge-label-bg', x: lx - tw / 2, y: ly - 9, width: tw, height: 17 }));
+    lblGroup.appendChild(el('text', { class: 'edge-label', x: lx, y: ly + 3, fill: edge.bridge ? '#c00000' : '#1e293b' }, edge.label));
+    edgesLayer.appendChild(lblGroup);
+  }
+
+  edgeEntries.push({ edge, path, lblGroup });
+});
+
+// 4. Hover Highlighting (instant visual clarity!)
+function highlightNeighborhood(id) {
+  const neighbors = new Set([id]);
+  edgeEntries.forEach(({ edge, path, lblGroup }) => {
+    const hit = edge.from === id || edge.to === id;
+    if (hit) { neighbors.add(edge.from); neighbors.add(edge.to); }
+    path.classList.toggle('dimmed', !hit);
+    path.classList.toggle('highlighted', hit);
+    if (lblGroup) lblGroup.classList.toggle('dimmed', !hit);
+  });
+  nodeDomMap.forEach((g, nid) => g.classList.toggle('dimmed', !neighbors.has(nid)));
+}
+function clearHoverHighlight() {
+  nodeDomMap.forEach(g => g.classList.remove('dimmed'));
+  edgeEntries.forEach(({ path, lblGroup }) => {
+    path.classList.remove('dimmed', 'highlighted');
+    if (lblGroup) lblGroup.classList.remove('dimmed');
+  });
+}
+
+// 5. Pan & Zoom Engine
+let scale = 0.42, tx = 20, ty = 20;
+function applyTransform() {
+  canvasRoot.setAttribute('transform', `translate(${tx}, ${ty}) scale(${scale})`);
+  zoomReadout.textContent = Math.round(scale * 100) + '%';
+}
+function fitToBox(bx, by, bw, bh) {
+  const r = viewport.getBoundingClientRect();
+  const pad = 20;
+  const sx = (r.width - pad * 2) / bw;
+  const sy = (r.height - pad * 2) / bh;
+  scale = Math.max(0.18, Math.min(2.2, Math.min(sx, sy)));
+  tx = (r.width - bw * scale) / 2 - bx * scale;
+  ty = (r.height - bh * scale) / 2 - by * scale;
+  applyTransform();
+}
+function zoomAt(factor, clientX, clientY) {
+  const r = viewport.getBoundingClientRect();
+  const px = clientX - r.left, py = clientY - r.top;
+  const newScale = Math.max(0.16, Math.min(3.5, scale * factor));
+  const ratio = newScale / scale;
+  tx = px - (px - tx) * ratio;
+  ty = py - (py - ty) * ratio;
+  scale = newScale;
+  applyTransform();
+}
+
+let isDragging = false, lastX = 0, lastY = 0;
+viewport.addEventListener('mousedown', e => {
+  isDragging = true; lastX = e.clientX; lastY = e.clientY;
+  viewport.classList.add('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  tx += e.clientX - lastX; ty += e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => { isDragging = false; viewport.classList.remove('dragging'); });
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
+}, { passive: false });
+
+document.getElementById('btnZoomIn').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(1.22, r.left + r.width / 2, r.top + r.height / 2); };
+document.getElementById('btnZoomOut').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(1 / 1.22, r.left + r.width / 2, r.top + r.height / 2); };
+document.getElementById('btnFit').onclick = () => fitToBox(0, 0, WORLD_W, WORLD_H);
+document.getElementById('btnFocusA').onclick = () => fitToBox(40, 40, 2080, 2960);
+document.getElementById('btnFocusB').onclick = () => fitToBox(2040, 40, 2720, 2540);
+
+// 6. Filter Pills
+let activeFilter = 'all';
+function applyFilter(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p.dataset.filter === filter));
+  if (filter === 'all') {
+    clearHoverHighlight();
+    return;
+  }
+  const matchedNodes = new Set();
+  NODES.forEach(n => {
+    if (filter === 'sub-A' && (n.sub === 'A' || n.sub === 'Shared')) matchedNodes.add(n.id);
+    if (filter === 'sub-B' && (n.sub === 'B' || n.sub === 'Shared')) matchedNodes.add(n.id);
+    if (filter === 'bridge' && n.bridge) matchedNodes.add(n.id);
+    if (filter.startsWith('pat-')) {
+      const pName = filter.slice(4);
+      if (n.patterns && n.patterns.includes(pName)) matchedNodes.add(n.id);
+    }
+  });
+  nodeDomMap.forEach((g, id) => g.classList.toggle('dimmed', !matchedNodes.has(id)));
+  edgeEntries.forEach(({ edge, path, lblGroup }) => {
+    let ok = matchedNodes.has(edge.from) && matchedNodes.has(edge.to);
+    if (filter === 'bridge') ok = !!edge.bridge;
+    if (filter.startsWith('pat-')) {
+      const pName = filter.slice(4);
+      ok = (edge.patterns && edge.patterns.includes(pName)) || (matchedNodes.has(edge.from) && matchedNodes.has(edge.to));
+    }
+    path.classList.toggle('dimmed', !ok);
+    path.classList.toggle('highlighted', ok);
+    if (lblGroup) lblGroup.classList.toggle('dimmed', !ok);
+  });
+}
+document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => applyFilter(p.dataset.filter)));
+
+// 7. Inspector Panel
+const inspector = document.getElementById('inspector');
+let selectedId = null;
+
+function selectNode(id, shouldCenter = false) {
+  if (selectedId && nodeDomMap.has(selectedId)) nodeDomMap.get(selectedId).classList.remove('selected');
+  selectedId = id;
+  const n = nodeMap.get(id);
+  if (!n) { inspector.classList.remove('open'); clearHoverHighlight(); return; }
+  nodeDomMap.get(id).classList.add('selected');
+  if (activeFilter === 'all') highlightNeighborhood(id);
+
+  document.getElementById('inspTitle').textContent = n.name;
+  document.getElementById('inspMeta').textContent = `${n.layer} Layer • Minecraft.${n.layer}.asmdef`;
+
+  const badges = document.getElementById('inspBadges');
+  badges.innerHTML = '';
+  const subCls = n.sub === 'A' ? 'a' : n.sub === 'B' ? 'b' : 's';
+  const subLabel = n.sub === 'A' ? 'Phân hệ A (Thái)' : n.sub === 'B' ? 'Phân hệ B (Vũ Anh)' : 'Dùng chung / Nối A ↔ B';
+  badges.innerHTML += `<span class="badge ${subCls}">${subLabel}</span>`;
+  if (n.kind !== 'class') badges.innerHTML += `<span class="badge">${n.kind}</span>`;
+  (n.patterns || []).forEach(p => badges.innerHTML += `<span class="badge pat">${p} Pattern</span>`);
+  document.getElementById('inspDesc').textContent = n.desc;
+
+  const rels = document.getElementById('inspRels');
+  rels.innerHTML = '';
+  const typeNames = { inherit: 'Kế thừa', realize: 'Thực thi', comp: 'Hợp thành', aggr: 'Kết tập', depend: 'Phụ thuộc', bridge: 'Nối A↔B' };
+  EDGES.forEach(e => {
+    if (e.from === id || e.to === id) {
+      const other = e.from === id ? e.to : e.from;
+      const arrow = e.from === id ? '→' : '←';
+      const li = document.createElement('li');
+      li.innerHTML = `<strong>${typeNames[e.type] || e.type}</strong> ${arrow} ${other}`;
+      li.onclick = () => selectNode(other, true);
+      rels.appendChild(li);
+    }
+  });
+  inspector.classList.add('open');
+
+  if (shouldCenter) fitToBox(n.x - 160, n.y - 120, n.w + 320, n.h + 240);
+}
+
+function clearSelection() {
+  if (selectedId && nodeDomMap.has(selectedId)) nodeDomMap.get(selectedId).classList.remove('selected');
+  selectedId = null;
+  inspector.classList.remove('open');
+  if (activeFilter === 'all') clearHoverHighlight();
+}
+document.getElementById('inspClose').onclick = clearSelection;
+viewport.addEventListener('click', clearSelection);
+
+// 8. Search
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  const found = NODES.find(n => n.name.toLowerCase().includes(q));
+  if (found) { applyFilter('all'); selectNode(found.id, true); }
+});
+
+// 9. Export SVG
+document.getElementById('btnExport').onclick = () => {
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('viewBox', `0 0 ${WORLD_W} ${WORLD_H}`);
+  clone.setAttribute('width', WORLD_W);
+  clone.setAttribute('height', WORLD_H);
+  clone.querySelector('#canvasRoot').setAttribute('transform', 'translate(0,0) scale(1)');
+  const styleEl = document.createElementNS(SVG_NS, 'style');
+  styleEl.textContent = document.querySelector('style').textContent;
+  clone.insertBefore(styleEl, clone.firstChild);
+  const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'So_Do_UML_Tong_The_Minecraft_OOP_v1.5.3.svg';
+  a.click();
+};
+
+window.addEventListener('resize', () => fitToBox(0, 0, WORLD_W, WORLD_H));
+fitToBox(0, 0, WORLD_W, WORLD_H);
+</script>
+</body>
+</html>
