@@ -396,6 +396,7 @@ namespace Minecraft.Domain.Crafting
 
             book.AddBlockUnpackingRecipe("unpack_iron_block", ItemId.IronBlock, ItemId.IronIngot);
             book.AddBlockUnpackingRecipe("unpack_gold_block", ItemId.GoldBlock, ItemId.GoldIngot);
+            book.AddBlockUnpackingRecipe("unpack_diamond_block", ItemId.DiamondBlock, ItemId.Diamond);
 
             return book;
         }
