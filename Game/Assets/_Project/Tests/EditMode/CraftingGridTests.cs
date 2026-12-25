@@ -85,6 +85,7 @@ namespace Minecraft.Domain.Tests
         [TestCase(ItemId.IronBlock, ItemId.IronIngot)]
         [TestCase(ItemId.GoldBlock, ItemId.GoldIngot)]
         [TestCase(ItemId.DiamondBlock, ItemId.Diamond)]
+        [TestCase(ItemId.EmeraldBlock, ItemId.Emerald)]
         public void UnpackBlock_MatchesRecipeBookAndRequiresSpaceForAllNine(ItemId block, ItemId material)
         {
             Recipe entry = _recipes.Recipes.Single(r =>

@@ -5,6 +5,21 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.8] - 2026-12-25 21:58 (+07:00) — Tách 1 khối ngọc lục bảo thành 9 viên ngọc lục bảo
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Survival (B)
+- **Thêm mới (Added):**
+  - `Game/Assets/_Project/Scripts/Domain/Crafting/RecipeBook.cs` — đăng ký `unpack_emerald_block` cho sổ tra cứu và lưới 2×2, 3×3.
+  - `Game/Assets/_Project/Tests/EditMode/CraftingGridTests.cs` — kiểm tra mục trong sổ, xem trước ở lưới 2×2 và nhận trên bàn khi túi còn chỗ cho 8 hoặc 9 viên ngọc lục bảo.
+- **Chỉnh sửa (Changed):**
+  - `README.md`, `Game/Assets/_Project/Scripts/Presentation/UI/MainMenuView.cs`, `Game/ProjectSettings/ProjectSettings.asset` — đồng bộ phiên bản, thống kê và hướng dẫn sử dụng.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - `RecipeBook` dùng lại `AddBlockUnpackingRecipe` để sổ và lưới cùng trả về 9 viên ngọc lục bảo. `CraftingService` kiểm tra sức chứa trước khi trừ khối.
+
+---
+
 ## [v1.9.7] - 2026-12-25 21:58 (+07:00) — Tách 1 khối kim cương thành 9 viên kim cương
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Survival (B)
