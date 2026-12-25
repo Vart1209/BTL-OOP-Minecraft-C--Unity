@@ -395,6 +395,7 @@ namespace Minecraft.Domain.Crafting
             book.AddShapedRecipe(new ShapedRecipe("shaped_tnt", 3, 3, new[] { ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder }, ItemId.Tnt, 1));
 
             book.AddBlockUnpackingRecipe("unpack_iron_block", ItemId.IronBlock, ItemId.IronIngot);
+            book.AddBlockUnpackingRecipe("unpack_gold_block", ItemId.GoldBlock, ItemId.GoldIngot);
 
             return book;
         }
