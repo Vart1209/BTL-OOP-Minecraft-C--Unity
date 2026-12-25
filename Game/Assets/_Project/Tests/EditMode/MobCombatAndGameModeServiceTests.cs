@@ -212,7 +212,7 @@ namespace Minecraft.Domain.Tests
             Assert.AreEqual(1, easyCombat.ProcessHostileAttacks(new Mob[] { zombie }, playerEasy, 0f));
             Assert.AreEqual(18, playerEasy.Health.CurrentHealth);
 
-            // Hard: Zombie đánh 3 * 1.5 = 5 sát thương và tụt đói nhanh hơn (60s/điểm)
+            // Hard: Zombie đánh 3 * 1.67 = 5 sát thương và tụt đói nhanh hơn (60s/điểm)
             var playerHard = new Player(new Vector3(0f, 0f, 0f), new SurvivalMode());
             playerHard.Hunger.PassiveDrainInterval = hard.HungerDrainIntervalSeconds;
             playerHard.Tick(61f);

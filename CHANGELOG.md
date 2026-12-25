@@ -5,6 +5,26 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 
 ---
 
+## [v1.9.4] - 2026-12-25 19:58 (+07:00) — Đồng bộ tuyệt đối số liệu, cấu hình build & tài liệu với Báo cáo Overleaf (`OOP-2026`)
+- **Loại cập nhật:** Patch
+- **Phân hệ:** Shared/Setup & Presentation
+- **Thêm mới (Added):**
+  - Không
+- **Chỉnh sửa (Changed):**
+  - `README.md` — Sửa phân nhóm 112 Unit Test phân hệ B từ `34 / 33` thành **`38 / 29`** (đếm đủ 4 `[TestCase]` vào `BagTransferTests`), cập nhật số công thức chế tạo (**82**: 36 danh sách + 46 theo hình + 8 công thức Lò nung), 17 quy tắc (`R1–R17`) và xác nhận gói `ProjectMinecraftOPP_Windows.zip` đã phát hành trên GitHub Release `v1.9.2`.
+  - `Game/Assets/_Project/Scripts/Presentation/UI/MainMenuView.cs` — Cập nhật phụ đề Menu Chính từ `"v1.9.2 • ... • 81 Công thức"` thành **`"v1.9.4 • 41 Khối • 96 Vật phẩm • 82 Công thức • HyperRealistic"`**.
+  - `Game/Assets/_Project/Tests/EditMode/MobCombatAndGameModeServiceTests.cs` & `CHANGELOG.md` (`v1.8.0`) — Chỉnh chú thích hệ số sát thương độ khó `Hard` từ `1.5×` sang **`1.67×`** cho khớp đúng `GameDifficulty.cs` (`1.67f`).
+  - `Game/ProjectSettings/EditorBuildSettings.asset` & `ProjectSettings.asset` — Đưa cấu hình cảnh `Assets/_Project/Scenes/Game.unity` lên Git và đồng bộ `bundleVersion` từ `1.5.3` lên **`1.9.4`**.
+- **Xóa bỏ (Removed):**
+  - Không
+- **Kiểm thử:**
+  - `dotnet build VerifyAll.csproj`: **0 Error(s)**.
+  - `dotnet test RunTests.csproj`: **112/112 Passed, 0 Failed (264 ms)**.
+- **Giải thích OOP / AI (dùng khi vấn đáp):**
+  - Đồng bộ chặt chẽ giữa mã nguồn, cấu hình đóng gói Unity (`EditorBuildSettings.asset`, `ProjectSettings.asset`), tài liệu (`README.md`, `CHANGELOG.md`) và báo cáo học thuật giúp mọi chỉ số có thể kiểm chứng 1–1 trực tiếp tại commit mới nhất.
+
+---
+
 ## [v1.9.3] - 2026-12-22 07:35 (+07:00) — Đẩy Sơ đồ UML HTML tương tác, viết lại `README.md` chuẩn `v1.9.2` & Đóng gói phát hành GitHub Release
 - **Loại cập nhật:** Patch
 - **Phân hệ:** Shared/Setup
@@ -84,7 +104,7 @@ Tất cả các thay đổi của dự án được AI và các thành viên ghi
 - **Loại cập nhật:** Minor
 - **Phân hệ:** World (A), Survival (B) & Presentation (Shared)
 - **Thêm mới (Added):**
-  - `Game/Assets/_Project/Scripts/Domain/GameModes/GameDifficulty.cs` — Enum `GameDifficulty` (`Peaceful`, `Easy`, `Normal`, `Hard`) và cấu trúc cấu hình `GameDifficultyProfile` quy định cho phép sinh quái thù địch, giới hạn quái, hệ số sát thương (`0x`, `0.67x`, `1.0x`, `1.5x`) và tốc độ tụt độ đói thụ động (`0s`, `120s`, `90s`, `60s`), kèm `ParseOrDefault`.
+  - `Game/Assets/_Project/Scripts/Domain/GameModes/GameDifficulty.cs` — Enum `GameDifficulty` (`Peaceful`, `Easy`, `Normal`, `Hard`) và cấu trúc cấu hình `GameDifficultyProfile` quy định cho phép sinh quái thù địch, giới hạn quái, hệ số sát thương (`0x`, `0.67x`, `1.0x`, `1.67x`) và tốc độ tụt độ đói thụ động (`0s`, `120s`, `90s`, `60s`), kèm `ParseOrDefault`.
   - `Game/Assets/_Project/Scripts/Presentation/UI/MainMenuView.cs` — Giao diện Menu Chính (chọn thế giới đã lưu từ `persistentDataPath/Worlds/*.json` & `quicksave.json` cũ, tạo thế giới mới với Tên, Seed ngẫu nhiên hoặc tự nhập, GameMode, 4 Độ khó, nút Chơi ngay, nút Xóa thế giới) và Menu Tạm dừng (`Esc`: Tiếp tục, đổi Độ khó trực tiếp, Lưu `F5`, Lưu & Về Menu chính).
 - **Chỉnh sửa (Changed):**
   - `Game/Assets/_Project/Scripts/Domain/Persistence/WorldSaveDto.cs` — Thêm trường `Difficulty` (mặc định `"Normal"`) để lưu và khôi phục độ khó theo từng thế giới.

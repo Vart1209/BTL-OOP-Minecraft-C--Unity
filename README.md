@@ -1,4 +1,4 @@
-# Minecraft Voxel Survival & Creative — Bài Tập Lớn OOP (MI4090 • Nhóm 103) `v1.9.2`
+# Minecraft Voxel Survival & Creative — Bài Tập Lớn OOP (MI4090 • Nhóm 103) `v1.9.4`
 
 Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ **Menu Đa Thế giới**, **4 Độ khó `Peaceful–Hard`**, **3 Chế độ chơi `Survival` / `Creative` / `Adventure`**, **Phá khối chuẩn Minecraft 1.8**, **Chế tạo 2×2 / Bàn 3×3**, **Lò nung**, **Trứng sinh quái** & **Mob Pixel-Art 16×16**) xây dựng bằng **C# trên Unity 6**, thiết kế theo **Clean Architecture 4 Assembly** (`Domain` / `Application` / `Infrastructure` / `Presentation`) bám sát **20/20 tiêu chí Barem [S2]**.
 
@@ -13,20 +13,20 @@ Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ **Men
 | Gói tải về | Mô tả | Cách chạy |
 | :--- | :--- | :--- |
 | **`ProjectMinecraftOPP_macOS.app.zip`** | Bản thực thi **macOS (`.app`)** đã đóng gói đầy đủ `StreamingAssets` (`HyperRealistic`, `OptimumRealism_64x`, `config.json`) | Giải nén → mở `ProjectMinecraftOPP.app` *(nếu macOS chặn Gatekeeper: chuột phải → Open)* |
-| **`ProjectMinecraftOPP_Windows.zip`** | Bản thực thi **Windows 64-bit (`.exe`)** *(được bổ sung ngay khi build Windows hoàn tất)* | Giải nén cả thư mục → chạy `ProjectMinecraftOPP.exe` |
+| **`ProjectMinecraftOPP_Windows.zip`** | Bản thực thi **Windows 64-bit (`.exe`)** đã đóng gói đầy đủ `StreamingAssets` và thư mục data | Giải nén cả thư mục → chạy `ProjectMinecraftOPP.exe` |
 | **`Minecraft_Voxel_OOP_Source_v1.9.2.zip`** | **1 thư mục mã nguồn sạch** (`Game/`, `docs/`, `README.md`, `CHANGELOG.md`, không dính `Library/`/`Temp/`) | Giải nén → mở thư mục `Game` bằng **Unity Hub (Unity 6)** |
 
 ---
 
-## 📊 Thống kê Tổng quan Dự án (`v1.9.2`)
+## 📊 Thống kê Tổng quan Dự án (`v1.9.4`)
 
 | Hạng mục | Chỉ số Đạt được | Yêu cầu Barem [S2] |
 | :--- | :--- | :--- |
 | **Kiến trúc Phân tầng (`.asmdef`)** | **4 tầng độc lập** (`Domain` & `Application` bật `noEngineReferences: true`, 0 `using UnityEngine`) | $\ge 3$ tầng (TC 8) |
 | **Tổng số file mã nguồn C#** | **95 tệp `.cs`** (`Domain` 64, `Application` 12, `Infrastructure` 4, `Presentation` 15) + **18 tệp kiểm thử** | Mỗi lớp 1 tệp riêng |
 | **Số lượng Use Case** | **12 Use Cases** (6 UC Phân hệ A + 6 UC Phân hệ B) | $\ge 8$ Use Cases (TC 1) |
-| **Nội dung trong game** | **41 loại khối** (ngoài `Air`), **96 vật phẩm**, **46 công thức theo hình (2×2/3×3)**, **8 công thức Lò nung**, **4 độ khó**, **2 Trứng sinh Mob** | $\ge 15$ lớp (TC 2) |
-| **Quy tắc nghiệp vụ** | **12 quy tắc (R1–R12)** + công thức phá khối chuẩn **Minecraft 1.8 Wiki** | $\ge 8$ quy tắc (TC 3) |
+| **Nội dung trong game** | **41 loại khối** (ngoài `Air`), **96 vật phẩm**, **82 công thức chế tạo** (**36 danh sách + 46 theo hình 2×2/3×3**), **8 công thức Lò nung**, **4 độ khó**, **2 Trứng sinh Mob** | $\ge 15$ lớp (TC 2) |
+| **Quy tắc nghiệp vụ** | **17 quy tắc (R1–R17)** + công thức phá khối chuẩn **Minecraft 1.8 Wiki** | $\ge 8$ quy tắc (TC 3) |
 | **Design Patterns áp dụng** | **5 Patterns**: Strategy, Observer, State, Factory, Repository (**0 Singleton**) | $\ge 3$ Patterns (TC 9–12) |
 | **Kiểm thử tự động (NUnit)** | **112/112 EditMode PASS, 0 Failed (`0.174s` trên Unity 6 Test Runner)** | $\ge 20$ Test Cases (TC 18) |
 
@@ -40,7 +40,7 @@ Dự án game thế giới Voxel kiểu Minecraft (hỗ trợ đầy đủ **Men
 - 🏗️ **Sơ đồ Lớp UML & 5 Mối quan hệ OOP:** [`docs/uml/class-diagram.md`](docs/uml/class-diagram.md)
 - 🔄 **Bộ 4 Sơ đồ Tuần tự (Sequence Diagrams A1, A2, B1, B2):** [`docs/uml/sequence-diagrams.md`](docs/uml/sequence-diagrams.md)
 - 🛡️ **Cẩm nang Bảo vệ & Ánh xạ 20 Tiêu chí:** [`docs/defense-guide.md`](docs/defense-guide.md)
-- 📝 **Nhật ký Phiên bản Tự động (`v0.1.0` → `v1.9.2`):** [`CHANGELOG.md`](CHANGELOG.md)
+- 📝 **Nhật ký Phiên bản Tự động (`v0.1.0` → `v1.9.4`):** [`CHANGELOG.md`](CHANGELOG.md)
 - 📋 **Barem chấm điểm:** [`Barem cham diem/Checklist_BTL_LTHDT_v2.xlsx`](Barem%20cham%20diem/Checklist_BTL_LTHDT_v2.xlsx)
 
 ---
@@ -76,8 +76,8 @@ Toàn bộ **112 ca kiểm thử** nằm trong **18 tệp NUnit** tại [`Game/A
 | :--- | :---: | :---: | :--- |
 | **1. Thế giới, Voxel & Phá khối (Phân hệ A)** | 4 | **30** | `DomainContractsTests`, `WorldDomainTests`, `VoxelInteractionTests`, `TieredMiningAndDurabilityApplicationTests` |
 | **2. Lưu/Tải, Cấu hình & Môi trường (Phân hệ A)** | 4 | **15** | `PersistenceTests`, `ResourcePackTests`, `ConfigLoaderTests`, `DayNightCycleTests` |
-| **3. Túi đồ, Chế tạo 2×2/3×3 & Lò nung (Phân hệ B)** | 5 | **34** | `CraftingGridTests`, `SurvivalAndCraftingTests`, `BagTransferTests`, `InventoryAndItemsTests`, `ToolDurabilityAndTierDomainTests` |
-| **4. Mob, Chiến đấu, Độ khó & GameMode (Phân hệ B)** | 5 | **33** | `MobCombatAndGameModeServiceTests`, `MobHierarchyTests`, `MobSpawnerTests`, `DeathDropAndAtmosphereTests`, `GameModeTests` (+4 `[TestCase]`) |
+| **3. Túi đồ, Chế tạo 2×2/3×3 & Lò nung (Phân hệ B)** | 5 | **38** | `CraftingGridTests` (11), `SurvivalAndCraftingTests` (8), `BagTransferTests` (6 + 4 `[TestCase]`), `InventoryAndItemsTests` (6), `ToolDurabilityAndTierDomainTests` (3) |
+| **4. Mob, Chiến đấu, Độ khó & GameMode (Phân hệ B)** | 5 | **29** | `MobCombatAndGameModeServiceTests` (11), `MobHierarchyTests` (5), `MobSpawnerTests` (5), `DeathDropAndAtmosphereTests` (5), `GameModeTests` (3) |
 | **Tổng cộng** | **18** | **112** | **112/112 PASS • 0 Failed • 0.174s (Unity 6 EditMode)** |
 
 - **Cách chạy:** Trong Unity Editor chọn **Window → General → Test Runner → EditMode → Run All**.
@@ -89,7 +89,7 @@ Toàn bộ **112 ca kiểm thử** nằm trong **18 tệp NUnit** tại [`Game/A
 ```text
 MINECRAFT/
 ├── README.md                                 # Hướng dẫn cài đặt, tải bản chạy, điều khiển & tổng quan
-├── CHANGELOG.md                              # Nhật ký phiên bản tự động (v0.1.0 -> v1.9.2)
+├── CHANGELOG.md                              # Nhật ký phiên bản tự động (v0.1.0 -> v1.9.4)
 ├── AGENTS.md                                 # Quy tắc kiến trúc OOP & quy chuẩn nhóm
 ├── docs/
 │   ├── defense-guide.md                      # Cẩm nang bảo vệ & ánh xạ 20 tiêu chí
