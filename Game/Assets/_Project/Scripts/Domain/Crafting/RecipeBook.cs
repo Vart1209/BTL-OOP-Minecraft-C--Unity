@@ -72,8 +72,16 @@ namespace Minecraft.Domain.Crafting
             return null;
         }
 
+        // Sổ tra cứu và lưới chế tạo dùng chung tỉ lệ tách khối.
+        private void AddBlockUnpackingRecipe(string id, ItemId block, ItemId material)
+        {
+            const int yieldCount = 9;
+            AddRecipe(new Recipe(id, new[] { new RecipeIngredient(block, 1) }, material, yieldCount));
+            AddShapedRecipe(new ShapedRecipe("shaped_" + id, 1, 1, new[] { block }, material, yieldCount));
+        }
+
         /// <summary>
-        /// Khởi tạo sách công thức mặc định chứa 5 công thức cốt lõi của trò chơi.
+        /// Khởi tạo sách công thức mặc định.
         /// </summary>
         public static RecipeBook CreateDefault()
         {
@@ -385,6 +393,8 @@ namespace Minecraft.Domain.Crafting
             book.AddShapedRecipe(new ShapedRecipe("shaped_emerald_block", 3, 3, new[] { ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald, ItemId.Emerald }, ItemId.EmeraldBlock, 1));
             book.AddShapedRecipe(new ShapedRecipe("shaped_coal_block", 3, 3, new[] { ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal, ItemId.Coal }, ItemId.CoalBlock, 1));
             book.AddShapedRecipe(new ShapedRecipe("shaped_tnt", 3, 3, new[] { ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder, ItemId.Sand, ItemId.Gunpowder }, ItemId.Tnt, 1));
+
+            book.AddBlockUnpackingRecipe("unpack_iron_block", ItemId.IronBlock, ItemId.IronIngot);
 
             return book;
         }
