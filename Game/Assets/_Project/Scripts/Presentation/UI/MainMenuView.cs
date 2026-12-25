@@ -178,7 +178,7 @@ namespace Minecraft.Presentation.UI
 
             // Tiêu đề chính
             GUI.Label(new Rect(px, py, pw, 46f), "MINECRAFT VOXEL OOP", _titleStyle);
-            GUI.Label(new Rect(px, py + 44f, pw, 24f), "v1.9.4  •  41 Khối  •  96 Vật phẩm  •  82 Công thức  •  HyperRealistic", _subStyle);
+            GUI.Label(new Rect(px, py + 44f, pw, 24f), "v1.9.9  •  41 Khối  •  96 Vật phẩm  •  92 mục công thức  •  HyperRealistic", _subStyle);
 
             float contentY = py + 82f;
             float contentH = ph - 118f;

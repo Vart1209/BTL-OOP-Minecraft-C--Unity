@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Minecraft.Application.Survival;
 using Minecraft.Domain.Blocks;
@@ -79,6 +80,46 @@ namespace Minecraft.Domain.Tests
             grid3.SetCell(8, new ItemStack(_items.Get(ItemId.Stick), 1));
             Assert.That(_crafting.TryCraftShaped(grid3, _recipes, inv, out _), Is.True);
             Assert.That(inv.CountItem(ItemId.WoodenSword), Is.EqualTo(1));
+        }
+
+        [TestCase(ItemId.IronBlock, ItemId.IronIngot)]
+        [TestCase(ItemId.GoldBlock, ItemId.GoldIngot)]
+        [TestCase(ItemId.DiamondBlock, ItemId.Diamond)]
+        [TestCase(ItemId.EmeraldBlock, ItemId.Emerald)]
+        [TestCase(ItemId.CoalBlock, ItemId.Coal)]
+        public void UnpackBlock_MatchesRecipeBookAndRequiresSpaceForAllNine(ItemId block, ItemId material)
+        {
+            Recipe entry = _recipes.Recipes.Single(r =>
+                r.Ingredients.Count == 1 && r.Ingredients[0].ItemId == block);
+            Assert.That(entry.Ingredients[0].RequiredCount, Is.EqualTo(1));
+            Assert.That(entry.OutputItemId, Is.EqualTo(material));
+            Assert.That(entry.OutputCount, Is.EqualTo(9));
+
+            var bagGrid = new CraftingGrid(2);
+            bagGrid.SetCell(3, new ItemStack(_items.Get(block), 1));
+            ShapedRecipe preview = _crafting.FindShapedMatch(bagGrid, _recipes);
+            Assert.That(preview, Is.Not.Null);
+            Assert.That(preview.OutputItemId, Is.EqualTo(material));
+            Assert.That(preview.OutputCount, Is.EqualTo(9));
+
+            var table = new CraftingGrid(3);
+            table.SetCell(8, new ItemStack(_items.Get(block), 2));
+            var inv = new Inventory();
+            Item output = _items.Get(material);
+            for (int i = 1; i < inv.TotalSlots; i++)
+                inv.SetSlot(i, new ItemStack(_items.Get(ItemId.WoodenSword), 1));
+
+            // Chỉ còn chỗ cho 8 vật phẩm, không được trừ khối hay thêm một phần.
+            inv.SetSlot(0, new ItemStack(output, output.MaxStackSize - 8));
+            Assert.That(_crafting.TryCraftShaped(table, _recipes, inv, out _), Is.False);
+            Assert.That(table.GetCell(8).Count, Is.EqualTo(2));
+            Assert.That(inv.CountItem(material), Is.EqualTo(output.MaxStackSize - 8));
+
+            inv.SetSlot(0, new ItemStack(output, output.MaxStackSize - 9));
+            Assert.That(_crafting.TryCraftShaped(table, _recipes, inv, out Item crafted), Is.True);
+            Assert.That(crafted.Id, Is.EqualTo(material));
+            Assert.That(inv.CountItem(material), Is.EqualTo(output.MaxStackSize));
+            Assert.That(table.GetCell(8).Count, Is.EqualTo(1));
         }
 
         [Test]
